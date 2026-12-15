@@ -307,11 +307,11 @@ const BLUEPRINT_MAP = {
     defaultFilename: "index.ts",
   },
   'agent-memory': {
-    name: "Agent Memory Architecture",
+    name: "Dual-Tier Agent Memory Engine",
     pillar: "AI Agents",
     docPath: "docs/ai-agents/agent-memory/overview.md",
     dependencies: [],
-    defaultFilename: "index.ts",
+    defaultFilename: "main.py",
   },
   'agent-observability': {
     name: "Observability & Distributed Tracing",
@@ -546,6 +546,9 @@ const ALIASES = {
   'tool-calling': 'agent-react-loop',
   'react-engine': 'agent-react-loop',
   'memory': 'agent-memory',
+  'memory-engine': 'agent-memory',
+  'episodic-memory': 'agent-memory',
+  'semantic-memory': 'agent-memory',
   'hitl': 'agent-hitl',
   'hybrid-search': 'rag-hybrid',
   'vllm': 'ml-vllm',

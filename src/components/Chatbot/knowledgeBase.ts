@@ -1090,11 +1090,11 @@ export const BLUEPRINT_CATALOG: BlueprintEntry[] = [
   },
   {
     id: 'agent-memory',
-    title: 'Agent Memory Architecture',
+    title: 'Dual-Tier Agent Memory Engine',
     pillar: 'AI Agents',
     url: '/docs/ai-agents/agent-memory/overview',
-    description: 'Three-tier memory: sliding window, semantic pgvector long-term recall, and session stores.',
-    tags: ['memory', 'agent-memory', 'short-term', 'long-term', 'episodic'],
+    description: 'Level 3 agent memory: token-budgeted working context, pgvector episodic recall with Ebbinghaus forgetting-curve compaction, bi-temporal semantic facts, PII redaction, and FORCE RLS tenant isolation.',
+    tags: ['memory', 'agent-memory', 'short-term', 'long-term', 'episodic', 'semantic-memory', 'forgetting-curve', 'pgvector', 'rls', 'context-window'],
   },
   {
     id: 'agent-observability',

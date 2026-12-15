@@ -38,6 +38,7 @@ const TEST_BLUEPRINTS = [
   'agent-rag-harness',
   'agent-supervisor',
   'agent-react-loop',
+  'agent-memory',
   'sys-circuit-breaker',
   'sys-api-gateway',
   'sys-consistent-hashing',

@@ -193,6 +193,17 @@ const VERIFIED_CATALOG: VerifiedItem[] = [
     lastVerified: 'November 2026',
   },
   {
+    id: 'agent-memory',
+    name: 'Dual-Tier Agent Memory Engine',
+    pillar: 'AI Agents',
+    url: '/docs/ai-agents/agent-memory/overview',
+    runtime: 'Python 3.12 + asyncpg + PostgreSQL 16 + pgvector',
+    dockerStatus: 'Memory API + Compactor + pgvector Healthy',
+    testSuite: 'RLS Isolation + Supersede + Forgetting Curve + CAS (19/19)',
+    ciStatus: 'Passed',
+    lastVerified: 'December 2026',
+  },
+  {
     id: 'backend-go-clean-ddd',
     name: 'Go Clean Architecture & Domain-Driven Design',
     pillar: 'Backend',
