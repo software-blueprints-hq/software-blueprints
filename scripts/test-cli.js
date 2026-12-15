@@ -140,6 +140,22 @@ function validateScaffolds(rootDir) {
     }
   }
 
+  // 6. Catalog tiers: generated data is current, and the roadmap never claims a different tier
+  const { tiersByUrl, TIERS_JSON, TIER_LABEL } = require('./catalog-tiers');
+  const tiers = tiersByUrl();
+  const onDisk = fs.existsSync(TIERS_JSON) ? JSON.parse(fs.readFileSync(TIERS_JSON, 'utf8')) : {};
+  if (JSON.stringify(onDisk) !== JSON.stringify(tiers)) {
+    failures.push('src/data/catalogTiers.json is stale: run `node scripts/catalog-tiers.js --write`');
+  }
+  const roadmap = fs.readFileSync(path.join(docsDir, 'roadmap.mdx'), 'utf8');
+  for (const m of roadmap.matchAll(/^\| \[\*\*[^\]]+\]\((\/docs\/[^)]+)\) \|.*\| ([^|]+) \|\s*$/gm)) {
+    const url = m[1];
+    const expected = tiers[url] ? `${TIER_LABEL[tiers[url].tier]} (${tiers[url].score}/8)` : null;
+    if (expected === null) failures.push(`roadmap.mdx links ${url}, which is not a scored blueprint`);
+    else if (m[2].trim() !== expected) failures.push(`roadmap.mdx says "${m[2].trim()}" for ${url}; evidence says "${expected}"`);
+  }
+  if (/🟢 Production/.test(roadmap)) failures.push('roadmap.mdx still uses the unscored "🟢 Production" label');
+
   if (failures.length > 0) {
     throw new Error(`Scaffold validation found ${failures.length} problem(s):\n    - ${failures.join('\n    - ')}`);
   }

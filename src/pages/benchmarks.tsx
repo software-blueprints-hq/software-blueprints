@@ -7,7 +7,7 @@ export default function BenchmarksPage(): JSX.Element {
   return (
     <Layout
       title="Engineering Benchmarks & Empirical Performance Evidence"
-      description="Empirical, reproducible performance benchmarks for high-throughput distributed systems. Measured on real hardware with exact versions, scripts, and latency distributions.">
+      description="Performance evidence for the blueprints: measured benchmarks with committed scripts and raw output, alongside clearly labelled capacity models.">
       <main style={{ minHeight: '100vh', padding: '3.5rem 1rem 6rem 1rem' }}>
         <div className="container" style={{ maxWidth: '1150px' }}>
           {/* Header */}
@@ -32,7 +32,7 @@ export default function BenchmarksPage(): JSX.Element {
               Engineering Evidence &amp; Benchmarks
             </Heading>
             <p style={{ color: '#64748b', fontSize: '1.1rem', maxWidth: '780px', margin: '0 auto', lineHeight: 1.6 }}>
-              Every performance claim must be accompanied by reproducible evidence. Review hardware specifications, software versions, raw latency percentiles (P50, P95, P99), and exact CLI reproduction commands.
+              <strong>Measured</strong> reports come from a script committed in this repository, with the exact command and its raw output. <strong>Modeled</strong> reports are capacity models for a target environment and have not been reproduced here yet.
             </p>
           </div>
 

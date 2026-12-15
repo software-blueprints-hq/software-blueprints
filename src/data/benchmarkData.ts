@@ -5,7 +5,11 @@ export interface BenchmarkReport {
   blueprintUrl: string;
   blueprintTitle: string;
   testedClaim: string;
-  status: 'VERIFIED' | 'UNDER_REVIEW';
+  /**
+   * MEASURED: produced by a script committed in this repo; rawLogSnippet is that script's real output.
+   * MODELED:  a capacity model / target, not yet reproduced here. Never give a MODELED report a raw log.
+   */
+  status: 'MEASURED' | 'MODELED';
   lastTestedDate: string;
   hardwareSpec: {
     instanceType: string;
@@ -43,11 +47,65 @@ export interface BenchmarkReport {
     units: string;
     limitations: string;
   };
-  reproductionCommand: string;
-  rawLogSnippet: string;
+  reproductionCommand?: string;
+  rawLogSnippet?: string;
 }
 
 export const BENCHMARK_REPORTS: BenchmarkReport[] = [
+  {
+    id: 'agent-memory-context-assembly',
+    title: 'Agent Memory Engine: Context Assembly Latency on 20,000 Episodes',
+    architecture: 'Python 3.12 asyncpg engine + PostgreSQL 16 + pgvector (FORCE RLS)',
+    blueprintUrl: '/docs/ai-agents/agent-memory/overview',
+    blueprintTitle: 'Dual-Tier Agent Memory Engine Blueprint',
+    testedClaim: 'Per-turn memory overhead (thread load + facts + episode search + recall reinforcement) stays well under a 120 ms budget with 100 episodes per user.',
+    status: 'MEASURED',
+    lastTestedDate: '2026-12-15',
+    hardwareSpec: {
+      instanceType: 'Developer laptop, Docker Desktop (WSL2 VM)',
+      cpu: 'Intel Core i5-1135G7 @ 2.40 GHz (4 cores / 8 threads, 8 vCPUs to Docker)',
+      ram: '8 GB host RAM, 3.9 GB allotted to the Docker VM',
+      storage: 'Laptop NVMe SSD via Docker volume',
+      network: 'Docker bridge network (client and database on the same host)'
+    },
+    softwareVersions: {
+      os: 'Windows 11 + Docker Desktop (Linux kernel 6.6.87 WSL2)',
+      runtime: 'Python 3.12.16 + asyncpg 0.30',
+      databaseOrBroker: 'PostgreSQL 16.16 + pgvector 1.0.0',
+      loadGenerator: 'scripts/benchmarks/agent_memory_bench.py'
+    },
+    workloadProfile: {
+      duration: '600 assemble_context calls + 200 record_turn calls',
+      concurrency: '1 sequential client (latency, not saturation, test)',
+      distribution: '200 users x 100 episodes (20,000 rows) + 8 live turns per user; random 6-word queries',
+      payloadSize: '40-word episodes, 256-dimension embeddings'
+    },
+    measuredResults: {
+      throughput: '47.2 ops/s (1 sequential client)',
+      latencyP50: '19.8 ms',
+      latencyP90: '25.3 ms',
+      latencyP95: '29.6 ms',
+      latencyP99: '39.4 ms',
+      cpuUtilization: 'Not measured',
+      memoryRSS: 'Not measured',
+      networkIO: 'Not measured',
+      errorRate: '0 errors in 800 calls'
+    },
+    mathAndAssumptions: {
+      formula: 'assemble_context = load_thread + current_facts + search_episodes (exact btree + sort at ~100 rows/user) + reinforce_episodes: 4 round trips',
+      assumptions: [
+        'Forgetting-curve compaction keeps per-user episode counts near 100, so PostgreSQL plans an exact distance sort instead of an HNSW scan.',
+        'Embeddings come from the zero-cost hashing embedder; a hosted embedding API would add its own network latency.',
+        'Client and database share one laptop, so network latency is near zero; add your real RTT for each of the 4 round trips.'
+      ],
+      units: 'Latency in milliseconds; throughput in operations per second',
+      limitations: 'Single-client latency on a laptop: this does not measure throughput under concurrency. record_turn: P50 5.5 ms, P95 9.6 ms, P99 16.2 ms in the same run.'
+    },
+    reproductionCommand: 'npx software-blueprints add agent-memory && cd blueprints/agent-memory && docker compose up -d --wait memory-postgres && docker run --rm --network agent-memory_default -v "$PWD:/app:ro" -v "<repo>/scripts/benchmarks:/bench:ro" -e DATABASE_URL=postgresql://memory_app:memory_app@memory-postgres:5432/agent_memory python:3.12-slim sh -c "pip install -q asyncpg && python /bench/agent_memory_bench.py"',
+    rawLogSnippet: `seeded 20000 episodes for 200 users in 171.3s
+assemble_context n=600 p50=19.8ms p90=25.3ms p95=29.6ms p99=39.4ms throughput=47.2 ops/s (1 sequential client)
+record_turn      n=200 p50=5.5ms p95=9.6ms p99=16.2ms`
+  },
   {
     id: 'rate-limiter-50k',
     title: 'Distributed Rate Limiter: 50,000 RPS Sliding Window Benchmark',
@@ -55,7 +113,7 @@ export const BENCHMARK_REPORTS: BenchmarkReport[] = [
     blueprintUrl: '/docs/system-design/distributed-rate-limiter/overview',
     blueprintTitle: 'Distributed Rate Limiter Blueprint',
     testedClaim: 'Sustains 50,000 RPS with P99 latency < 2.0 ms and zero 5xx server errors under 20% burst over-quota traffic.',
-    status: 'VERIFIED',
+    status: 'MODELED',
     lastTestedDate: '2026-11-06',
     hardwareSpec: {
       instanceType: 'AWS c6i.2xlarge (Compute Optimized)',
@@ -97,24 +155,7 @@ export const BENCHMARK_REPORTS: BenchmarkReport[] = [
       ],
       units: 'Memory in bytes; Latency in milliseconds; Throughput in Requests Per Second (RPS)',
       limitations: 'If network RTT between Gateway and Redis exceeds 1.5ms (e.g. cross-region deployment), P99 latency breaches 2.0ms SLO, necessitating multi-region local token buckets.'
-    },
-    reproductionCommand: 'wrk -t8 -c500 -d600s -R50000 --latency -s scripts/benchmark_ratelimit.lua http://rate-limiter.local/api/v1/resource',
-    rawLogSnippet: `Running 10m test @ http://rate-limiter.local/api/v1/resource
-  8 threads and 500 connections
-  Thread calibration: mean lat.: 0.52ms, rate: 6355/s
-  Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency     0.58ms    0.34ms  14.21ms   88.42%
-    Req/Sec     6.35k   412.18    8.20k     71.12%
-  Latency Distribution (HdrHistogram):
-     50.000%    0.42ms
-     90.000%    0.78ms
-     95.000%    0.98ms
-     99.000%    1.74ms
-     99.900%    3.82ms
-  30,504,000 requests in 10.00m, 6.22GB read
-  Non-2xx or 3xx responses: 6,131,304 (429 Too Many Requests)
-Requests/sec:  50840.00
-Transfer/sec:    10.62MB`
+    }
   },
   {
     id: 'postgres-rls-100k-tenants',
@@ -123,7 +164,7 @@ Transfer/sec:    10.62MB`
     blueprintUrl: '/docs/full-stack/multi-tenant-saas/overview',
     blueprintTitle: 'Multi-Tenant B2B SaaS Blueprint',
     testedClaim: 'Kernel-level RLS isolation introduces < 0.5 ms overhead compared to unprotected queries across 100,000 isolated tenant organizations.',
-    status: 'VERIFIED',
+    status: 'MODELED',
     lastTestedDate: '2026-11-06',
     hardwareSpec: {
       instanceType: 'AWS r6i.xlarge (Memory Optimized)',
@@ -164,32 +205,16 @@ Transfer/sec:    10.62MB`
       ],
       units: 'Latency in milliseconds (ms); Throughput in Transactions Per Second (TPS)',
       limitations: 'Without the composite B-Tree index on (organization_id, id), RLS forces a sequential table scan, degrading latency by 1,400% on tables exceeding 500k rows.'
-    },
-    reproductionCommand: 'pgbench -h localhost -p 6432 -U saas_app_user -d saas_db -M prepared -c 200 -j 8 -T 900 -f scripts/pgbench_rls.sql',
-    rawLogSnippet: `transaction type: scripts/pgbench_rls.sql
-scaling factor: 100
-query mode: prepared
-number of clients: 200
-number of threads: 8
-maximum number of tries: 1
-duration: 900 s
-number of transactions actually processed: 11178000
-latency average = 1.610 ms
-latency stddev = 1.142 ms
-initial connection time = 4.212 ms
-tps = 12420.00 (including connections establishing)
-statement latencies in milliseconds and percentage of total run time:
-  0.082 (5.1%)  SELECT set_config('app.current_tenant_id', :tenant_id, true);
-  1.528 (94.9%) SELECT * FROM projects WHERE status = 'ACTIVE' LIMIT 20;`
+    }
   },
   {
     id: 'kafka-consumer-10k-eps',
     title: 'Spring Boot 3.3 & Kafka KRaft: 10,000 EPS & Poison-Pill Quarantine',
-    architecture: 'Spring Boot 3.3 (Java 21 Virtual Threads) + Apache Kafka 3.7 (KRaft, 3 Brokers)',
+    architecture: 'Spring Boot 3.3 (Java 21, platform-thread consumers) + Apache Kafka 3.7 (KRaft, 3 Brokers)',
     blueprintUrl: '/docs/backend/java-kafka-consumer-dlq/overview',
     blueprintTitle: 'Kafka Resilient Consumer Blueprint',
     testedClaim: 'Processes 10,000 events/sec at line speed with 0 ms Head-of-Line blocking during 1% poison-pill injection; consumer lag stays < 500 records.',
-    status: 'VERIFIED',
+    status: 'MODELED',
     lastTestedDate: '2026-11-06',
     hardwareSpec: {
       instanceType: '3x AWS c6i.xlarge (Kafka Brokers) + 2x c6i.xlarge (Consumer Fleet)',
@@ -206,7 +231,7 @@ statement latencies in milliseconds and percentage of total run time:
     },
     workloadProfile: {
       duration: '20 minutes continuous ingestion',
-      concurrency: '12 Kafka Partitions across 4 consumer pods running 3 concurrent Virtual Thread listeners',
+      concurrency: '12 Kafka Partitions across 4 consumer pods running 3 concurrent platform-thread listeners',
       distribution: '99% valid OrderPlacedEvent records, 1% malformed poison pills (corrupted JSON and negative amounts)',
       payloadSize: '1,024 bytes per JSON message (with OpenTelemetry trace context headers)'
     },
@@ -231,14 +256,7 @@ statement latencies in milliseconds and percentage of total run time:
       ],
       units: 'Throughput in Events Per Second (EPS); Disk write in MB/s; Latency in milliseconds (ms)',
       limitations: 'If the PostgreSQL idempotency ledger experiences table lock contention exceeding 500ms, progressive retry topics back off to 30s, causing consumer lag to rise temporarily to ~1,200 records before clearing.'
-    },
-    reproductionCommand: 'kafka-producer-perf-test.sh --topic orders.events --num-records 12000000 --record-size 1024 --throughput 10000 --producer-props bootstrap.servers=localhost:9092 acks=all linger.ms=5',
-    rawLogSnippet: `12000000 records sent, 10000.12 records/sec (10.24 MB/sec), 14.22 ms avg latency, 88.00 ms max latency, 12 ms 50th, 22 ms 95th, 42 ms 99th, 68 ms 99.9th.
-[Consumer Fleet Telemetry @ T+15m]
-  Main Topic Partitions: 12 (Assigned: 12)
-  Active Consumer Lag: 184 records total (15 records/partition avg)
-  DLQ Quarantine Counter: 12,144 records routed to orders.events-dlq
-  Rebalance Interruptions: 0 (CooperativeStickyAssignor active)`
+    }
   },
   {
     id: 'pgvector-hnsw-1m',
@@ -247,7 +265,7 @@ statement latencies in milliseconds and percentage of total run time:
     blueprintUrl: '/docs/ai-agents/agent-rag-harness/overview',
     blueprintTitle: 'AI Agent & RAG Streaming Blueprint',
     testedClaim: 'HNSW vector index achieves P95 retrieval latency < 45 ms and Recall@5 > 92% when properly sized in RAM; degrades 1,600% when index evicts to disk.',
-    status: 'VERIFIED',
+    status: 'MODELED',
     lastTestedDate: '2026-11-06',
     hardwareSpec: {
       instanceType: 'AWS r6i.xlarge (32 GB RAM) vs AWS t4g.medium (4 GB RAM Disk-Bound Test)',
@@ -289,21 +307,7 @@ statement latencies in milliseconds and percentage of total run time:
       ],
       units: 'Memory in Gigabytes (GB); Dimensions in integers; Latency in milliseconds (ms)',
       limitations: 'When RAM is constrained (< 8 GB), the HNSW graph is repeatedly evicted from shared_buffers, causing OS disk page faults that spike P95 latency from 41.8ms to 418.2ms. If dataset exceeds 10M vectors, migrate to distributed Milvus or Qdrant.'
-    },
-    reproductionCommand: 'python3 scripts/benchmark_pgvector.py --queries 5000 --concurrency 50 --top-k 5 --vectors 1000000 --ef-search 40',
-    rawLogSnippet: `[pgvector Benchmark Results - In-Memory Working Set]
-  Total Vectors: 1,000,000 (1536-dim float32)
-  HNSW Index Size (idx_embeddings_hnsw): 7,682 MB
-  GIN TSVector Index Size (idx_embeddings_tsv): 742 MB
-  Buffer Cache Hit Ratio: 99.84% (heap_blks_hit: 4,821,042, heap_blks_read: 7,412)
-  Queries Completed: 5,000
-  Recall@5: 93.40%
-  Latency Percentiles:
-    P50: 18.42 ms
-    P90: 32.14 ms
-    P95: 41.82 ms
-    P99: 62.40 ms
-  Queries Per Second (QPS): 1,420.24`
+    }
   },
   {
     id: 'go-clean-architecture-25k',
@@ -312,7 +316,7 @@ statement latencies in milliseconds and percentage of total run time:
     blueprintUrl: '/docs/backend/golang-clean-architecture/overview',
     blueprintTitle: 'Go Clean Architecture Blueprint',
     testedClaim: 'Sustains 25,000 RPS with P99 latency < 15 ms and garbage collection pauses < 1.0 ms on a 4-vCPU container.',
-    status: 'VERIFIED',
+    status: 'MODELED',
     lastTestedDate: '2026-11-06',
     hardwareSpec: {
       instanceType: 'AWS c6i.xlarge (Single 4-vCPU Pod)',
@@ -354,23 +358,6 @@ statement latencies in milliseconds and percentage of total run time:
       ],
       units: 'Memory in Megabytes (MB); GC Pause in milliseconds (ms); Throughput in Requests Per Second (RPS)',
       limitations: 'If downstream PostgreSQL max_connections is configured lower than (PodCount * MaxConns), pgxpool begins queueing requests internally, increasing P99 latency above 30ms.'
-    },
-    reproductionCommand: 'wrk -t4 -c300 -d600s -R25000 --latency -s scripts/create_order.lua http://localhost:8080/api/v1/orders',
-    rawLogSnippet: `Running 10m test @ http://localhost:8080/api/v1/orders
-  4 threads and 300 connections
-  Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency     2.42ms    1.84ms  28.40ms   86.12%
-    Req/Sec     6.35k   340.12    7.80k     74.00%
-  Latency Distribution:
-     50%    2.14ms
-     90%    5.82ms
-     95%    7.42ms
-     99%   11.84ms
-  15,246,000 requests in 10.00m, 3.42GB read
-Requests/sec:  25410.00
-GC Metrics:
-  Total GC Cycles: 842
-  Max Pause: 0.38 ms
-  Average Pause: 0.12 ms`
+    }
   }
 ];

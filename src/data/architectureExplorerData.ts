@@ -434,9 +434,9 @@ export const SYSTEM_ARCHITECTURES: SystemArchitecture[] = [
         id: 'spring-main-consumer',
         name: 'Main Consumer Fleet (Java 21)',
         category: 'compute',
-        badge: 'Virtual Threads • Manual Ack',
+        badge: 'Platform-Thread Poll Loops • Manual Ack',
         stage: 'orchestration',
-        responsibility: 'Consumes main topic at line speed. Dispatches to virtual threads. Commits offset immediately upon success or retry forward.',
+        responsibility: 'Consumes main topic at line speed on platform-thread poll loops (Kafka client locks pin virtual threads). Commits offset immediately upon success or retry forward.',
         inputs: [
           { protocol: 'Kafka Polling Loop', description: 'Polls batches from assigned partitions', payloadOrFormat: 'ConsumerRecords<String, OrderEvent>' }
         ],
@@ -448,7 +448,7 @@ export const SYSTEM_ARCHITECTURES: SystemArchitecture[] = [
         metrics: {
           throughput: '10,000 events/sec aggregate',
           latency: 'P95 < 20ms per record',
-          memoryOrScale: '4 Pods * 3 Concurrency = 12 Virtual Threads'
+          memoryOrScale: '4 Pods * 3 Concurrency = 12 platform-thread poll loops'
         },
         failureScenarios: [
           {
@@ -461,8 +461,8 @@ export const SYSTEM_ARCHITECTURES: SystemArchitecture[] = [
         ],
         codeSnippet: {
           language: 'java',
-          title: 'Virtual Thread Container Config',
-          code: `SimpleAsyncTaskExecutor executor = new SimpleAsyncTaskExecutor("kafka-vt-");\nexecutor.setVirtualThreads(true);\nfactory.getContainerProperties().setListenerTaskExecutor(executor);\nfactory.getContainerProperties().setAckMode(ContainerProperties.AckMode.MANUAL_IMMEDIATE);`
+          title: 'Listener Container Config (platform-thread poll loops)',
+          code: `// Kafka client synchronized blocks pin virtual threads on Java 21: keep poll loops on platform threads\nSimpleAsyncTaskExecutor executor = new SimpleAsyncTaskExecutor("kafka-poll-");\nexecutor.setVirtualThreads(false);\nfactory.getContainerProperties().setListenerTaskExecutor(executor);\nfactory.getContainerProperties().setAckMode(ContainerProperties.AckMode.MANUAL_IMMEDIATE);`
         },
         blueprintUrl: '/docs/backend/java-kafka-consumer-dlq/overview',
         blueprintTitle: 'Kafka Resilient Consumer Blueprint'

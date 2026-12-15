@@ -61,7 +61,7 @@ spring:
     name: order-service
   threads:
     virtual:
-      enabled: true # Automatically runs Tomcat request threads on virtual carrier threads!
+      enabled: true # Runs Tomcat request threads on virtual threads (and, since Boot 3.2, Kafka listener containers too: see the warning below)
 
   datasource:
     url: jdbc:postgresql://localhost:5432/orders_db
@@ -88,6 +88,27 @@ spring:
       properties:
         enable.idempotence: true
 
+```
+
+:::warning Keep Kafka consumers on platform threads
+
+Since Spring Boot 3.2, `spring.threads.virtual.enabled: true` also runs `@KafkaListener` containers on virtual threads. On Java 21 the Kafka client blocks inside `synchronized` sections, which pins each virtual thread to its carrier. A handful of long-lived poll loops can pin every carrier and stall the consumer mid-transaction. This happened in the [Kafka Consumer & DLQ blueprint](/docs/backend/java-kafka-consumer-dlq/overview) during verification. Keep virtual threads for HTTP, and give the listener container a platform-thread executor:
+
+```java
+@Bean
+ConcurrentKafkaListenerContainerFactory<String, Object> kafkaListenerContainerFactory(ConsumerFactory<String, Object> cf) {
+    var factory = new ConcurrentKafkaListenerContainerFactory<String, Object>();
+    factory.setConsumerFactory(cf);
+    var pollLoops = new SimpleAsyncTaskExecutor("kafka-poll-");
+    pollLoops.setVirtualThreads(false); // platform threads for Kafka poll loops
+    factory.getContainerProperties().setListenerTaskExecutor(pollLoops);
+    return factory;
+}
+```
+
+:::
+
+```yaml
 resilience4j:
   circuitbreaker:
     instances:

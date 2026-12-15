@@ -16,7 +16,10 @@ export default function BenchmarkRepository({ initialReportId }: BenchmarkReposi
   const currentReport: BenchmarkReport =
     BENCHMARK_REPORTS.find((r) => r.id === selectedReportId) || BENCHMARK_REPORTS[0];
 
+  const isMeasured = currentReport.status === 'MEASURED';
+
   const handleCopyCommand = () => {
+    if (!currentReport.reproductionCommand) return;
     navigator.clipboard.writeText(currentReport.reproductionCommand);
     setCopiedCommand(true);
     setTimeout(() => setCopiedCommand(false), 2000);
@@ -35,7 +38,9 @@ export default function BenchmarkRepository({ initialReportId }: BenchmarkReposi
               onClick={() => setSelectedReportId(report.id)}
             >
               <span className={styles.benchPillTitle}>{report.title}</span>
-              <span className={styles.benchPillTag}>{report.measuredResults.throughput}</span>
+              <span className={styles.benchPillTag}>
+                {report.status === 'MEASURED' ? '✓ Measured' : '◇ Modeled'} · {report.measuredResults.throughput}
+              </span>
             </button>
           );
         })}
@@ -47,13 +52,28 @@ export default function BenchmarkRepository({ initialReportId }: BenchmarkReposi
           <div className={styles.reportMeta}>
             <h3 className={styles.reportTitle}>
               {currentReport.title}
-              <span className={styles.verifiedBadge}>✓ {currentReport.status}</span>
+              {isMeasured ? (
+                <span className={styles.verifiedBadge}>✓ MEASURED</span>
+              ) : (
+                <span
+                  className={styles.verifiedBadge}
+                  style={{ background: 'rgba(245, 158, 11, 0.12)', borderColor: 'rgba(245, 158, 11, 0.45)', color: '#f59e0b' }}>
+                  ◇ MODELED
+                </span>
+              )}
             </h3>
             <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
               <span><strong>Architecture:</strong> {currentReport.architecture}</span>
               <span style={{ margin: '0 8px' }}>•</span>
-              <span><strong>Last Verified:</strong> {currentReport.lastTestedDate}</span>
+              <span><strong>{isMeasured ? 'Measured on:' : 'Modeled on:'}</strong> {currentReport.lastTestedDate}</span>
             </div>
+            {!isMeasured && (
+              <div className={styles.claimBox} style={{ borderColor: 'rgba(245, 158, 11, 0.45)' }}>
+                <strong>Capacity model, not a measurement.</strong> These figures are projections for the target
+                environment below. They have not been reproduced by a script in this repository yet, so there is no
+                reproduction command or raw output for this report.
+              </div>
+            )}
             <div className={styles.claimBox}>
               <strong>Hypothesis / Target SLA:</strong> {currentReport.testedClaim}
             </div>
@@ -67,7 +87,7 @@ export default function BenchmarkRepository({ initialReportId }: BenchmarkReposi
         {/* 3. Measured Results Grid */}
         <div>
           <h4 style={{ fontSize: '0.85rem', textTransform: 'uppercase', color: '#64748b', marginBottom: '0.65rem' }}>
-            Empirically Measured Results
+            {isMeasured ? 'Measured Results' : 'Projected Results (Capacity Model)'}
           </h4>
           <div className={styles.resultsGrid}>
             <div className={styles.resultCard}>
@@ -108,7 +128,7 @@ export default function BenchmarkRepository({ initialReportId }: BenchmarkReposi
         {/* 4. Hardware & Software Specifications */}
         <div>
           <h4 style={{ fontSize: '0.85rem', textTransform: 'uppercase', color: '#64748b', marginBottom: '0.65rem' }}>
-            Test Environment &amp; Hardware Specifications
+            {isMeasured ? 'Test Environment & Hardware' : 'Target Environment (Modeled)'}
           </h4>
           <div className={styles.specsGrid}>
             <div className={styles.specBox}>
@@ -152,7 +172,8 @@ export default function BenchmarkRepository({ initialReportId }: BenchmarkReposi
           </p>
         </div>
 
-        {/* 6. Reproduction Command */}
+        {/* 6. Reproduction Command (measured reports only) */}
+        {currentReport.reproductionCommand && (
         <div className={styles.commandBox}>
           <div className={styles.commandHeader}>
             <span>REPRODUCIBLE BENCHMARK COMMAND</span>
@@ -173,8 +194,10 @@ export default function BenchmarkRepository({ initialReportId }: BenchmarkReposi
           </div>
           <code className={styles.commandCode}>{currentReport.reproductionCommand}</code>
         </div>
+        )}
 
-        {/* 7. Raw Tool Output Log */}
+        {/* 7. Raw Tool Output Log (measured reports only) */}
+        {currentReport.rawLogSnippet && (
         <div>
           <h4 style={{ fontSize: '0.85rem', textTransform: 'uppercase', color: '#64748b', marginBottom: '0.5rem' }}>
             Raw Telemetry Output ({currentReport.softwareVersions.loadGenerator})
@@ -183,6 +206,7 @@ export default function BenchmarkRepository({ initialReportId }: BenchmarkReposi
             <code>{currentReport.rawLogSnippet}</code>
           </pre>
         </div>
+        )}
       </div>
     </div>
   );

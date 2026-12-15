@@ -403,7 +403,7 @@ export const ARCHITECTURAL_EXPLANATIONS: ConceptExplanation[] = [
   },
   {
     keywords: ['spring boot', 'virtual threads', 'project loom', 'kafka', 'resilience4j', 'java microservice'],
-    explanation: 'Java 21 Virtual Threads (Project Loom) allow Tomcat to serve tens of thousands of concurrent I/O requests on minimal memory with standard imperative code, protected by Resilience4j circuit breakers and Kafka streaming.',
+    explanation: 'Java 21 Virtual Threads (Project Loom) allow Tomcat to serve tens of thousands of concurrent I/O requests on minimal memory with standard imperative code (keep Kafka consumer poll loops on platform threads: the Kafka client pins virtual threads), protected by Resilience4j circuit breakers and Kafka streaming.',
     targetBlueprintId: 'backend-spring-boot',
   },
   {
@@ -600,7 +600,7 @@ export const ARCHITECTURAL_EXPLANATIONS: ConceptExplanation[] = [
   },
   {
     keywords: ['spring boot', 'virtual threads', 'project loom', 'kafka', 'resilience4j'],
-    explanation: 'Java 21 Virtual Threads (Project Loom) allow Tomcat to serve tens of thousands of concurrent I/O requests on minimal memory with standard imperative code, protected by Resilience4j circuit breakers and Kafka streaming.',
+    explanation: 'Java 21 Virtual Threads (Project Loom) allow Tomcat to serve tens of thousands of concurrent I/O requests on minimal memory with standard imperative code (keep Kafka consumer poll loops on platform threads: the Kafka client pins virtual threads), protected by Resilience4j circuit breakers and Kafka streaming.',
     targetBlueprintId: 'backend-spring-boot',
   },
   {

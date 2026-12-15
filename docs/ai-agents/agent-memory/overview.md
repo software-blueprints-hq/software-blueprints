@@ -184,12 +184,12 @@ Assumptions: 40 messages per user per day at 120 tokens, which gives about 16 ep
 Forgetting is the larger lever, about 29x smaller. Dimension truncation compounds it, about 3.8x smaller.
 
 ### 3.5 Measured Latency (verification environment)
-Measured on Docker Desktop (Windows laptop): pgvector 1.0 on PostgreSQL 16, 20,000 episodes across 200 users, 600 context assemblies.
+Measured with [`scripts/benchmarks/agent_memory_bench.py`](https://github.com/software-blueprints-hq/software-blueprints/blob/main/scripts/benchmarks/agent_memory_bench.py) on a laptop: Intel Core i5-1135G7, Docker Desktop, PostgreSQL 16.16 + pgvector 1.0.0. The dataset is 20,000 episodes across 200 users, with one sequential client. The exact command and raw output are on the [Benchmarks page](/benchmarks).
 
 | Operation | P50 | P95 | P99 |
 | :--- | :--- | :--- | :--- |
-| **`assemble_context`** (thread + facts + episode search + reinforcement) | 21.9 ms | 48.6 ms | 65.3 ms |
-| **`record_turn`** (redact + CAS write) | 4.0 ms | 5.7 ms | n/a |
+| **`assemble_context`** (thread + facts + episode search + reinforcement) | 19.8 ms | 29.6 ms | 39.4 ms |
+| **`record_turn`** (redact + CAS write) | 5.5 ms | 9.6 ms | 16.2 ms |
 
 > **Planner note**: with about 100 episodes per user, PostgreSQL chooses the `(tenant_id, user_id)` btree plus an exact distance sort over the HNSW index. Forgetting keeps per-user sets small, so retrieval is **exact (100% recall)** for the common case. The HNSW index with `hnsw.iterative_scan = relaxed_order` takes over only for unusually heavy users, and iterative scanning prevents the classic "filtered HNSW returns fewer than k rows" failure.
 

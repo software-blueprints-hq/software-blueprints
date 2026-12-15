@@ -153,7 +153,7 @@ const VERIFIED_CATALOG: VerifiedItem[] = [
     name: 'Spring Boot & Kafka Consumer with DLQ',
     pillar: 'Backend',
     url: '/docs/backend/java-kafka-consumer-dlq/overview',
-    runtime: 'Java 21 (Virtual Threads) + Kafka 3.7 KRaft',
+    runtime: 'Java 21 + Kafka 3.7 KRaft (platform-thread consumers)',
     dockerStatus: 'Apache Kafka 3.7 KRaft Cluster Healthy',
     testSuite: 'Testcontainers Integration + Non-Blocking DLQ',
     ciStatus: 'Passed',
