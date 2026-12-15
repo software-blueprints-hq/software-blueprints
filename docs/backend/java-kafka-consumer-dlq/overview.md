@@ -97,7 +97,7 @@ flowchart TD
     end
 
     subgraph MainLayer ["Main Consumer Fleet (Line Speed)"]
-        M --> C0["Main Consumer Container\n(Java 21 Virtual Threads)"]
+        M --> C0["Main Consumer Container\n(Platform Poll Threads)"]
         C0 -->|"Success"| ACK0["Manual Immediate Commit\n(Offset Advanced)"]
     end
 
@@ -231,6 +231,8 @@ CREATE TABLE kafka_processed_events_2026_11 PARTITION OF kafka_processed_events
     FOR VALUES FROM ('2026-11-01 00:00:00+00') TO ('2026-12-01 00:00:00+00');
 CREATE TABLE kafka_processed_events_2026_12 PARTITION OF kafka_processed_events
     FOR VALUES FROM ('2026-12-01 00:00:00+00') TO ('2027-01-01 00:00:00+00');
+-- Catch-all so inserts never fail if the partition-rotation job falls behind
+CREATE TABLE kafka_processed_events_default PARTITION OF kafka_processed_events DEFAULT;
 
 CREATE INDEX idx_processed_events_lookup 
     ON kafka_processed_events(consumer_group, event_id);
@@ -263,7 +265,7 @@ CREATE INDEX idx_dlq_event_id ON kafka_dlq_quarantine(event_id);
 
 ### `pom.xml` Dependencies
 
-```xml
+```xml title="pom.xml"
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -324,13 +326,28 @@ CREATE INDEX idx_dlq_event_id ON kafka_dlq_quarantine(event_id);
             <version>1.20.2</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>1.20.2</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
+    <build>
+        <plugins>
+            <!-- Repackages the build into a single executable jar for the container image -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
 </project>
 ```
 
 ### Complete Java 21 Spring Boot Consumer Application
 
-```java
+```java title="src/main/java/dev/softwareblueprints/kafka/KafkaDlqApplication.java"
 package dev.softwareblueprints.kafka;
 
 import com.fasterxml.jackson.core.JsonParseException;
@@ -338,12 +355,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringApplication;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -398,15 +417,19 @@ public class KafkaDlqApplication {
 }
 
 // ==========================================
-// 3. CONSUMER & CONTAINER CONFIGURATION (Java 21 Virtual Threads)
+// 3. CONSUMER & CONTAINER CONFIGURATION (platform poll threads, see note below)
 // ==========================================
 @Configuration
 class KafkaConfig {
 
+    // Bound from SPRING_KAFKA_BOOTSTRAP_SERVERS in containers; localhost for a local broker
+    @Value("${spring.kafka.bootstrap-servers:localhost:9092}")
+    private String bootstrapServers;
+
     @Bean
     public ConsumerFactory<String, Object> consumerFactory() {
         Map<String, Object> props = new HashMap<>();
-        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         props.put(ConsumerConfig.GROUP_ID_CONFIG, "order-fulfillment-group");
         
         // Manual immediate offset commit strategy
@@ -442,10 +465,14 @@ class KafkaConfig {
         // Set Manual Immediate Acknowledgment Mode
         factory.getContainerProperties().setAckMode(ContainerProperties.AckMode.MANUAL_IMMEDIATE);
         
-        // Assign Java 21 Virtual Threads to Kafka Listener workers
-        SimpleAsyncTaskExecutor virtualTaskExecutor = new SimpleAsyncTaskExecutor("kafka-vt-");
-        virtualTaskExecutor.setVirtualThreads(true);
-        factory.getContainerProperties().setListenerTaskExecutor(virtualTaskExecutor);
+        // Kafka poll loops run on PLATFORM threads. The Kafka client blocks inside synchronized
+        // sections (AbstractCoordinator, Metadata), which pins a virtual thread to its carrier on
+        // Java 21. Fifteen long-lived poll loops (5 topics x concurrency 3) pin every carrier and
+        // starve the listener's own JDBC continuation, so the consumer stalls mid-transaction.
+        // Virtual threads still serve HTTP and actuator traffic (spring.threads.virtual.enabled).
+        SimpleAsyncTaskExecutor pollLoopExecutor = new SimpleAsyncTaskExecutor("kafka-poll-");
+        pollLoopExecutor.setVirtualThreads(false);
+        factory.getContainerProperties().setListenerTaskExecutor(pollLoopExecutor);
 
         // Concurrency level matches partition allocation per pod
         factory.setConcurrency(3);
@@ -455,7 +482,7 @@ class KafkaConfig {
     @Bean
     public ProducerFactory<String, Object> producerFactory() {
         Map<String, Object> props = new HashMap<>();
-        props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+        props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
         props.put(ProducerConfig.ACKS_CONFIG, "all"); // Full ISR replication durability
@@ -500,11 +527,8 @@ class OrderEventConsumerService {
         backoff = @Backoff(delay = 1000, multiplier = 5.0, maxDelay = 30000),
         topicSuffixingStrategy = TopicSuffixingStrategy.SUFFIX_WITH_DELAY_VALUE,
         dltTopicSuffix = "-dlq",
-        include = {
-            TransientDataAccessException.class,
-            IllegalStateException.class,
-            RuntimeException.class
-        },
+        // Spring Retry accepts include OR exclude, never both: everything not excluded is retried,
+        // including TransientDataAccessException and other RuntimeExceptions
         exclude = {
             JsonParseException.class,
             IllegalArgumentException.class,
@@ -565,7 +589,7 @@ class OrderEventConsumerService {
      */
     @DltHandler
     public void processQuarantinedMessage(
-        @Payload Object rawPayload,
+        ConsumerRecord<String, Object> record,
         Acknowledgment ack,
         @Header(KafkaHeaders.RECEIVED_TOPIC) String currentTopic,
         @Header(value = KafkaHeaders.ORIGINAL_TOPIC, defaultValue = "unknown") String originalTopic,
@@ -581,7 +605,11 @@ class OrderEventConsumerService {
         dlqQuarantineCounter.increment();
 
         try {
-            String payloadJson = objectMapper.writeValueAsString(rawPayload);
+            // A null value (tombstone) is recorded by its key so the row stays traceable
+            Object value = record.value();
+            String payloadJson = objectMapper.writeValueAsString(value != null
+                ? value
+                : Map.of("undeserializable", true, "key", String.valueOf(record.key())));
             
             // Persist to DLQ audit table for triage and manual replay
             jdbcClient.sql("""
@@ -751,24 +779,31 @@ version: '3.8'
 services:
   # Apache Kafka 3.7 in KRaft Mode (No Zookeeper required)
   kafka:
-    image: bitnami/kafka:3.7.0
+    image: apache/kafka:3.7.0
     container_name: kafka-kraft
     ports:
       - "9092:9092"
       - "9094:9094"
     environment:
-      - KAFKA_CFG_NODE_ID=1
-      - KAFKA_CFG_PROCESS_ROLES=broker,controller
-      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@kafka:9093
-      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
-      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092,EXTERNAL://localhost:9094
-      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
-      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
-      - KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE=true
+      - CLUSTER_ID=MkU3OEVBNTcwNTJENDM2Qk
+      - KAFKA_NODE_ID=1
+      - KAFKA_PROCESS_ROLES=broker,controller
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@kafka:9093
+      - KAFKA_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092,EXTERNAL://localhost:9094
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT
+      - KAFKA_AUTO_CREATE_TOPICS_ENABLE=true
+      # Single-broker dev cluster: internal topics cannot use the production replication factor of 3
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
+      - KAFKA_LOG_DIRS=/var/lib/kafka/data
     volumes:
-      - kafka_data:/bitnami/kafka
+      - kafka_data:/var/lib/kafka/data
     healthcheck:
-      test: ["CMD", "kafka-topics.sh", "--bootstrap-server", "localhost:9092", "--list"]
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "localhost:9092", "--list"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -785,6 +820,8 @@ services:
       - POSTGRES_PASSWORD=app_secret
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      # Applies the idempotency and quarantine schema from section 04 on first start
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U app_user -d orders_db"]
       interval: 5s
@@ -810,10 +847,33 @@ services:
       - SPRING_DATASOURCE_USERNAME=app_user
       - SPRING_DATASOURCE_PASSWORD=app_secret
       - MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,info,prometheus
+      # Virtual threads for Tomcat and actuator; Kafka poll loops stay on platform threads
+      - SPRING_THREADS_VIRTUAL_ENABLED=true
 
 volumes:
   kafka_data:
   postgres_data:
+```
+
+### Container Image (`Dockerfile`)
+
+The build stage resolves dependencies in their own layer, so source edits rebuild in seconds. The integration test needs a Docker daemon of its own, so the image build compiles it but does not run it.
+
+```dockerfile title="Dockerfile"
+FROM maven:3.9.9-eclipse-temurin-21 AS build
+WORKDIR /src
+COPY pom.xml .
+RUN mvn -B -q dependency:go-offline
+COPY src ./src
+RUN mvn -B -q package -DskipTests
+
+FROM eclipse-temurin:21-jre-alpine
+RUN addgroup -S app && adduser -S app -G app
+WORKDIR /app
+COPY --from=build /src/target/kafka-resilient-consumer-1.0.0.jar app.jar
+USER app
+EXPOSE 8080
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]
 ```
 
 ### Kubernetes KEDA Auto-Scaling Deployment (`keda-autoscaler.yaml`)
@@ -849,9 +909,9 @@ spec:
 
 <BenchmarkRepository initialReportId="kafka-consumer-10k-eps" />
 
-The following runnable integration test spins up a containerized KRaft Kafka instance, emits both valid events, transient error payloads, and poison pills, asserting that the poison pill is successfully quarantined to `orders.events-dlq` within 3 seconds without stalling subsequent valid messages.
+The following runnable integration test spins up a containerized KRaft Kafka instance, emits both valid events, transient error payloads, and poison pills, asserting that the poison pill is successfully quarantined to `orders.events-dlq` within 3 seconds without stalling subsequent valid messages. Run it with `mvn test` on a machine with Docker; the container image build skips it.
 
-```java
+```java title="src/test/java/dev/softwareblueprints/kafka/KafkaConsumerIntegrationTest.java"
 package dev.softwareblueprints.kafka;
 
 import org.apache.kafka.clients.consumer.Consumer;

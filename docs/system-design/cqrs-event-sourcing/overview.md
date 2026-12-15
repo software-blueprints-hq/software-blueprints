@@ -142,7 +142,7 @@ P(conflict) = 1 - e^(-0.5) ~ 39.3%
 
 ## 4. Production Python / Psycopg3 Event Sourcing Engine
 
-```python
+```python title="event_store.py"
 """
 Production CQRS & Event Sourcing Engine.
 Features: Optimistic Concurrency Control, Materialized Snapshots,
@@ -320,6 +320,19 @@ class PostgresEventStoreRepository:
         with psycopg.connect(self.dsn) as conn:
             with conn.transaction():
                 with conn.cursor() as cur:
+                    # Register the stream first: domain_events.stream_id references event_streams.
+                    # The upsert also row-locks the stream, so concurrent writers queue up here and
+                    # the loser fails the (stream_id, version) unique check below.
+                    cur.execute(
+                        """
+                        INSERT INTO event_streams (stream_id, stream_type, current_version)
+                        VALUES (%s, 'Account', %s)
+                        ON CONFLICT (stream_id) DO UPDATE
+                        SET current_version = EXCLUDED.current_version;
+                        """,
+                        (aggregate.id, aggregate.version)
+                    )
+
                     for event in aggregate.uncommitted_events:
                         try:
                             cur.execute(
@@ -342,17 +355,6 @@ class PostgresEventStoreRepository:
                                 f"Expected version {expected_version}, but concurrent write occurred."
                             )
 
-                    # Update stream current_version pointer
-                    cur.execute(
-                        """
-                        INSERT INTO event_streams (stream_id, stream_type, current_version)
-                        VALUES (%s, 'Account', %s)
-                        ON CONFLICT (stream_id) DO UPDATE
-                        SET current_version = EXCLUDED.current_version;
-                        """,
-                        (aggregate.id, aggregate.version)
-                    )
-
                     # Snapshot evaluation
                     if aggregate.version % self.snapshot_interval == 0:
                         snapshot_state = {
@@ -372,6 +374,230 @@ class PostgresEventStoreRepository:
                         )
 
         aggregate.uncommitted_events.clear()
+```
+
+### 4.1 Service Entrypoints
+
+The stack runs three processes from one image. The **command API** loads the aggregate, enforces its invariants and appends events, returning HTTP 409 when optimistic concurrency rejects a write. The **projection worker** folds new events into `read_account_summaries`, reusing `AccountAggregate.apply_event` so the read model can never drift from the write model's rules. The **query API** serves the denormalized view and never touches the event store.
+
+```python title="command_api.py"
+"""CQRS command side: POST /api/v1/accounts/<id>/(open|deposit|withdraw) on PORT (default 8080)."""
+import json
+import os
+import re
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from event_store import ConcurrencyError, PostgresEventStoreRepository, logger
+
+repo = PostgresEventStoreRepository(os.environ["DATABASE_URL"])
+ROUTE = re.compile(r"^/api/v1/accounts/([0-9a-fA-F-]{36})/(open|deposit|withdraw)$")
+
+
+class CommandHandler(BaseHTTPRequestHandler):
+    def _send(self, status, body):
+        raw = json.dumps(body).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def do_GET(self):
+        self._send(200, {"status": "ok"}) if self.path == "/healthz" else self._send(404, {"error": "not found"})
+
+    def do_POST(self):
+        match = ROUTE.match(self.path)
+        if not match:
+            self._send(404, {"error": "not found"})
+            return
+        account_id, command = match.groups()
+        try:
+            account_id = str(uuid.UUID(account_id))
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+            amount = int(body.get("amount_cents", body.get("initial_deposit_cents", 0)))
+        except (ValueError, TypeError):
+            self._send(400, {"error": "invalid account id or amount"})
+            return
+        reference_id = str(body.get("reference_id") or uuid.uuid4())
+
+        try:
+            aggregate = repo.load_aggregate(account_id)
+            expected_version = aggregate.version
+            if command == "open":
+                aggregate.open_account(amount, body.get("currency", "USD"))
+            elif command == "deposit":
+                aggregate.deposit_funds(amount, reference_id)
+            else:
+                aggregate.withdraw_funds(amount, reference_id)
+            repo.save_aggregate(aggregate, expected_version=expected_version)
+        except ConcurrencyError as exc:
+            self._send(409, {"error": str(exc)})
+            return
+        except ValueError as exc:
+            self._send(422, {"error": str(exc)})
+            return
+
+        self._send(200, {"account_id": account_id, "version": aggregate.version, "balance_cents": aggregate.balance_cents})
+
+    def log_message(self, fmt, *args):
+        logger.debug(fmt, *args)
+
+
+if __name__ == "__main__":
+    port = int(os.getenv("PORT", "8080"))
+    logger.info(f"Command API listening on :{port}")
+    ThreadingHTTPServer(("0.0.0.0", port), CommandHandler).serve_forever()
+```
+
+```python title="projector.py"
+"""CQRS projection worker: folds new domain events into read_account_summaries, idempotently."""
+import os
+import time
+
+import psycopg
+from psycopg.rows import dict_row
+
+from event_store import AccountAggregate, DomainEvent, logger
+
+POLL_INTERVAL_SECONDS = float(os.getenv("POLL_INTERVAL_SECONDS", "0.5"))
+BATCH_SIZE = 500
+
+
+def project_batch(conn) -> int:
+    """Projects up to BATCH_SIZE unprojected events. Safe to re-run: the view stores its last version."""
+    with conn.transaction(), conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(
+            """
+            SELECT e.stream_id, e.version, e.event_type, e.payload,
+                   r.balance_cents, r.currency, r.status, r.last_event_version
+            FROM domain_events e
+            LEFT JOIN read_account_summaries r ON r.account_id = e.stream_id
+            WHERE e.version > COALESCE(r.last_event_version, 0)
+            ORDER BY e.stream_id, e.version
+            LIMIT %s;
+            """,
+            (BATCH_SIZE,),
+        )
+        rows = cur.fetchall()
+
+        views = {}
+        for row in rows:
+            stream_id = str(row["stream_id"])
+            aggregate = views.get(stream_id)
+            if aggregate is None:
+                aggregate = AccountAggregate(stream_id)
+                aggregate.version = row["last_event_version"] or 0
+                aggregate.balance_cents = row["balance_cents"] or 0
+                aggregate.currency = row["currency"] or "USD"
+                aggregate.is_closed = row["status"] == "CLOSED"
+                views[stream_id] = aggregate
+            if row["version"] != aggregate.version + 1:
+                continue  # never skip a version: wait for the gap to be committed
+            aggregate.apply_event(DomainEvent(
+                event_id="", stream_id=stream_id, version=row["version"],
+                event_type=row["event_type"], payload=row["payload"],
+            ))
+            aggregate.last_event_type = row["event_type"]
+
+        for stream_id, aggregate in views.items():
+            if not hasattr(aggregate, "last_event_type"):
+                continue
+            cur.execute(
+                """
+                INSERT INTO read_account_summaries
+                    (account_id, balance_cents, currency, status, last_event_version, last_event_type, updated_at)
+                VALUES (%s, %s, %s, %s, %s, %s, NOW())
+                ON CONFLICT (account_id) DO UPDATE
+                SET balance_cents = EXCLUDED.balance_cents,
+                    currency = EXCLUDED.currency,
+                    status = EXCLUDED.status,
+                    last_event_version = EXCLUDED.last_event_version,
+                    last_event_type = EXCLUDED.last_event_type,
+                    updated_at = NOW()
+                WHERE read_account_summaries.last_event_version < EXCLUDED.last_event_version;
+                """,
+                (stream_id, aggregate.balance_cents, aggregate.currency,
+                 "CLOSED" if aggregate.is_closed else "ACTIVE", aggregate.version, aggregate.last_event_type),
+            )
+        return len(rows)
+
+
+def main():
+    dsn = os.environ["DATABASE_URL"]
+    logger.info("Projection worker started")
+    while True:
+        try:
+            with psycopg.connect(dsn) as conn:
+                while True:
+                    if project_batch(conn) < BATCH_SIZE:
+                        time.sleep(POLL_INTERVAL_SECONDS)
+        except psycopg.OperationalError as exc:
+            logger.warning(f"Event store unavailable, reconnecting: {exc}")
+            time.sleep(2)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+```python title="query_api.py"
+"""CQRS query side: GET /api/v1/accounts/<id> from the denormalized read model on PORT (default 8081)."""
+import json
+import os
+import re
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import psycopg
+from psycopg.rows import dict_row
+
+from event_store import logger
+
+DSN = os.environ["DATABASE_URL"]
+ROUTE = re.compile(r"^/api/v1/accounts/([0-9a-fA-F-]{36})$")
+
+
+class QueryHandler(BaseHTTPRequestHandler):
+    def _send(self, status, body):
+        raw = json.dumps(body, default=str).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def do_GET(self):
+        if self.path == "/healthz":
+            self._send(200, {"status": "ok"})
+            return
+        match = ROUTE.match(self.path)
+        if not match:
+            self._send(404, {"error": "not found"})
+            return
+        try:
+            account_id = str(uuid.UUID(match.group(1)))
+        except ValueError:
+            self._send(400, {"error": "invalid account id"})
+            return
+        with psycopg.connect(DSN, row_factory=dict_row) as conn:
+            row = conn.execute(
+                """
+                SELECT account_id, balance_cents, currency, status, last_event_version, updated_at
+                FROM read_account_summaries WHERE account_id = %s;
+                """,
+                (account_id,),
+            ).fetchone()
+        self._send(200, row) if row else self._send(404, {"error": "account not projected yet"})
+
+    def log_message(self, fmt, *args):
+        logger.debug(fmt, *args)
+
+
+if __name__ == "__main__":
+    port = int(os.getenv("PORT", "8081"))
+    logger.info(f"Query API listening on :{port}")
+    ThreadingHTTPServer(("0.0.0.0", port), QueryHandler).serve_forever()
 ```
 
 ---
@@ -470,6 +696,8 @@ services:
       - "5432:5432"
     volumes:
       - eventstore_data:/var/lib/postgresql/data
+      # Applies the event store DDL from section 5 on first start
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d eventstore_db"]
       interval: 5s
@@ -478,9 +706,8 @@ services:
 
   # CQRS Command API (Writes events)
   cqrs-command-api:
-    build:
-      context: .
-      dockerfile: Dockerfile.command
+    build: .
+    command: ["python", "command_api.py"]
     container_name: cqrs-command-api
     environment:
       DATABASE_URL: "postgresql://postgres:postgrespassword@postgres-eventstore:5432/eventstore_db"
@@ -493,9 +720,8 @@ services:
 
   # CQRS Projection Daemon (Asynchronously updates read views)
   cqrs-projection-worker:
-    build:
-      context: .
-      dockerfile: Dockerfile.projector
+    build: .
+    command: ["python", "projector.py"]
     container_name: cqrs-projection-worker
     environment:
       DATABASE_URL: "postgresql://postgres:postgrespassword@postgres-eventstore:5432/eventstore_db"
@@ -505,9 +731,8 @@ services:
 
   # CQRS Read Query API (Serves denormalized queries)
   cqrs-query-api:
-    build:
-      context: .
-      dockerfile: Dockerfile.query
+    build: .
+    command: ["python", "query_api.py"]
     container_name: cqrs-query-api
     environment:
       DATABASE_URL: "postgresql://postgres:postgrespassword@postgres-eventstore:5432/eventstore_db"
@@ -520,6 +745,20 @@ services:
 
 volumes:
   eventstore_data:
+```
+
+All three services build from one image and differ only in their `command`. Pin the driver version so rebuilds stay reproducible:
+
+```dockerfile title="Dockerfile"
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /app
+RUN pip install --no-cache-dir "psycopg[binary]==3.2.3"
+COPY event_store.py command_api.py projector.py query_api.py ./
+RUN useradd --system --uid 10001 cqrs
+USER cqrs
+EXPOSE 8080 8081
+CMD ["python", "command_api.py"]
 ```
 
 ---
@@ -641,8 +880,8 @@ To run the verification suite:
 
 ```bash
 cd blueprints/sys-cqrs
-docker compose up -d
-python -m unittest test_event_store.py
+docker compose up -d --build
+k6 run load-test.js
 ```
 
 ---

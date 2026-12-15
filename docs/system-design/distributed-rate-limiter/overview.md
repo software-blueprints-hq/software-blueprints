@@ -171,7 +171,7 @@ tcp-keepalive 300
 ### Atomic Redis Lua Script (`sliding_window_counter.lua`)
 This script executes atomically inside Redis in under 0.8ms without distributed lock contention:
 
-```lua
+```lua title="sliding_window_counter.lua"
 -- KEYS[1]: Current window key (e.g. "rl:cust_42:orders:100")
 -- KEYS[2]: Previous window key (e.g. "rl:cust_42:orders:99")
 -- ARGV[1]: Max requests permitted (e.g. 100)
@@ -212,8 +212,10 @@ end
 
 ### Production Go Rate Limiter Middleware
 
-```go
-package ratelimit
+The scaffold compiles this file as `package main` next to `main.go`. When you embed the limiter in an existing service, move it into its own `ratelimit` package.
+
+```go title="limiter.go"
+package main
 
 import (
 	"context"
@@ -353,6 +355,101 @@ func resolveClientIdentity(r *http.Request) string {
 }
 ```
 
+### Service Entrypoint (`main.go`)
+
+The entrypoint embeds the Lua script into the binary, wires the limiter from environment variables and puts every `/v1/` route behind the middleware. `/healthz` stays outside the limiter so orchestrator probes never consume quota.
+
+```go title="main.go"
+package main
+
+import (
+	"context"
+	_ "embed"
+	"encoding/json"
+	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"strconv"
+	"syscall"
+	"time"
+
+	"github.com/redis/go-redis/v9"
+)
+
+//go:embed sliding_window_counter.lua
+var slidingWindowLua string
+
+func envInt(key string, fallback int64) int64 {
+	if v, err := strconv.ParseInt(os.Getenv(key), 10, 64); err == nil && v > 0 {
+		return v
+	}
+	return fallback
+}
+
+func main() {
+	redisAddr := os.Getenv("REDIS_ADDR")
+	if redisAddr == "" {
+		redisAddr = "localhost:6379"
+	}
+	client := redis.NewClient(&redis.Options{
+		Addr:         redisAddr,
+		PoolSize:     100,
+		MinIdleConns: 50,
+		ReadTimeout:  50 * time.Millisecond,
+		WriteTimeout: 50 * time.Millisecond,
+	})
+
+	cfg := Config{
+		DefaultLimit:  envInt("DEFAULT_LIMIT", 100),
+		WindowSizeSec: envInt("WINDOW_SIZE", 60),
+		FailOpen:      os.Getenv("FAIL_OPEN") == "true",
+	}
+
+	// Redis may still be warming up: retry the SCRIPT LOAD for a few seconds before giving up
+	var limiter *TwoTierLimiter
+	var err error
+	for attempt := 1; attempt <= 10; attempt++ {
+		if limiter, err = NewTwoTierLimiter(client, cfg, slidingWindowLua); err == nil {
+			break
+		}
+		log.Printf("waiting for Redis at %s (attempt %d): %v", redisAddr, attempt, err)
+		time.Sleep(time.Second)
+	}
+	if err != nil {
+		log.Fatalf("rate limiter unavailable: %v", err)
+	}
+
+	api := http.NewServeMux()
+	api.HandleFunc("/v1/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]string{"status": "ok", "path": r.URL.Path})
+	})
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+	mux.Handle("/v1/", limiter.Middleware(api))
+
+	srv := &http.Server{Addr: ":8080", Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	go func() {
+		log.Printf("rate-limited API listening on :8080 (limit=%d/%ds, failOpen=%t)", cfg.DefaultLimit, cfg.WindowSizeSec, cfg.FailOpen)
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			log.Fatal(err)
+		}
+	}()
+
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
+	<-stop
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	srv.Shutdown(ctx)
+	client.Close()
+}
+```
+
 ---
 
 ## 06. Scalability & Backpressure
@@ -462,6 +559,26 @@ services:
     depends_on:
       redis-limiter:
         condition: service_healthy
+```
+
+### Container Image (`Dockerfile`)
+
+```dockerfile title="Dockerfile"
+# Multi-stage build: static Go binary on a distroless, non-root base image
+FROM golang:1.23-alpine AS build
+WORKDIR /src
+COPY limiter.go main.go sliding_window_counter.lua ./
+# Pin module versions: an unpinned `go mod tidy` resolves releases that require a newer Go toolchain
+RUN go mod init rate-limiter && \
+    go get github.com/redis/go-redis/v9@v9.7.3 && \
+    go mod tidy && \
+    CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/rate-limiter .
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/rate-limiter /rate-limiter
+EXPOSE 8080
+USER nonroot
+ENTRYPOINT ["/rate-limiter"]
 ```
 
 ---

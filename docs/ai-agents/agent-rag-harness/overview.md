@@ -247,7 +247,7 @@ CREATE INDEX idx_embeddings_tenant
 
 ### Reciprocal Rank Fusion (RRF) SQL Query Function
 
-```sql
+```sql title="hybrid_search_rrf.sql"
 -- Hybrid Search using Reciprocal Rank Fusion (RRF)
 CREATE OR REPLACE FUNCTION hybrid_search_rrf(
     query_text TEXT,
@@ -298,9 +298,9 @@ $$;
 
 ## 05. Production Implementation (FastAPI Async & Next.js 15)
 
-### Python Async Agent Service (`app/main.py`)
+### Python Async Agent Service (`backend/main.py`)
 
-```python
+```python title="backend/main.py"
 import os
 import json
 import asyncio
@@ -469,9 +469,9 @@ async def stream_agent_chat(
     )
 ```
 
-### Next.js 15 Edge Route Handler (`app/api/chat/route.ts`)
+### Next.js 15 Edge Route Handler (`frontend/app/api/chat/route.ts`)
 
-```typescript
+```typescript title="frontend/app/api/chat/route.ts"
 import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "edge"; // Runs on Cloudflare/Vercel Edge runtime
@@ -509,6 +509,179 @@ export async function POST(req: NextRequest) {
     return new NextResponse(JSON.stringify({ error: err.message }), { status: 500 });
   }
 }
+```
+
+### Service Packaging
+
+Each service builds from its own directory, matching the `./backend` and `./frontend` build contexts in the Compose stack below. Versions are pinned so a rebuild months later resolves the same framework releases.
+
+```text title="backend/requirements.txt"
+fastapi==0.162.5
+uvicorn[standard]==0.54.0
+asyncpg==0.32.0
+httpx==0.29.0
+pydantic==2.14.4
+```
+
+```dockerfile title="backend/Dockerfile"
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY main.py .
+RUN useradd --system --uid 10001 agent
+USER agent
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+```
+
+The web tier is a standard Next.js App Router project: the route handler above, a root layout, and a minimal chat page that renders tokens as they stream in.
+
+```json title="frontend/package.json"
+{
+  "name": "rag-harness-ui",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "15.5.29",
+    "react": "19.1.10",
+    "react-dom": "19.1.10"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.1.17",
+    "typescript": "5.9.3"
+  }
+}
+```
+
+```json title="frontend/tsconfig.json"
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "strict": true,
+    "noEmit": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "skipLibCheck": true,
+    "plugins": [{ "name": "next" }]
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}
+```
+
+```javascript title="frontend/next.config.mjs"
+/** Standalone output copies only the files `next start` needs into the runtime image. */
+const nextConfig = {
+  output: "standalone",
+  poweredByHeader: false,
+};
+
+export default nextConfig;
+```
+
+```tsx title="frontend/app/layout.tsx"
+import type { ReactNode } from "react";
+
+export const metadata = { title: "RAG Agent Harness" };
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body style={{ fontFamily: "system-ui, sans-serif", maxWidth: 720, margin: "40px auto", padding: "0 16px" }}>
+        {children}
+      </body>
+    </html>
+  );
+}
+```
+
+```tsx title="frontend/app/page.tsx"
+"use client";
+
+import { useState } from "react";
+
+export default function ChatPage() {
+  const [prompt, setPrompt] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function ask() {
+    setBusy(true);
+    setAnswer("");
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: [{ role: "user", content: prompt }] }),
+      });
+      if (!res.ok || !res.body) {
+        setAnswer(`Request failed: ${res.status}`);
+        return;
+      }
+      // Parse the SSE stream: each event is a "data: <json>" line
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buffer = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += value;
+        const events = buffer.split("\n\n");
+        buffer = events.pop() ?? "";
+        for (const event of events) {
+          const data = event.replace(/^data: /, "");
+          if (data === "[DONE]") return;
+          const msg = JSON.parse(data);
+          if (msg.type === "token") setAnswer((a) => a + msg.delta);
+          if (msg.type === "error") setAnswer(`Error: ${msg.message}`);
+        }
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main>
+      <h1>RAG Agent Harness</h1>
+      <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={4} style={{ width: "100%" }} />
+      <button onClick={ask} disabled={busy || !prompt.trim()}>
+        {busy ? "Streaming..." : "Ask"}
+      </button>
+      <pre style={{ whiteSpace: "pre-wrap" }}>{answer}</pre>
+    </main>
+  );
+}
+```
+
+```dockerfile title="frontend/Dockerfile"
+FROM node:22-alpine AS build
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY package.json ./
+RUN npm install --no-audit --no-fund
+COPY . .
+RUN npm run build
+
+FROM node:22-alpine
+WORKDIR /app
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
+COPY --from=build /app/.next/standalone ./
+COPY --from=build /app/.next/static ./.next/static
+USER node
+EXPOSE 3000
+CMD ["node", "server.js"]
 ```
 
 ---
@@ -625,9 +798,13 @@ services:
       - POSTGRES_PASSWORD=app_secret
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # Schema and RRF function from section 04, applied in order on first start
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./hybrid_search_rrf.sql:/docker-entrypoint-initdb.d/02-hybrid_search_rrf.sql:ro
+    # shared_buffers sized for a laptop; use about 25% of host RAM (4GB on a 16GB node) in production
     command: >
-      postgres 
-      -c shared_buffers=4GB 
+      postgres
+      -c shared_buffers=512MB
       -c work_mem=64MB 
       -c maintenance_work_mem=1GB
     healthcheck:

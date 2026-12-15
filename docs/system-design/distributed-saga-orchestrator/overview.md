@@ -293,6 +293,106 @@ class SagaOrchestrator:
                 return
 
         ctx.status = SagaStatus.FAILED
+
+
+# ==========================================================================
+# HTTP entrypoint: POST /api/v1/sagas/checkout (standard library only)
+# Payment and inventory are in-process stand-ins. Swap their bodies for HTTP calls
+# to your real services; the orchestrator, retries and compensation stay the same.
+# ==========================================================================
+import os
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+_ledger_lock = threading.Lock()
+_charges: Dict[str, float] = {}           # correlation_id -> amount charged
+_results: Dict[str, Dict[str, Any]] = {}  # correlation_id -> final saga response (idempotent replay)
+
+
+async def charge_payment(data: Dict[str, Any]) -> Dict[str, Any]:
+    with _ledger_lock:
+        _charges[data["correlation_id"]] = float(data["amount"])
+    return {"payment_id": f"pay_{uuid.uuid4().hex[:12]}"}
+
+
+async def refund_payment(data: Dict[str, Any]) -> None:
+    with _ledger_lock:
+        refunded = _charges.pop(data["correlation_id"], None)
+    data["refunded_amount"] = refunded
+
+
+async def reserve_inventory(data: Dict[str, Any]) -> Dict[str, Any]:
+    if data.get("simulate_stockout") or data.get("sku") == "OUT_OF_STOCK_SKU":
+        raise RuntimeError(f"SKU {data.get('sku')} is out of stock")
+    return {"reservation_id": f"res_{uuid.uuid4().hex[:12]}"}
+
+
+async def release_inventory(data: Dict[str, Any]) -> None:
+    data.pop("reservation_id", None)
+
+
+checkout_saga = (
+    SagaOrchestrator("checkout")
+    .add_step(SagaStep("charge_payment", charge_payment, refund_payment))
+    # A stockout is a business rejection, not a transient fault: fail fast instead of retrying 3 times
+    .add_step(SagaStep("reserve_inventory", reserve_inventory, release_inventory, retry_limit=2))
+)
+
+
+class SagaHandler(BaseHTTPRequestHandler):
+    def _send(self, status: int, body: Dict[str, Any]) -> None:
+        raw = json.dumps(body).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def do_GET(self):
+        if self.path == "/healthz":
+            self._send(200, {"status": "ok"})
+        else:
+            self._send(404, {"error": "not found"})
+
+    def do_POST(self):
+        if self.path != "/api/v1/sagas/checkout":
+            self._send(404, {"error": "not found"})
+            return
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+            correlation_id = str(body["correlation_id"])
+            float(body["amount"])
+        except (ValueError, KeyError, TypeError):
+            self._send(400, {"error": "correlation_id and numeric amount are required"})
+            return
+
+        # Idempotency: a retried request with the same correlation_id replays the stored outcome
+        with _ledger_lock:
+            cached = _results.get(correlation_id)
+        if cached:
+            self._send(200 if cached["status"] == SagaStatus.COMPLETED.value else 409, cached)
+            return
+
+        ctx = asyncio.run(checkout_saga.execute(SagaContext(correlation_id=correlation_id, data=body)))
+        result = {
+            "saga_id": ctx.saga_id,
+            "correlation_id": correlation_id,
+            "status": ctx.status.value,
+            "failure_reason": ctx.failure_reason,
+            "steps": ctx.step_history,
+        }
+        with _ledger_lock:
+            _results[correlation_id] = result
+        self._send(200 if ctx.status == SagaStatus.COMPLETED else 409, result)
+
+    def log_message(self, fmt, *args):
+        logger.debug(fmt, *args)
+
+
+if __name__ == "__main__":
+    port = int(os.getenv("PORT", "8080"))
+    logger.info(f"Saga orchestrator listening on :{port}")
+    ThreadingHTTPServer(("0.0.0.0", port), SagaHandler).serve_forever()
 ```
 
 ---
@@ -399,6 +499,19 @@ services:
 
 volumes:
   saga_data:
+```
+
+The orchestrator image needs nothing beyond the Python standard library:
+
+```dockerfile title="Dockerfile"
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /app
+COPY main.py .
+RUN useradd --system --uid 10001 saga
+USER saga
+EXPOSE 8080
+CMD ["python", "main.py"]
 ```
 
 ---
@@ -535,8 +648,8 @@ To run the verification suite:
 
 ```bash
 cd blueprints/sys-saga-orchestrator
-docker compose up -d
-python -m unittest test_saga_orchestrator.py
+docker compose up -d --build
+k6 run load-test.js
 ```
 
 ---

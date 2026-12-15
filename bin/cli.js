@@ -227,7 +227,7 @@ const BLUEPRINT_MAP = {
     pillar: "Backend & Services",
     docPath: "docs/backend/java-kafka-consumer-dlq/overview.md",
     dependencies: [],
-    defaultFilename: "Application.java",
+    defaultFilename: "KafkaDlqApplication.java",
   },
   'backend-nestjs-clean': {
     name: "NestJS Enterprise Clean Architecture & CQRS",
@@ -430,7 +430,7 @@ const BLUEPRINT_MAP = {
     pillar: "System Design",
     docPath: "docs/system-design/distributed-rate-limiter/overview.md",
     dependencies: [],
-    defaultFilename: "index.ts",
+    defaultFilename: "main.go",
   },
   'sys-payment-ledger': {
     name: "Idempotent Payment Ledger Architecture",
@@ -465,7 +465,7 @@ const BLUEPRINT_MAP = {
     pillar: "System Design",
     docPath: "docs/system-design/cqrs-event-sourcing/overview.md",
     dependencies: [],
-    defaultFilename: "index.ts",
+    defaultFilename: "event_store.py",
   },
   'sys-saga-orchestrator': {
     name: "Distributed Saga Pattern: Orchestrator vs Choreography",
@@ -623,6 +623,20 @@ function listBlueprints() {
   console.log(dim(`Scaffold any blueprint: npx software-blueprints add <id>\n`));
 }
 
+/**
+ * A block title names the scaffolded file. Relative paths such as `backend/Dockerfile` are kept so
+ * multi-context Compose stacks can be scaffolded; anything absolute or escaping the blueprint
+ * directory (`..`) falls back to its bare file name.
+ */
+function safeRelativePath(title) {
+  const normalized = path.posix.normalize(title.replace(/\\/g, '/'));
+  const segments = normalized.split('/');
+  if (path.posix.isAbsolute(normalized) || /^[a-zA-Z]:/.test(normalized) || segments.includes('..')) {
+    return path.posix.basename(normalized);
+  }
+  return segments.filter((s) => s && s !== '.').join('/');
+}
+
 function extractCodeBlocks(markdownContent) {
   // Fence info string: ```lang title="file.ext" (the title is optional and names the scaffolded file)
   const codeBlockRegex = /```([a-zA-Z0-9_\-]+)?([^\n]*)\n([\s\S]*?)```/g;
@@ -631,8 +645,7 @@ function extractCodeBlocks(markdownContent) {
   while ((match = codeBlockRegex.exec(markdownContent)) !== null) {
     const lang = (match[1] || '').trim().toLowerCase();
     const titleMatch = (match[2] || '').match(/title="([^"]+)"/);
-    // Only a bare file name is honoured: no directories, no path traversal.
-    const title = titleMatch ? path.basename(titleMatch[1]) : null;
+    const title = titleMatch ? safeRelativePath(titleMatch[1]) : null;
     const code = match[3].trim();
     if (lang !== 'mermaid' && code.length > 50) {
       blocks.push({ lang, code, title });
@@ -700,8 +713,11 @@ function addBlueprint(blueprintId) {
         primaryBlock = codeBlocks.find((b) => b.lang !== 'sql' && b.lang !== 'yaml' && b.lang !== 'yml') || codeBlocks[0];
       }
 
-      fs.writeFileSync(targetFile, primaryBlock.code, 'utf8');
-      writtenFiles.push(targetFile);
+      // A titled primary block is written under its own path in step 5, not duplicated as defaultFilename.
+      if (!primaryBlock.title) {
+        fs.writeFileSync(targetFile, primaryBlock.code, 'utf8');
+        writtenFiles.push(targetFile);
+      }
 
       // 2. Write SQL Schema (if present)
       const sqlBlock = codeBlocks.find((b) => b.lang === 'sql');
@@ -745,7 +761,8 @@ function addBlueprint(blueprintId) {
 
       // 5. Write explicitly named files (```lang title="nginx.conf"), e.g. configs mounted by docker-compose.yml
       for (const block of codeBlocks.filter((b) => b.title)) {
-        const namedFile = path.join(targetDir, block.title);
+        const namedFile = path.join(targetDir, ...block.title.split('/'));
+        fs.mkdirSync(path.dirname(namedFile), { recursive: true });
         fs.writeFileSync(namedFile, block.code + '\n', 'utf8');
         if (!writtenFiles.includes(namedFile)) writtenFiles.push(namedFile);
       }
@@ -759,7 +776,7 @@ function addBlueprint(blueprintId) {
 
       readmeContent += `## 📦 Scaffolded Production Files\n`;
       for (const wf of writtenFiles) {
-        readmeContent += `- \`${path.basename(wf)}\`\n`;
+        readmeContent += `- \`${path.relative(targetDir, wf).split(path.sep).join('/')}\`\n`;
       }
 
       if (meta.dependencies.length > 0) {

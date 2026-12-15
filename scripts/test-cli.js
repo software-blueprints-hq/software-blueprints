@@ -15,20 +15,7 @@ const yaml = require('js-yaml');
 const SUPPORTED_COMMANDS = ['add', 'init', 'list', 'ls', 'info'];
 
 // Known gaps, tracked here so CI fails on any NEW breakage. Remove an entry once it is fixed.
-const KNOWN_ISSUES = {
-  'backend-java-kafka-dlq': ['build context missing Dockerfile: Dockerfile'],
-  'agent-rag-harness': [
-    'build context missing Dockerfile: backend/Dockerfile',
-    'build context missing Dockerfile: frontend/Dockerfile',
-  ],
-  'sys-cqrs': [
-    'build context missing Dockerfile: Dockerfile.command',
-    'build context missing Dockerfile: Dockerfile.projector',
-    'build context missing Dockerfile: Dockerfile.query',
-  ],
-  'sys-rate-limiter': ['build context missing Dockerfile: Dockerfile'],
-  'sys-saga-orchestrator': ['build context missing Dockerfile: Dockerfile'],
-};
+const KNOWN_ISSUES = {};
 
 // Self-contained verification suites that run with the Python standard library only.
 const RUNNABLE_SUITES = {
@@ -45,6 +32,14 @@ function findPython() {
     }
   }
   return null;
+}
+
+/** Every file under dir, as forward-slash paths relative to it (scaffolds may nest, e.g. backend/main.py). */
+function listFilesRecursive(dir, prefix = '') {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory()
+      ? listFilesRecursive(path.join(dir, e.name), `${prefix}${e.name}/`)
+      : [`${prefix}${e.name}`]);
 }
 
 function checkSyntax(cmd, label, problems) {
@@ -66,7 +61,7 @@ function validateScaffolds(rootDir) {
   const blueprintsDir = path.join(rootDir, 'blueprints');
   for (const id of fs.readdirSync(blueprintsDir)) {
     const dir = path.join(blueprintsDir, id);
-    const files = fs.readdirSync(dir);
+    const files = listFilesRecursive(dir);
     const problems = [];
 
     // 1. docker-compose.yml parses, and every local file/dir it references was scaffolded
@@ -103,7 +98,7 @@ function validateScaffolds(rootDir) {
         checkSyntax(`${python} -c "import ast,sys; ast.parse(open(sys.argv[1], encoding='utf-8').read())" "${full}"`, f, problems);
       } else if (f.endsWith('.js')) {
         // k6 scripts are ES modules: check them as .mjs so Node 20 and 22 agree
-        const mjs = path.join(os.tmpdir(), `sb-check-${process.pid}-${id}-${f}.mjs`);
+        const mjs = path.join(os.tmpdir(), `sb-check-${process.pid}-${id}-${f.replace(/\//g, '_')}.mjs`);
         fs.copyFileSync(full, mjs);
         checkSyntax(`node --check "${mjs}"`, f, problems);
         fs.rmSync(mjs, { force: true });
