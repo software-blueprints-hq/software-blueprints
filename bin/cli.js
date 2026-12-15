@@ -180,7 +180,7 @@ function addBlueprint(blueprintId, { root = process.cwd(), quiet = false } = {})
 
       // A titled primary block is written under its own path in step 5, not duplicated as defaultFilename.
       if (!primaryBlock.title) {
-        fs.writeFileSync(targetFile, primaryBlock.code, 'utf8');
+        fs.writeFileSync(targetFile, primaryBlock.code + '\n', 'utf8'); // POSIX text files end with a newline
         writtenFiles.push(targetFile);
       }
 
@@ -188,7 +188,7 @@ function addBlueprint(blueprintId, { root = process.cwd(), quiet = false } = {})
       const sqlBlock = codeBlocks.find((b) => b.lang === 'sql');
       if (sqlBlock && meta.defaultFilename !== 'schema.sql') {
         const schemaFile = path.join(targetDir, 'schema.sql');
-        fs.writeFileSync(schemaFile, sqlBlock.code, 'utf8');
+        fs.writeFileSync(schemaFile, sqlBlock.code + '\n', 'utf8'); // POSIX text files end with a newline
         writtenFiles.push(schemaFile);
       }
 
@@ -198,7 +198,7 @@ function addBlueprint(blueprintId, { root = process.cwd(), quiet = false } = {})
       );
       if (dockerBlock) {
         const composeFile = path.join(targetDir, 'docker-compose.yml');
-        fs.writeFileSync(composeFile, dockerBlock.code, 'utf8');
+        fs.writeFileSync(composeFile, dockerBlock.code + '\n', 'utf8'); // POSIX text files end with a newline
         writtenFiles.push(composeFile);
       }
 
@@ -216,11 +216,11 @@ function addBlueprint(blueprintId, { root = process.cwd(), quiet = false } = {})
       let chaosFile = null;
       if (k6Block) {
         const k6File = path.join(targetDir, 'load-test.js');
-        fs.writeFileSync(k6File, k6Block.code, 'utf8');
+        fs.writeFileSync(k6File, k6Block.code + '\n', 'utf8'); // POSIX text files end with a newline
         writtenFiles.push(k6File);
       } else if (chaosBlock) {
         chaosFile = path.join(targetDir, chaosBlock.lang === 'python' ? 'chaos-test.py' : 'chaos-test.sh');
-        fs.writeFileSync(chaosFile, chaosBlock.code, 'utf8');
+        fs.writeFileSync(chaosFile, chaosBlock.code + '\n', 'utf8'); // POSIX text files end with a newline
         writtenFiles.push(chaosFile);
       }
 

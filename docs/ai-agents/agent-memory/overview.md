@@ -1319,7 +1319,7 @@ services:
       - ./:/app:ro
     command: >
       sh -c "pip install --no-cache-dir -q 'fastapi>=0.115,<1' 'uvicorn>=0.32,<1' 'asyncpg>=0.30,<1' 'pydantic>=2.9,<3' &&
-             python main.py serve"
+             exec python main.py serve"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
       interval: 10s
@@ -1340,7 +1340,8 @@ services:
       COMPACTION_INTERVAL_SECONDS: "300"
     volumes:
       - ./:/app:ro
-    command: sh -c "pip install --no-cache-dir -q 'asyncpg>=0.30,<1' && python main.py compact-loop"
+    init: true                      # tini as PID 1: the loop has no SIGTERM handler of its own
+    command: sh -c "pip install --no-cache-dir -q 'asyncpg>=0.30,<1' && exec python main.py compact-loop"
     depends_on:
       memory-postgres:
         condition: service_healthy

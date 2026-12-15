@@ -20,7 +20,20 @@ const KNOWN_ISSUES = {};
 // Self-contained verification suites that run with the Python standard library only.
 const RUNNABLE_SUITES = {
   'agent-memory': ['chaos-test.py'],
+  'backend-job-queue': ['chaos-test.py'],
+  'data-zero-downtime-migrations': ['chaos-test.py'],
+  'security-webhook-signatures': ['chaos-test.py'],
+  'devops-graceful-shutdown': [{ cmd: 'go vet ./... && go test -count=1 ./...', requires: 'go' }],
 };
+
+function hasTool(bin) {
+  try {
+    execSync(`${bin} version`, { stdio: 'ignore' });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 
 function findPython() {
   for (const bin of ['python3', 'python']) {
@@ -159,12 +172,18 @@ function validateScaffolds(rootDir) {
 
     // 4. Run self-contained suites for real
     for (const suite of RUNNABLE_SUITES[id] || []) {
-      if (!python) break;
+      // A suite is a Python script name, or { cmd, requires } for other toolchains (e.g. Go).
+      const spec = typeof suite === 'string' ? { cmd: python && `${python} ${suite}`, requires: 'python' } : suite;
+      const available = spec.requires === 'python' ? Boolean(python) : hasTool(spec.requires);
+      if (!available) {
+        console.log(`  ⚠ ${id}: ${spec.requires} not installed, skipped: ${spec.cmd || suite}`);
+        continue;
+      }
       try {
-        execSync(`${python} ${suite}`, { cwd: dir, stdio: 'pipe', env: { ...process.env, PYTHONIOENCODING: 'utf-8', DATABASE_URL: '' } });
-        console.log(`  ✔ ${id}: ${suite} passed`);
+        execSync(spec.cmd, { cwd: dir, stdio: 'pipe', env: { ...process.env, PYTHONIOENCODING: 'utf-8', DATABASE_URL: '' } });
+        console.log(`  ✔ ${id}: ${spec.cmd} passed`);
       } catch (err) {
-        problems.push(`${suite} failed: ${`${err.stdout || ''}${err.stderr || ''}`.trim().split('\n').slice(-1)[0]}`);
+        problems.push(`${spec.cmd} failed: ${`${err.stdout || ''}${err.stderr || ''}`.trim().split('\n').slice(-1)[0]}`);
       }
     }
 
@@ -223,6 +242,10 @@ const TEST_BLUEPRINTS = [
   'agent-supervisor',
   'agent-react-loop',
   'agent-memory',
+  'backend-job-queue',
+  'data-zero-downtime-migrations',
+  'devops-graceful-shutdown',
+  'security-webhook-signatures',
   'sys-circuit-breaker',
   'sys-api-gateway',
   'sys-consistent-hashing',

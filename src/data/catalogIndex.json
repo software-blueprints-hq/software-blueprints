@@ -1040,5 +1040,67 @@
       "schema.sql"
     ],
     "command": "npx software-blueprints add case-collaborative-editor"
+  },
+  "backend-job-queue": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "README.md",
+      "chaos-test.py",
+      "docker-compose.yml",
+      "main.py",
+      "queries.yaml",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add backend-job-queue"
+  },
+  "data-zero-downtime-migrations": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "README.md",
+      "chaos-test.py",
+      "docker-compose.yml",
+      "main.py",
+      "migrations/0001_create_users.sql",
+      "migrations/0002_add_full_name.sql",
+      "migrations/0003_index_full_name.sql",
+      "migrations/0004_full_name_check.sql",
+      "migrations/0005_validate_full_name.sql",
+      "migrations/0006_drop_name.sql",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add data-zero-downtime-migrations"
+  },
+  "devops-graceful-shutdown": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "Dockerfile",
+      "README.md",
+      "docker-compose.yml",
+      "go.mod",
+      "k8s/deployment.yaml",
+      "main.go",
+      "main_test.go"
+    ],
+    "command": "npx software-blueprints add devops-graceful-shutdown"
+  },
+  "security-webhook-signatures": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "README.md",
+      "chaos-test.py",
+      "docker-compose.yml",
+      "main.py",
+      "queries.yaml",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add security-webhook-signatures"
   }
 }

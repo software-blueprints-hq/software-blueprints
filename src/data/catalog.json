@@ -2567,6 +2567,193 @@
         "ciStatus": "Verified",
         "lastVerified": "November 2026"
       }
+    },
+    {
+      "id": "backend-job-queue",
+      "kind": "blueprint",
+      "title": "Background Job Queue on PostgreSQL",
+      "area": "backend",
+      "pillar": "Backend & Services",
+      "url": "/docs/backend/background-job-queue/overview",
+      "summary": "Durable background jobs in your existing Postgres: SKIP LOCKED claims, crash-safe leases, full-jitter retries, dead letters, idempotent and transactional enqueue, graceful shutdown.",
+      "tags": [
+        "job-queue",
+        "background-jobs",
+        "task-queue",
+        "worker",
+        "skip-locked",
+        "retries",
+        "dead-letter",
+        "postgres",
+        "python",
+        "async"
+      ],
+      "stack": [
+        "PostgreSQL 16 SKIP LOCKED",
+        "Python 3.12 asyncio Workers",
+        "Leases + Full-Jitter Retries",
+        "Dead-Letter State"
+      ],
+      "doc": "docs/backend/background-job-queue/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.py",
+        "dependencies": []
+      },
+      "language": "Python",
+      "aliases": [
+        "job-queue",
+        "jobs",
+        "background-jobs",
+        "task-queue",
+        "skip-locked"
+      ],
+      "verification": {
+        "runtime": "Python 3.12 + asyncpg + PostgreSQL 16",
+        "docker": "Postgres + Worker Pool Healthy",
+        "testSuite": "Exactly-once claims + Leases + Retries + Dead Letters (15/15)",
+        "ciStatus": "Passed",
+        "lastVerified": "December 2026"
+      }
+    },
+    {
+      "id": "data-zero-downtime-migrations",
+      "kind": "blueprint",
+      "title": "Zero-Downtime Schema Migrations",
+      "area": "data",
+      "pillar": "Data & Databases",
+      "url": "/docs/data/zero-downtime-migrations/overview",
+      "summary": "Change a live Postgres schema without downtime: expand/contract phases, advisory-locked runner, lock_timeout with retries, checksum drift detection, batched backfills and a linter for outage-causing DDL.",
+      "tags": [
+        "migrations",
+        "schema",
+        "zero-downtime",
+        "expand-contract",
+        "ddl",
+        "lock-timeout",
+        "backfill",
+        "postgres",
+        "linter",
+        "deploy"
+      ],
+      "stack": [
+        "PostgreSQL 16",
+        "Python 3.12 Runner",
+        "Advisory Lock + lock_timeout",
+        "Expand/Contract + Migration Linter"
+      ],
+      "doc": "docs/data/zero-downtime-migrations/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.py",
+        "dependencies": []
+      },
+      "language": "Python",
+      "aliases": [
+        "migrations",
+        "zero-downtime-migrations",
+        "schema-migrations",
+        "migrate",
+        "expand-contract"
+      ],
+      "verification": {
+        "runtime": "Python 3.12 + asyncpg + PostgreSQL 16",
+        "docker": "Postgres + One-shot Migrate Job",
+        "testSuite": "Linter + Advisory Lock + lock_timeout + Backfill + Contract Gating (25/25)",
+        "ciStatus": "Passed",
+        "lastVerified": "December 2026"
+      }
+    },
+    {
+      "id": "devops-graceful-shutdown",
+      "kind": "blueprint",
+      "title": "Health Checks & Graceful Shutdown",
+      "area": "devops",
+      "pillar": "DevOps & Delivery",
+      "url": "/docs/devops/graceful-shutdown/overview",
+      "summary": "Zero-error rolling deploys: liveness vs readiness vs startup probes, bounded and cached dependency checks, and a SIGTERM drain sequence whose timings fit the Kubernetes grace period.",
+      "tags": [
+        "health-check",
+        "readiness",
+        "liveness",
+        "startup-probe",
+        "graceful-shutdown",
+        "sigterm",
+        "kubernetes",
+        "deploy",
+        "go",
+        "distroless"
+      ],
+      "stack": [
+        "Go 1.23 net/http",
+        "Liveness / Readiness / Startup Probes",
+        "SIGTERM Drain Sequence",
+        "Distroless + Kubernetes PDB"
+      ],
+      "doc": "docs/devops/graceful-shutdown/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.go",
+        "dependencies": []
+      },
+      "language": "Go",
+      "aliases": [
+        "graceful-shutdown",
+        "health-checks",
+        "probes",
+        "readiness",
+        "sigterm"
+      ],
+      "verification": {
+        "runtime": "Go 1.23 + distroless + Kubernetes",
+        "docker": "App + Postgres Dependency; drains in 5 s, exit 0",
+        "testSuite": "9 Go tests over real HTTP, race-clean; kubeconform valid",
+        "ciStatus": "Passed",
+        "lastVerified": "December 2026"
+      }
+    },
+    {
+      "id": "security-webhook-signatures",
+      "kind": "blueprint",
+      "title": "Secure Webhooks: Signing, Verification & Delivery",
+      "area": "security",
+      "pillar": "Security & Identity",
+      "url": "/docs/security/webhook-signatures/overview",
+      "summary": "Both sides of webhooks done safely: HMAC-SHA256 over the raw body, replay window, constant-time compare, zero-downtime secret rotation, idempotent receivers, retrying senders and an SSRF guard.",
+      "tags": [
+        "webhooks",
+        "hmac",
+        "signature",
+        "replay-protection",
+        "secret-rotation",
+        "idempotency",
+        "ssrf",
+        "security",
+        "python",
+        "fastapi"
+      ],
+      "stack": [
+        "HMAC-SHA256 (stdlib)",
+        "Replay Window + Secret Rotation",
+        "Postgres Dedupe Inbox",
+        "Retrying Sender + SSRF Guard"
+      ],
+      "doc": "docs/security/webhook-signatures/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.py",
+        "dependencies": []
+      },
+      "language": "Python",
+      "aliases": [
+        "webhooks",
+        "webhook-signatures",
+        "hmac",
+        "webhook"
+      ],
+      "verification": {
+        "runtime": "Python 3.12 + FastAPI + PostgreSQL 16",
+        "docker": "Receiver + Postgres Inbox; live signed delivery",
+        "testSuite": "Tampering + Replay + Rotation + Dedupe + Retries + SSRF (27/27)",
+        "ciStatus": "Passed",
+        "lastVerified": "December 2026"
+      }
     }
   ]
 }
