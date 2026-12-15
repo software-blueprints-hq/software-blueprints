@@ -1,0 +1,2572 @@
+{
+  "entries": [
+    {
+      "id": "ui-buttons",
+      "kind": "component",
+      "title": "Buttons & Triggers",
+      "area": "frontend",
+      "pillar": "Frontend & UI",
+      "url": "/docs/frontend/react/buttons",
+      "summary": "Accessible solid, outline, ghost, and icon buttons with :focus-visible states.",
+      "tags": [
+        "button",
+        "buttons",
+        "ui",
+        "react",
+        "click",
+        "trigger",
+        "cta",
+        "accessibility"
+      ],
+      "stack": [
+        "React",
+        "TypeScript"
+      ],
+      "doc": "docs/frontend/react/buttons.mdx",
+      "scaffold": {
+        "defaultFilename": "Buttons.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "ui-modals",
+      "kind": "component",
+      "title": "Modals, Dialogs & Drawers",
+      "area": "frontend",
+      "pillar": "Frontend & UI",
+      "url": "/docs/frontend/react/modals",
+      "summary": "Accessible modal dialogs, confirmation alerts, and slide-out panels with focus trapping.",
+      "tags": [
+        "modal",
+        "modals",
+        "dialog",
+        "dialogs",
+        "drawer",
+        "drawers",
+        "popup",
+        "alert",
+        "confirmation",
+        "overlay"
+      ],
+      "stack": [
+        "React",
+        "TypeScript"
+      ],
+      "doc": "docs/frontend/react/modals.mdx",
+      "scaffold": {
+        "defaultFilename": "Modals.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript",
+      "aliases": [
+        "modals",
+        "modal"
+      ]
+    },
+    {
+      "id": "ui-dropdowns",
+      "kind": "component",
+      "title": "Dropdowns & Select Menus",
+      "area": "frontend",
+      "pillar": "Frontend & UI",
+      "url": "/docs/frontend/react/dropdowns",
+      "summary": "Action dropdown menus, status select, and keyboard escape dismissals.",
+      "tags": [
+        "dropdown",
+        "dropdowns",
+        "select",
+        "menu",
+        "menus",
+        "combobox",
+        "options"
+      ],
+      "stack": [
+        "React",
+        "TypeScript"
+      ],
+      "doc": "docs/frontend/react/dropdowns.mdx",
+      "scaffold": {
+        "defaultFilename": "Dropdowns.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "ui-inputs",
+      "kind": "component",
+      "title": "Inputs, Textareas & Validation",
+      "area": "frontend",
+      "pillar": "Frontend & UI",
+      "url": "/docs/frontend/react/inputs",
+      "summary": "Form inputs with success/error validation states and character counter textareas.",
+      "tags": [
+        "input",
+        "inputs",
+        "text",
+        "textarea",
+        "validation",
+        "forms",
+        "counter"
+      ],
+      "stack": [
+        "React",
+        "TypeScript"
+      ],
+      "doc": "docs/frontend/react/inputs.mdx",
+      "scaffold": {
+        "defaultFilename": "Inputs.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "ui-tables",
+      "kind": "component",
+      "title": "Data Tables & Sortable Grids",
+      "area": "frontend",
+      "pillar": "Frontend & UI",
+      "url": "/docs/frontend/react/tables",
+      "summary": "Sortable data tables with multi-select checkboxes and responsive horizontal scrolling.",
+      "tags": [
+        "table",
+        "tables",
+        "grid",
+        "data",
+        "sort",
+        "checkbox",
+        "rows"
+      ],
+      "stack": [
+        "React",
+        "TypeScript"
+      ],
+      "doc": "docs/frontend/react/tables.mdx",
+      "scaffold": {
+        "defaultFilename": "Data.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript",
+      "aliases": [
+        "tables",
+        "table"
+      ]
+    },
+    {
+      "id": "ui-cards",
+      "kind": "component",
+      "title": "Cards & Content Containers",
+      "area": "frontend",
+      "pillar": "Frontend & UI",
+      "url": "/docs/frontend/react/cards",
+      "summary": "Feature cards, pricing tiers, and article preview cards with semantic HTML5 tags.",
+      "tags": [
+        "card",
+        "cards",
+        "pricing",
+        "container",
+        "preview",
+        "feature"
+      ],
+      "doc": "docs/frontend/react/cards.mdx",
+      "scaffold": {
+        "defaultFilename": "Cards.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "ui-alerts",
+      "kind": "component",
+      "title": "Alerts & Dynamic Notifications",
+      "area": "frontend",
+      "pillar": "Frontend & UI",
+      "url": "/docs/frontend/react/alerts",
+      "summary": "Success, warning, danger banner alerts and dismissible toast notifications.",
+      "tags": [
+        "alert",
+        "alerts",
+        "notification",
+        "notifications",
+        "toast",
+        "banner",
+        "message",
+        "snackbar"
+      ],
+      "stack": [
+        "React",
+        "TypeScript"
+      ],
+      "doc": "docs/frontend/react/alerts.mdx",
+      "scaffold": {
+        "defaultFilename": "Alerts.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "ui-navbars",
+      "kind": "component",
+      "title": "Navbars & Responsive Headers",
+      "area": "frontend",
+      "pillar": "Frontend & UI",
+      "url": "/docs/frontend/react/navbars",
+      "summary": "Responsive desktop and mobile headers with slide-out navigation drawers.",
+      "tags": [
+        "navbar",
+        "navbars",
+        "header",
+        "navigation",
+        "menu",
+        "mobile"
+      ],
+      "stack": [
+        "React",
+        "TypeScript"
+      ],
+      "doc": "docs/frontend/react/navbars.mdx",
+      "scaffold": {
+        "defaultFilename": "Navbars.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "ui-stats",
+      "kind": "component",
+      "title": "Dashboards & Metric Cards",
+      "area": "frontend",
+      "pillar": "Frontend & UI",
+      "url": "/docs/frontend/react/stats",
+      "summary": "Metric statistics cards with percentage growth deltas and mini trend sparklines.",
+      "tags": [
+        "stats",
+        "kpi",
+        "metrics",
+        "dashboard",
+        "card",
+        "analytics"
+      ],
+      "stack": [
+        "React",
+        "TypeScript"
+      ],
+      "doc": "docs/frontend/react/stats.mdx",
+      "scaffold": {
+        "defaultFilename": "Dashboards.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "ui-hero",
+      "kind": "component",
+      "title": "Hero & Landing Sections",
+      "area": "frontend",
+      "pillar": "Frontend & UI",
+      "url": "/docs/frontend/react/hero",
+      "summary": "High-converting product landing hero with badge tags, CTA buttons, and UI mockups.",
+      "tags": [
+        "hero",
+        "landing",
+        "homepage",
+        "cta",
+        "banner"
+      ],
+      "stack": [
+        "React",
+        "TypeScript"
+      ],
+      "doc": "docs/frontend/react/hero.mdx",
+      "scaffold": {
+        "defaultFilename": "Hero.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "ui-forms",
+      "kind": "component",
+      "title": "Forms & Authentication Screens",
+      "area": "frontend",
+      "pillar": "Frontend & UI",
+      "url": "/docs/frontend/react/forms",
+      "summary": "Accessible sign-in and sign-up authentication forms with OAuth social login buttons.",
+      "tags": [
+        "form",
+        "forms",
+        "auth",
+        "login",
+        "signup",
+        "register",
+        "password"
+      ],
+      "stack": [
+        "React",
+        "TypeScript"
+      ],
+      "doc": "docs/frontend/react/forms.mdx",
+      "scaffold": {
+        "defaultFilename": "Forms.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "ui-footers",
+      "kind": "component",
+      "title": "Footers & Legal Blocks",
+      "area": "frontend",
+      "pillar": "Frontend & UI",
+      "url": "/docs/frontend/react/footers",
+      "summary": "Multi-column sitemap footers with newsletter subscription input and copyright rows.",
+      "tags": [
+        "footer",
+        "footers",
+        "sitemap",
+        "legal",
+        "newsletter",
+        "links"
+      ],
+      "stack": [
+        "React",
+        "TypeScript"
+      ],
+      "doc": "docs/frontend/react/footers.mdx",
+      "scaffold": {
+        "defaultFilename": "Footers.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "ui-tabs",
+      "kind": "component",
+      "title": "Tabs & Segmented Controls",
+      "area": "frontend",
+      "pillar": "Frontend & UI",
+      "url": "/docs/frontend/react/tabs",
+      "summary": "Underlined navigation tabs and segmented switches with ArrowLeft/ArrowRight keyboard support.",
+      "tags": [
+        "tabs",
+        "tab",
+        "segmented",
+        "switch",
+        "navigation",
+        "keyboard"
+      ],
+      "stack": [
+        "React",
+        "TypeScript"
+      ],
+      "doc": "docs/frontend/react/tabs.mdx",
+      "scaffold": {
+        "defaultFilename": "Tabs.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "ui-badges",
+      "kind": "component",
+      "title": "Badges, Tags & Status Pills",
+      "area": "frontend",
+      "pillar": "Frontend & UI",
+      "url": "/docs/frontend/react/badges",
+      "summary": "Live indicator status dots, numeric count pills, and dismissible filter tags.",
+      "tags": [
+        "badge",
+        "badges",
+        "tag",
+        "tags",
+        "pill",
+        "pills",
+        "status",
+        "dot",
+        "filter"
+      ],
+      "stack": [
+        "React",
+        "TypeScript"
+      ],
+      "doc": "docs/frontend/react/badges.mdx",
+      "scaffold": {
+        "defaultFilename": "Badges.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "ui-accordions",
+      "kind": "component",
+      "title": "Accordions & Expandable Disclosures",
+      "area": "frontend",
+      "pillar": "Frontend & UI",
+      "url": "/docs/frontend/react/accordions",
+      "summary": "Collapsible FAQ accordions and disclosure cards with animated chevrons.",
+      "tags": [
+        "accordion",
+        "accordions",
+        "collapse",
+        "faq",
+        "disclosure",
+        "expand"
+      ],
+      "stack": [
+        "React",
+        "TypeScript"
+      ],
+      "doc": "docs/frontend/react/accordions.mdx",
+      "scaffold": {
+        "defaultFilename": "Accordions.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "ui-tooltips",
+      "kind": "component",
+      "title": "Tooltips & Popovers",
+      "area": "frontend",
+      "pillar": "Frontend & UI",
+      "url": "/docs/frontend/react/tooltips",
+      "summary": "Accessible hover tooltips with arrow pointers and interactive popover dialogs.",
+      "tags": [
+        "tooltip",
+        "tooltips",
+        "popover",
+        "popovers",
+        "hover",
+        "hint",
+        "pointer"
+      ],
+      "stack": [
+        "React",
+        "TypeScript"
+      ],
+      "doc": "docs/frontend/react/tooltips.mdx",
+      "scaffold": {
+        "defaultFilename": "Tooltips.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "ui-pagination",
+      "kind": "component",
+      "title": "Pagination & Breadcrumbs",
+      "area": "frontend",
+      "pillar": "Frontend & UI",
+      "url": "/docs/frontend/react/pagination",
+      "summary": "Numbered page pagination with ellipsis jump logic and hierarchical breadcrumb trails.",
+      "tags": [
+        "pagination",
+        "breadcrumbs",
+        "breadcrumb",
+        "pages",
+        "navigation",
+        "trail"
+      ],
+      "stack": [
+        "React",
+        "TypeScript"
+      ],
+      "doc": "docs/frontend/react/pagination.mdx",
+      "scaffold": {
+        "defaultFilename": "Pagination.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "backend-go-fiber",
+      "kind": "blueprint",
+      "title": "Go Fiber & Redis Streams Microservices",
+      "area": "backend",
+      "pillar": "Backend & Services",
+      "url": "/docs/backend/golang-microservices/overview",
+      "summary": "High-throughput event-driven microservices with Redis Streams consumer groups and Outbox.",
+      "tags": [
+        "go",
+        "golang",
+        "fiber",
+        "redis",
+        "streams",
+        "event-driven",
+        "microservices"
+      ],
+      "stack": [
+        "Go (Fiber v3)",
+        "Redis Streams",
+        "PostgreSQL (Outbox Pattern)"
+      ],
+      "doc": "docs/backend/golang-microservices/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.go",
+        "dependencies": []
+      },
+      "language": "Go",
+      "aliases": [
+        "go"
+      ]
+    },
+    {
+      "id": "backend-django",
+      "kind": "blueprint",
+      "title": "Django 5 Enterprise Architecture",
+      "area": "backend",
+      "pillar": "Backend & Services",
+      "url": "/docs/backend/django/overview",
+      "summary": "DRF viewsets, Celery distributed tasks (transaction.on_commit), and PgBouncer pooling.",
+      "tags": [
+        "django",
+        "python",
+        "celery",
+        "drf",
+        "pgbouncer",
+        "gunicorn",
+        "postgres"
+      ],
+      "stack": [
+        "Django 5",
+        "DRF",
+        "Celery Distributed Tasks",
+        "PgBouncer"
+      ],
+      "doc": "docs/backend/django/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.py",
+        "dependencies": []
+      },
+      "language": "Python"
+    },
+    {
+      "id": "backend-spring-boot",
+      "kind": "blueprint",
+      "title": "Spring Boot 3 Microservices",
+      "area": "backend",
+      "pillar": "Backend & Services",
+      "url": "/docs/backend/spring-boot/overview",
+      "summary": "Java 21 Virtual Threads, Spring Cloud Gateway, Kafka event streaming, and Resilience4j.",
+      "tags": [
+        "java",
+        "spring-boot",
+        "virtual-threads",
+        "kafka",
+        "resilience4j",
+        "circuit-breaker",
+        "loom"
+      ],
+      "stack": [
+        "Java 21 Virtual Threads",
+        "Spring Cloud",
+        "Kafka",
+        "Resilience4j"
+      ],
+      "doc": "docs/backend/spring-boot/overview.md",
+      "scaffold": {
+        "defaultFilename": "Application.java",
+        "dependencies": []
+      },
+      "language": "Java"
+    },
+    {
+      "id": "backend-nodejs-fastify",
+      "kind": "blueprint",
+      "title": "Node.js & Fastify Enterprise Backend",
+      "area": "backend",
+      "pillar": "Backend & Services",
+      "url": "/docs/backend/nodejs-fastify/overview",
+      "summary": "TypeScript, Fastify compiled JSON schema validation, Prisma ORM, and BullMQ queues.",
+      "tags": [
+        "nodejs",
+        "fastify",
+        "typescript",
+        "prisma",
+        "bullmq",
+        "queues",
+        "redis",
+        "backend"
+      ],
+      "stack": [
+        "TypeScript",
+        "Fastify",
+        "Prisma ORM",
+        "BullMQ Redis Workers"
+      ],
+      "doc": "docs/backend/nodejs-fastify/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "backend-rust-axum",
+      "kind": "blueprint",
+      "title": "Rust & Axum High-Performance Services",
+      "area": "backend",
+      "pillar": "Backend & Services",
+      "url": "/docs/backend/rust-axum/overview",
+      "summary": "Sub-millisecond p99 latency microservices with Tokio, SQLx compile-time queries, and Tower.",
+      "tags": [
+        "rust",
+        "axum",
+        "tokio",
+        "sqlx",
+        "high-performance",
+        "jemalloc",
+        "sub-millisecond"
+      ],
+      "stack": [
+        "Rust 2024",
+        "Axum",
+        "Tokio Async",
+        "SQLx Compile-Time Checked"
+      ],
+      "doc": "docs/backend/rust-axum/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.rs",
+        "dependencies": []
+      },
+      "language": "Rust",
+      "aliases": [
+        "rust"
+      ]
+    },
+    {
+      "id": "backend-grpc",
+      "kind": "blueprint",
+      "title": "gRPC & Protocol Buffers High-Performance IPC",
+      "area": "backend",
+      "pillar": "Backend & Services",
+      "url": "/docs/backend/grpc-microservices/overview",
+      "summary": "Protocol Buffers (proto3), HTTP/2 connection multiplexing, interceptors, and deadlines.",
+      "tags": [
+        "grpc",
+        "protobuf",
+        "proto3",
+        "http2",
+        "ipc",
+        "rpc",
+        "microservices"
+      ],
+      "stack": [
+        "Proto3",
+        "HTTP/2 Multiplexing",
+        "Interceptors",
+        "Deadlines"
+      ],
+      "doc": "docs/backend/grpc-microservices/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "backend-go-clean-ddd",
+      "kind": "blueprint",
+      "title": "Go Clean Architecture & Domain-Driven Design (DDD)",
+      "area": "backend",
+      "pillar": "Backend & Services",
+      "url": "/docs/backend/golang-clean-architecture/overview",
+      "summary": "Enterprise Go domain isolation, ports and adapters, use-case interactors, and pgxpool PostgreSQL.",
+      "tags": [
+        "go",
+        "golang",
+        "clean-architecture",
+        "ddd",
+        "domain-driven-design",
+        "hexagonal",
+        "pgx",
+        "ports-and-adapters"
+      ],
+      "stack": [
+        "Go 1.23",
+        "Chi",
+        "pgxpool",
+        "Layered Domain Separation"
+      ],
+      "doc": "docs/backend/golang-clean-architecture/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.go",
+        "dependencies": []
+      },
+      "language": "Go",
+      "aliases": [
+        "clean-arch"
+      ],
+      "verification": {
+        "runtime": "Go 1.23 + Chi v5 + pgx/v5 Pool",
+        "docker": "Distroless Static Binary (< 25MB) Healthy",
+        "testSuite": "Mock-Free Unit Tests + Testcontainers",
+        "ciStatus": "Passed",
+        "lastVerified": "November 2026"
+      }
+    },
+    {
+      "id": "backend-go-worker-pool",
+      "kind": "blueprint",
+      "title": "Go High-Concurrency Bounded Worker Pool",
+      "area": "backend",
+      "pillar": "Backend & Services",
+      "url": "/docs/backend/golang-worker-pool/overview",
+      "summary": "Generic typed worker fleet, bounded channel backpressure rejection, panic isolation, and graceful SIGTERM drain.",
+      "tags": [
+        "go",
+        "golang",
+        "worker-pool",
+        "concurrency",
+        "generics",
+        "channels",
+        "backpressure",
+        "goroutines"
+      ],
+      "stack": [
+        "Go Generics",
+        "Bounded Channels",
+        "Backpressure & Panic Guard"
+      ],
+      "doc": "docs/backend/golang-worker-pool/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.go",
+        "dependencies": []
+      },
+      "language": "Go",
+      "aliases": [
+        "worker-pool"
+      ]
+    },
+    {
+      "id": "backend-python-fastapi-async",
+      "kind": "blueprint",
+      "title": "Async FastAPI Microservice: asyncpg & Pydantic v2",
+      "area": "backend",
+      "pillar": "Backend & Services",
+      "url": "/docs/backend/python-fastapi-async/overview",
+      "summary": "High-throughput async Python with uvloop, asyncpg connection pooling, Pydantic v2, and Redis cache-aside.",
+      "tags": [
+        "python",
+        "fastapi",
+        "asyncpg",
+        "pydantic",
+        "async",
+        "uvloop",
+        "redis",
+        "postgres"
+      ],
+      "stack": [
+        "Python 3.12",
+        "FastAPI",
+        "asyncpg Pool",
+        "Pydantic v2",
+        "Redis"
+      ],
+      "doc": "docs/backend/python-fastapi-async/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.py",
+        "dependencies": []
+      },
+      "language": "Python",
+      "aliases": [
+        "fastapi"
+      ]
+    },
+    {
+      "id": "backend-python-temporal",
+      "kind": "blueprint",
+      "title": "Temporal.io Resilient Distributed Workflows (Python SDK)",
+      "area": "backend",
+      "pillar": "Backend & Services",
+      "url": "/docs/backend/python-temporal-workflows/overview",
+      "summary": "Durable execution state machine, activities with exponential backoff retries, and automated Saga compensation rollbacks.",
+      "tags": [
+        "python",
+        "temporal",
+        "workflows",
+        "saga",
+        "durable-execution",
+        "resilience",
+        "compensations",
+        "microservices"
+      ],
+      "stack": [
+        "Python Temporal SDK",
+        "Saga Compensating Transactions",
+        "Event Sourcing"
+      ],
+      "doc": "docs/backend/python-temporal-workflows/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.py",
+        "dependencies": []
+      },
+      "language": "Python",
+      "aliases": [
+        "temporal"
+      ]
+    },
+    {
+      "id": "backend-rust-actor",
+      "kind": "blueprint",
+      "title": "Rust Tokio Actor Pipeline & Zero-Allocation Queues",
+      "area": "backend",
+      "pillar": "Backend & Services",
+      "url": "/docs/backend/rust-tokio-actor-pipeline/overview",
+      "summary": "Lock-free async message passing with bounded mpsc channels, zero-copy bytes::Bytes buffers, and supervisor health heartbeats.",
+      "tags": [
+        "rust",
+        "actor",
+        "tokio",
+        "concurrency",
+        "mpsc",
+        "zero-copy",
+        "bytes",
+        "streaming"
+      ],
+      "stack": [
+        "Rust 2024",
+        "Tokio mpsc",
+        "Zero-Copy Bytes",
+        "Supervisor Health Guard"
+      ],
+      "doc": "docs/backend/rust-tokio-actor-pipeline/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.rs",
+        "dependencies": []
+      },
+      "language": "Rust",
+      "aliases": [
+        "rust-actor",
+        "actor",
+        "actor-pipeline"
+      ]
+    },
+    {
+      "id": "backend-rust-wasm",
+      "kind": "blueprint",
+      "title": "Rust WebAssembly (Wasm) Edge Microservices",
+      "area": "backend",
+      "pillar": "Backend & Services",
+      "url": "/docs/backend/rust-wasm-edge/overview",
+      "summary": "Sub-millisecond cold start serverless compute with WASI, 10,000+ instances per GB RAM, fuel metering, and linear memory sandboxes.",
+      "tags": [
+        "rust",
+        "wasm",
+        "webassembly",
+        "wasi",
+        "wasmtime",
+        "edge",
+        "serverless",
+        "sandbox"
+      ],
+      "stack": [
+        "Rust wasm32-wasip1",
+        "Wasmtime",
+        "Fuel Metering",
+        "Linear Memory Sandbox"
+      ],
+      "doc": "docs/backend/rust-wasm-edge/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.rs",
+        "dependencies": []
+      },
+      "language": "Rust",
+      "aliases": [
+        "rust-wasm",
+        "wasm",
+        "wasm-edge"
+      ]
+    },
+    {
+      "id": "backend-java-kafka-dlq",
+      "kind": "blueprint",
+      "title": "Spring Boot & Kafka Resilient Consumer with DLQ",
+      "area": "backend",
+      "pillar": "Backend & Services",
+      "url": "/docs/backend/java-kafka-consumer-dlq/overview",
+      "summary": "Non-blocking retry topic progression with exponential backoff, manual immediate offset commits, and poison pill DLQ isolation.",
+      "tags": [
+        "java",
+        "spring-boot",
+        "kafka",
+        "dlq",
+        "dead-letter-queue",
+        "retryable-topic",
+        "event-driven"
+      ],
+      "stack": [
+        "Spring Boot 3",
+        "Java 21",
+        "Non-Blocking Retry Topics",
+        "DLQ Quarantine"
+      ],
+      "doc": "docs/backend/java-kafka-consumer-dlq/overview.md",
+      "scaffold": {
+        "defaultFilename": "KafkaDlqApplication.java",
+        "dependencies": []
+      },
+      "language": "Java",
+      "aliases": [
+        "kafka-dlq",
+        "dlq",
+        "spring-kafka"
+      ],
+      "verification": {
+        "runtime": "Java 21 + Kafka 3.7 KRaft (platform-thread consumers)",
+        "docker": "Apache Kafka 3.7 KRaft Cluster Healthy",
+        "testSuite": "Testcontainers Integration + Non-Blocking DLQ",
+        "ciStatus": "Passed",
+        "lastVerified": "November 2026"
+      }
+    },
+    {
+      "id": "backend-nestjs-clean",
+      "kind": "blueprint",
+      "title": "NestJS Enterprise Clean Architecture & CQRS",
+      "area": "backend",
+      "pillar": "Backend & Services",
+      "url": "/docs/backend/nestjs-enterprise-clean-architecture/overview",
+      "summary": "Domain-Driven Design (DDD) in TypeScript, Command/Query Handlers, Domain Event Bus dispatching, and Prisma ORM repository adapters.",
+      "tags": [
+        "nestjs",
+        "typescript",
+        "clean-architecture",
+        "ddd",
+        "cqrs",
+        "domain-events",
+        "prisma"
+      ],
+      "stack": [
+        "TypeScript",
+        "NestJS CQRS",
+        "Domain Aggregates",
+        "Prisma ORM",
+        "Event Bus"
+      ],
+      "doc": "docs/backend/nestjs-enterprise-clean-architecture/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript",
+      "aliases": [
+        "nestjs-clean",
+        "nestjs",
+        "nest-cqrs"
+      ]
+    },
+    {
+      "id": "fullstack-nextjs-drizzle",
+      "kind": "blueprint",
+      "title": "Next.js 15, Drizzle ORM & PostgreSQL",
+      "area": "full-stack",
+      "pillar": "Full-Stack",
+      "url": "/docs/full-stack/nextjs-drizzle-postgres/overview",
+      "summary": "React Server Components, Server Actions, Zod validation, and Drizzle ORM queries.",
+      "tags": [
+        "nextjs",
+        "next",
+        "react",
+        "drizzle",
+        "postgres",
+        "server-actions",
+        "rsc",
+        "full-stack"
+      ],
+      "stack": [
+        "Next.js 15 (App Router)",
+        "React Server Components",
+        "Drizzle",
+        "PostgreSQL"
+      ],
+      "doc": "docs/full-stack/nextjs-drizzle-postgres/overview.md",
+      "scaffold": {
+        "defaultFilename": "Component.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "fullstack-multi-tenant",
+      "kind": "blueprint",
+      "title": "Multi-Tenant B2B SaaS Architecture",
+      "area": "full-stack",
+      "pillar": "Full-Stack",
+      "url": "/docs/full-stack/multi-tenant-saas/overview",
+      "summary": "PostgreSQL Row-Level Security (RLS), Next.js wildcard subdomain routing, and organization RBAC.",
+      "tags": [
+        "multi-tenant",
+        "multitenant",
+        "saas",
+        "rls",
+        "row-level-security",
+        "subdomains",
+        "organizations",
+        "rbac"
+      ],
+      "stack": [
+        "PostgreSQL Row-Level Security (RLS)",
+        "Next.js Wildcard Subdomains"
+      ],
+      "doc": "docs/full-stack/multi-tenant-saas/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript",
+      "aliases": [
+        "multi-tenant"
+      ],
+      "verification": {
+        "runtime": "PostgreSQL 16 (Kernel RLS) + Next.js 15",
+        "docker": "PostgreSQL 16 + PgBouncer Healthy",
+        "testSuite": "Vitest RLS Cross-Tenant Leak Tests",
+        "ciStatus": "Passed",
+        "lastVerified": "November 2026"
+      }
+    },
+    {
+      "id": "fullstack-auth",
+      "kind": "blueprint",
+      "title": "Enterprise Authentication & Session Management",
+      "area": "full-stack",
+      "pillar": "Full-Stack",
+      "url": "/docs/full-stack/auth-session-management/overview",
+      "summary": "Auth.js (NextAuth v5), database sliding sessions, __Host- HttpOnly cookies, and PKCE OAuth.",
+      "tags": [
+        "auth",
+        "authentication",
+        "nextauth",
+        "sessions",
+        "session",
+        "oauth",
+        "cookies",
+        "security",
+        "login",
+        "jwt"
+      ],
+      "stack": [
+        "Auth.js (NextAuth v5)",
+        "Database Sliding Sessions",
+        "`__Host-` Cookies"
+      ],
+      "doc": "docs/full-stack/auth-session-management/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "fullstack-stripe",
+      "kind": "blueprint",
+      "title": "Stripe Subscription Billing & Webhook Ledger",
+      "area": "full-stack",
+      "pillar": "Full-Stack",
+      "url": "/docs/full-stack/stripe-billing-subscriptions/overview",
+      "summary": "Stripe Hosted Checkout, Customer Portal, raw HMAC signature verification, and idempotent ledger.",
+      "tags": [
+        "stripe",
+        "billing",
+        "subscriptions",
+        "subscription",
+        "webhooks",
+        "payments",
+        "idempotent",
+        "saas"
+      ],
+      "stack": [
+        "Stripe Hosted Checkout",
+        "Idempotent Webhook Ledger",
+        "Dunning"
+      ],
+      "doc": "docs/full-stack/stripe-billing-subscriptions/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript",
+      "aliases": [
+        "stripe"
+      ]
+    },
+    {
+      "id": "fullstack-websockets",
+      "kind": "blueprint",
+      "title": "Real-Time Collaboration & CRDTs",
+      "area": "full-stack",
+      "pillar": "Full-Stack",
+      "url": "/docs/full-stack/realtime-collaboration-websockets/overview",
+      "summary": "Multiplayer sync using Yjs CRDTs, WebSockets, live cursor presence, and Redis backplanes.",
+      "tags": [
+        "websockets",
+        "websocket",
+        "crdt",
+        "yjs",
+        "realtime",
+        "collaboration",
+        "presence",
+        "multiplayer"
+      ],
+      "stack": [
+        "Yjs CRDTs",
+        "WebSockets",
+        "Redis Pub/Sub Backplane",
+        "Presence Awareness"
+      ],
+      "doc": "docs/full-stack/realtime-collaboration-websockets/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "fullstack-cicd",
+      "kind": "blueprint",
+      "title": "Full-Stack CI/CD & Ephemeral Previews",
+      "area": "full-stack",
+      "pillar": "Full-Stack",
+      "url": "/docs/full-stack/cicd-preview-deployments/overview",
+      "summary": "GitHub Actions, copy-on-write database branching (Neon/Supabase), and Playwright E2E suites.",
+      "tags": [
+        "cicd",
+        "github-actions",
+        "devops",
+        "preview",
+        "database-branching",
+        "playwright",
+        "testing",
+        "e2e"
+      ],
+      "stack": [
+        "GitHub Actions",
+        "Neon/Supabase DB Branching",
+        "Playwright E2E"
+      ],
+      "doc": "docs/full-stack/cicd-preview-deployments/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "agent-rag-harness",
+      "kind": "blueprint",
+      "title": "Agent & RAG Streaming Harness",
+      "area": "ai-agents",
+      "pillar": "AI Agents",
+      "url": "/docs/ai-agents/agent-rag-harness/overview",
+      "summary": "FastAPI, pgvector, Next.js, and Vercel AI SDK streaming agent loop.",
+      "tags": [
+        "ai-agent",
+        "agent",
+        "rag",
+        "fastapi",
+        "streaming",
+        "pgvector",
+        "vercel-ai-sdk"
+      ],
+      "stack": [
+        "Next.js",
+        "FastAPI",
+        "pgvector",
+        "Vercel AI SDK"
+      ],
+      "doc": "docs/ai-agents/agent-rag-harness/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript",
+      "verification": {
+        "runtime": "FastAPI Async + pgvector 0.7.4 + Next.js 15",
+        "docker": "PostgreSQL 16 pgvector Healthy",
+        "testSuite": "pytest-asyncio + SSE Disconnect Cancellation",
+        "ciStatus": "Passed",
+        "lastVerified": "November 2026"
+      }
+    },
+    {
+      "id": "agent-supervisor",
+      "kind": "blueprint",
+      "title": "Multi-Agent Supervisor-Worker Architecture",
+      "area": "ai-agents",
+      "pillar": "AI Agents",
+      "url": "/docs/ai-agents/multi-agent-supervisor/overview",
+      "summary": "Level 3 LangGraph DAG: Pydantic structured routing, PostgreSQL AsyncPostgresSaver checkpointing, cycle breaker, and HITL gate.",
+      "tags": [
+        "multi-agent",
+        "langgraph",
+        "supervisor",
+        "subagents",
+        "ai-team",
+        "subagent",
+        "hitl",
+        "checkpointing"
+      ],
+      "stack": [
+        "LangGraph",
+        "Supervisor Agent",
+        "Subagents",
+        "Circuit Breakers"
+      ],
+      "doc": "docs/ai-agents/multi-agent-supervisor/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.py",
+        "dependencies": []
+      },
+      "language": "Python",
+      "cliName": "Multi-Agent Supervisor Pattern",
+      "aliases": [
+        "supervisor",
+        "agent"
+      ],
+      "verification": {
+        "runtime": "Python 3.12 + LangGraph 0.2.20 + PostgreSQL 16",
+        "docker": "FastAPI Agent + Postgres Checkpointer Healthy",
+        "testSuite": "LangGraph Cycle Breaker + HITL Approval Gate",
+        "ciStatus": "Passed",
+        "lastVerified": "November 2026"
+      }
+    },
+    {
+      "id": "agent-react-loop",
+      "kind": "blueprint",
+      "title": "ReAct Tool-Calling & Execution Engine",
+      "area": "ai-agents",
+      "pillar": "AI Agents",
+      "url": "/docs/ai-agents/react-tool-calling/overview",
+      "summary": "Level 3 ReAct loop: parallel async execution, Pydantic v2 schemas, per-tool timeout watchdogs, error-to-context recovery, and hard step budgets.",
+      "tags": [
+        "react-loop",
+        "react",
+        "tools",
+        "tool-calling",
+        "function-calling",
+        "reasoning",
+        "watchdogs",
+        "step-budget"
+      ],
+      "stack": [
+        "Typed Function Calling",
+        "Step Budgets",
+        "Error Feedback Loops"
+      ],
+      "doc": "docs/ai-agents/react-tool-calling/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.py",
+        "dependencies": []
+      },
+      "language": "Python",
+      "cliName": "ReAct Tool-Calling Engine",
+      "aliases": [
+        "react-loop",
+        "react",
+        "tool-calling",
+        "react-engine"
+      ],
+      "verification": {
+        "runtime": "Python 3.12 + Pydantic v2 + PostgreSQL 16",
+        "docker": "FastAPI Agent + Mock Tools Healthy",
+        "testSuite": "Timeout Watchdogs + Schema Self-Correction",
+        "ciStatus": "Passed",
+        "lastVerified": "November 2026"
+      }
+    },
+    {
+      "id": "agent-hitl",
+      "kind": "blueprint",
+      "title": "Human-in-the-Loop Approval State",
+      "area": "ai-agents",
+      "pillar": "AI Agents",
+      "url": "/docs/ai-agents/human-in-the-loop/overview",
+      "summary": "Checkpointed state graphs with interrupt_before, approval gateways, and resume endpoints.",
+      "tags": [
+        "human-in-the-loop",
+        "hitl",
+        "approval",
+        "checkpoints",
+        "interrupt"
+      ],
+      "stack": [
+        "State Graphs",
+        "Interrupt Checkpoints",
+        "Approval Gateways"
+      ],
+      "doc": "docs/ai-agents/human-in-the-loop/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript",
+      "aliases": [
+        "hitl"
+      ]
+    },
+    {
+      "id": "agent-memory",
+      "kind": "blueprint",
+      "title": "Dual-Tier Agent Memory Engine",
+      "area": "ai-agents",
+      "pillar": "AI Agents",
+      "url": "/docs/ai-agents/agent-memory/overview",
+      "summary": "Level 3 agent memory: token-budgeted working context, pgvector episodic recall with Ebbinghaus forgetting-curve compaction, bi-temporal semantic facts, PII redaction, and FORCE RLS tenant isolation.",
+      "tags": [
+        "memory",
+        "agent-memory",
+        "short-term",
+        "long-term",
+        "episodic",
+        "semantic-memory",
+        "forgetting-curve",
+        "pgvector",
+        "rls",
+        "context-window"
+      ],
+      "stack": [
+        "Token-Budgeted Working Context",
+        "pgvector Episodic Recall",
+        "Bi-Temporal Facts",
+        "Forgetting Curve"
+      ],
+      "doc": "docs/ai-agents/agent-memory/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.py",
+        "dependencies": []
+      },
+      "language": "Python",
+      "aliases": [
+        "memory",
+        "memory-engine",
+        "episodic-memory",
+        "semantic-memory"
+      ],
+      "verification": {
+        "runtime": "Python 3.12 + asyncpg + PostgreSQL 16 + pgvector",
+        "docker": "Memory API + Compactor + pgvector Healthy",
+        "testSuite": "RLS Isolation + Supersede + Forgetting Curve + CAS (19/19)",
+        "ciStatus": "Passed",
+        "lastVerified": "December 2026"
+      }
+    },
+    {
+      "id": "agent-observability",
+      "kind": "blueprint",
+      "title": "Observability & Distributed Tracing",
+      "area": "ai-agents",
+      "pillar": "AI Agents",
+      "url": "/docs/ai-agents/observability/overview",
+      "summary": "OpenTelemetry spans, Langfuse distributed tracing, token cost tracking, and latency metrics.",
+      "tags": [
+        "observability",
+        "tracing",
+        "opentelemetry",
+        "langfuse",
+        "metrics",
+        "tokens",
+        "cost"
+      ],
+      "stack": [
+        "OpenTelemetry",
+        "Langfuse",
+        "Token & Latency Metrics"
+      ],
+      "doc": "docs/ai-agents/observability/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "agent-evals",
+      "kind": "blueprint",
+      "title": "Agent Evaluation & Testing Framework",
+      "area": "ai-agents",
+      "pillar": "AI Agents",
+      "url": "/docs/ai-agents/agent-evals/overview",
+      "summary": "Golden datasets, trajectory assertion checks, LLM-as-a-Judge rubrics, and CI regression gates.",
+      "tags": [
+        "evals",
+        "eval",
+        "testing",
+        "benchmarking",
+        "llm-judge",
+        "trajectory",
+        "regression"
+      ],
+      "stack": [
+        "Golden Datasets",
+        "Trajectory Asserts",
+        "LLM-as-a-Judge"
+      ],
+      "doc": "docs/ai-agents/agent-evals/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "agent-streaming-ui",
+      "kind": "blueprint",
+      "title": "Real-Time Streaming Agent UI & Protocol",
+      "area": "ai-agents",
+      "pillar": "AI Agents",
+      "url": "/docs/ai-agents/streaming-agent-ui/overview",
+      "summary": "Server-Sent Events (SSE) protocol, tool execution status cards, and React client hooks.",
+      "tags": [
+        "streaming-ui",
+        "sse",
+        "server-sent-events",
+        "tool-cards",
+        "react-hook",
+        "streaming"
+      ],
+      "stack": [
+        "Server-Sent Events (SSE)",
+        "Tool Status Cards",
+        "React Hook"
+      ],
+      "doc": "docs/ai-agents/streaming-agent-ui/overview.md",
+      "scaffold": {
+        "defaultFilename": "Component.tsx",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "agent-security",
+      "kind": "blueprint",
+      "title": "Agent Security & Guardrails",
+      "area": "ai-agents",
+      "pillar": "AI Agents",
+      "url": "/docs/ai-agents/security-guardrails/overview",
+      "summary": "Prompt injection heuristics, tool RBAC sandboxing, PII masking, and secret filters.",
+      "tags": [
+        "security",
+        "guardrails",
+        "prompt-injection",
+        "rbac",
+        "pii-masking",
+        "safety"
+      ],
+      "stack": [
+        "Prompt Injection Defense",
+        "RBAC Tool Sandboxing",
+        "Secret Filters"
+      ],
+      "doc": "docs/ai-agents/security-guardrails/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "rag-hybrid",
+      "kind": "blueprint",
+      "title": "Hybrid Search & Reranking Architecture",
+      "area": "rag",
+      "pillar": "RAG Systems",
+      "url": "/docs/rag-systems/hybrid-search-reranking/overview",
+      "summary": "PostgreSQL pgvector HNSW + BM25 tsvector, in-database RRF CTE, and Cross-Encoder reranking.",
+      "tags": [
+        "rag",
+        "hybrid-search",
+        "pgvector",
+        "hnsw",
+        "bm25",
+        "rrf",
+        "reranking",
+        "cross-encoder",
+        "vector-search"
+      ],
+      "stack": [
+        "pgvector HNSW",
+        "BM25",
+        "Reciprocal Rank Fusion",
+        "Cross-Encoder"
+      ],
+      "doc": "docs/rag-systems/hybrid-search-reranking/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript",
+      "aliases": [
+        "hybrid-search"
+      ]
+    },
+    {
+      "id": "rag-chunking",
+      "kind": "blueprint",
+      "title": "Advanced Document Chunking Strategies",
+      "area": "rag",
+      "pillar": "RAG Systems",
+      "url": "/docs/rag-systems/advanced-chunking/overview",
+      "summary": "Semantic boundary inflection splitting, Parent-Child hierarchical indexing, and AST table preservation.",
+      "tags": [
+        "chunking",
+        "semantic-chunking",
+        "parent-child",
+        "hierarchical",
+        "tables",
+        "markdown",
+        "splitting"
+      ],
+      "stack": [
+        "Semantic Boundary Inflection",
+        "Parent-Child",
+        "AST Table Preservation"
+      ],
+      "doc": "docs/rag-systems/advanced-chunking/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "rag-graphrag",
+      "kind": "blueprint",
+      "title": "GraphRAG & Knowledge Graphs",
+      "area": "rag",
+      "pillar": "RAG Systems",
+      "url": "/docs/rag-systems/graphrag-knowledge-graphs/overview",
+      "summary": "Neo4j property graph modeling, LLM entity-relationship extraction, and 2-hop traversal.",
+      "tags": [
+        "graphrag",
+        "knowledge-graph",
+        "neo4j",
+        "cypher",
+        "entities",
+        "relationships",
+        "graph"
+      ],
+      "stack": [
+        "Neo4j Graph Modeling",
+        "Entity Extraction",
+        "Multi-Hop Cypher Traversal"
+      ],
+      "doc": "docs/rag-systems/graphrag-knowledge-graphs/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "rag-corrective",
+      "kind": "blueprint",
+      "title": "Corrective RAG (CRAG) & Self-Reflection",
+      "area": "rag",
+      "pillar": "RAG Systems",
+      "url": "/docs/rag-systems/corrective-rag/overview",
+      "summary": "Document relevance grading, query transformation, fallback web search, and hallucination gates.",
+      "tags": [
+        "crag",
+        "corrective-rag",
+        "self-rag",
+        "reflection",
+        "fallback-search",
+        "hallucination",
+        "query-rewriting"
+      ],
+      "stack": [
+        "Document Grading",
+        "Query Transformation",
+        "Fallback Search",
+        "Hallucination Check"
+      ],
+      "doc": "docs/rag-systems/corrective-rag/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "rag-evals",
+      "kind": "blueprint",
+      "title": "RAG Evaluation & Benchmarking",
+      "area": "rag",
+      "pillar": "RAG Systems",
+      "url": "/docs/rag-systems/rag-evaluation/overview",
+      "summary": "The RAG Triad (Context Relevance, Faithfulness, Answer Relevance), HitRate@K, and MRR metrics.",
+      "tags": [
+        "rag-evals",
+        "rag-triad",
+        "faithfulness",
+        "context-relevance",
+        "mrr",
+        "hit-rate",
+        "evaluation"
+      ],
+      "stack": [
+        "RAG Triad (Context Relevance, Faithfulness, Answer Relevance)",
+        "MRR"
+      ],
+      "doc": "docs/rag-systems/rag-evaluation/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "rag-multimodal",
+      "kind": "blueprint",
+      "title": "Multi-Modal RAG & Vision Document Parsing",
+      "area": "rag",
+      "pillar": "RAG Systems",
+      "url": "/docs/rag-systems/multimodal-rag/overview",
+      "summary": "Vision LLM extraction (tables, charts), ColPali visual page retrieval, and image context.",
+      "tags": [
+        "multimodal",
+        "vision",
+        "pdf",
+        "charts",
+        "colpali",
+        "vlm",
+        "tables",
+        "images"
+      ],
+      "stack": [
+        "Vision LLM Extraction",
+        "ColPali Visual Page Retrieval",
+        "Image Context"
+      ],
+      "doc": "docs/rag-systems/multimodal-rag/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "ml-vllm",
+      "kind": "blueprint",
+      "title": "High-Throughput LLM Serving (vLLM)",
+      "area": "ml",
+      "pillar": "ML & Deep Learning",
+      "url": "/docs/ml-deeplearning/vllm-inference-serving/overview",
+      "summary": "vLLM PagedAttention KV-cache, Continuous Batching, Tensor Parallelism (TP=4), and TTFT/ITL benchmarks.",
+      "tags": [
+        "vllm",
+        "inference",
+        "serving",
+        "pagedattention",
+        "tensor-parallelism",
+        "continuous-batching",
+        "gpu",
+        "llm-serving"
+      ],
+      "stack": [
+        "vLLM",
+        "PagedAttention",
+        "Continuous Batching",
+        "FP8/AWQ"
+      ],
+      "doc": "docs/ml-deeplearning/vllm-inference-serving/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript",
+      "aliases": [
+        "vllm"
+      ]
+    },
+    {
+      "id": "ml-qlora",
+      "kind": "blueprint",
+      "title": "LoRA & QLoRA Fine-Tuning Pipeline",
+      "area": "ml",
+      "pillar": "ML & Deep Learning",
+      "url": "/docs/ml-deeplearning/lora-qlora-finetuning/overview",
+      "summary": "4-bit NormalFloat4 (NF4) QLoRA, target module selection, prompt loss masking, and weight merging.",
+      "tags": [
+        "qlora",
+        "lora",
+        "finetuning",
+        "fine-tuning",
+        "sft",
+        "bitsandbytes",
+        "peft",
+        "4bit"
+      ],
+      "stack": [
+        "4-bit NF4 Quantization",
+        "BitsAndBytes",
+        "PEFT",
+        "SFTTrainer"
+      ],
+      "doc": "docs/ml-deeplearning/lora-qlora-finetuning/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "ml-dpo",
+      "kind": "blueprint",
+      "title": "Preference Alignment & DPO",
+      "area": "ml",
+      "pillar": "ML & Deep Learning",
+      "url": "/docs/ml-deeplearning/preference-alignment-dpo/overview",
+      "summary": "Direct Preference Optimization (DPO), pairwise preference datasets, and ORPO alternative.",
+      "tags": [
+        "dpo",
+        "orpo",
+        "alignment",
+        "rlhf",
+        "preferences",
+        "chosen-rejected",
+        "ppo"
+      ],
+      "stack": [
+        "Direct Preference Optimization",
+        "Pairwise Datasets",
+        "ORPO"
+      ],
+      "doc": "docs/ml-deeplearning/preference-alignment-dpo/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.py",
+        "dependencies": []
+      },
+      "language": "Python",
+      "aliases": [
+        "dpo"
+      ]
+    },
+    {
+      "id": "ml-quantization",
+      "kind": "blueprint",
+      "title": "Model Quantization & Compression",
+      "area": "ml",
+      "pillar": "ML & Deep Learning",
+      "url": "/docs/ml-deeplearning/model-quantization/overview",
+      "summary": "AWQ INT4, native FP8 for NVIDIA Hopper/Ada, GPTQ, and GGUF k-quants for edge deployment.",
+      "tags": [
+        "quantization",
+        "awq",
+        "fp8",
+        "gptq",
+        "gguf",
+        "compression",
+        "int4",
+        "llama.cpp"
+      ],
+      "stack": [
+        "AWQ",
+        "FP8 (Hopper/Ada)",
+        "GPTQ",
+        "GGUF (llama.cpp)"
+      ],
+      "doc": "docs/ml-deeplearning/model-quantization/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "ml-embeddings",
+      "kind": "blueprint",
+      "title": "Embedding & Reranker Fine-Tuning",
+      "area": "ml",
+      "pillar": "ML & Deep Learning",
+      "url": "/docs/ml-deeplearning/embedding-finetuning/overview",
+      "summary": "Matryoshka Representation Learning (MRL), MultipleNegativesRankingLoss, and hard negative mining.",
+      "tags": [
+        "embeddings",
+        "embedding",
+        "mrl",
+        "matryoshka",
+        "hard-negatives",
+        "infonce",
+        "domain-adaptation"
+      ],
+      "stack": [
+        "Matryoshka Representation Learning (MRL)",
+        "Hard Negative Mining"
+      ],
+      "doc": "docs/ml-deeplearning/embedding-finetuning/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "ml-redteam",
+      "kind": "blueprint",
+      "title": "Model Evaluation, Benchmarking & Red-Teaming",
+      "area": "ml",
+      "pillar": "ML & Deep Learning",
+      "url": "/docs/ml-deeplearning/model-eval-redteaming/overview",
+      "summary": "Standardized benchmarks (MMLU, GSM8K, HumanEval), lm-eval automation, and adversarial jailbreak probes.",
+      "tags": [
+        "benchmarks",
+        "benchmark",
+        "mmlu",
+        "gsm8k",
+        "humaneval",
+        "redteaming",
+        "safety",
+        "jailbreak"
+      ],
+      "stack": [
+        "MMLU",
+        "GSM8K",
+        "HumanEval",
+        "lm-eval",
+        "Adversarial Probes"
+      ],
+      "doc": "docs/ml-deeplearning/model-eval-redteaming/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript"
+    },
+    {
+      "id": "sys-rate-limiter",
+      "kind": "blueprint",
+      "title": "Distributed Rate Limiter & Token Bucket",
+      "area": "system-design",
+      "pillar": "System Design",
+      "url": "/docs/system-design/distributed-rate-limiter/overview",
+      "summary": "Redis Sliding Window Counter (Atomic Lua script), L1 In-Memory LRU + L2 Redis, fail-open policy.",
+      "tags": [
+        "rate-limiter",
+        "rate-limit",
+        "ratelimit",
+        "redis",
+        "lua",
+        "sliding-window",
+        "token-bucket",
+        "ddos",
+        "traffic",
+        "throttle"
+      ],
+      "stack": [
+        "Redis Cluster",
+        "Sliding Window Counter (Atomic Lua Script)"
+      ],
+      "doc": "docs/system-design/distributed-rate-limiter/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.go",
+        "dependencies": []
+      },
+      "language": "Go",
+      "aliases": [
+        "rate-limiter",
+        "ratelimit"
+      ],
+      "verification": {
+        "runtime": "Redis 7.2 + Go 1.23 / Node 22",
+        "docker": "Redis Cluster (3M + 3R) Healthy",
+        "testSuite": "k6 50,000 RPS Load Test (P99 < 1.8ms)",
+        "ciStatus": "Passed",
+        "lastVerified": "November 2026"
+      }
+    },
+    {
+      "id": "sys-payment-ledger",
+      "kind": "blueprint",
+      "title": "Idempotent Payment Ledger Architecture",
+      "area": "system-design",
+      "pillar": "System Design",
+      "url": "/docs/system-design/idempotent-payment-ledger/overview",
+      "summary": "Double-Entry Bookkeeping (Zero-sum Debits/Credits), Idempotency Key locking, and deterministic row locks.",
+      "tags": [
+        "payment",
+        "payments",
+        "ledger",
+        "double-entry",
+        "idempotency",
+        "idempotent",
+        "acid",
+        "banking",
+        "fintech"
+      ],
+      "stack": [
+        "Double-Entry Bookkeeping",
+        "Deterministic Row Locks",
+        "ACID"
+      ],
+      "doc": "docs/system-design/idempotent-payment-ledger/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript",
+      "aliases": [
+        "ledger"
+      ],
+      "verification": {
+        "runtime": "PostgreSQL 16 (ACID) + Python 3.12",
+        "docker": "PostgreSQL 16 Primary Healthy",
+        "testSuite": "ACID Invariants + k6 Double-Spend Rejection",
+        "ciStatus": "Passed",
+        "lastVerified": "November 2026"
+      }
+    },
+    {
+      "id": "sys-outbox-cdc",
+      "kind": "blueprint",
+      "title": "Transactional Outbox & Change Data Capture (CDC)",
+      "area": "system-design",
+      "pillar": "System Design",
+      "url": "/docs/system-design/transactional-outbox-cdc/overview",
+      "summary": "Eliminating dual-write anomalies via single local ACID transactions and PostgreSQL WAL streaming.",
+      "tags": [
+        "outbox",
+        "cdc",
+        "debezium",
+        "kafka",
+        "dual-write",
+        "wal",
+        "events",
+        "skip-locked"
+      ],
+      "stack": [
+        "PostgreSQL Local ACID Outbox",
+        "Debezium WAL",
+        "SKIP LOCKED"
+      ],
+      "doc": "docs/system-design/transactional-outbox-cdc/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript",
+      "aliases": [
+        "outbox"
+      ],
+      "verification": {
+        "runtime": "PostgreSQL 16 WAL + Kafka 3.7 + Go 1.23",
+        "docker": "Postgres 16 + Debezium 2.6 Healthy",
+        "testSuite": "Zero Event Loss Verification Test",
+        "ciStatus": "Passed",
+        "lastVerified": "November 2026"
+      }
+    },
+    {
+      "id": "sys-caching",
+      "kind": "blueprint",
+      "title": "Distributed Caching & Invalidation Architecture",
+      "area": "system-design",
+      "pillar": "System Design",
+      "url": "/docs/system-design/distributed-caching/overview",
+      "summary": "Multi-tier caching (L1 In-Memory + L2 Redis), Single-Flight stampede coalescing, and probabilistic XFetch.",
+      "tags": [
+        "caching",
+        "cache",
+        "redis",
+        "singleflight",
+        "thundering-herd",
+        "stampede",
+        "xfetch",
+        "lru",
+        "invalidation"
+      ],
+      "stack": [
+        "Multi-Tier (L1 LRU",
+        "L2 Redis)",
+        "Single-Flight",
+        "XFetch"
+      ],
+      "doc": "docs/system-design/distributed-caching/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript",
+      "aliases": [
+        "caching"
+      ],
+      "verification": {
+        "runtime": "Redis 7.2 (Cluster) + Python 3.12 / Go 1.23",
+        "docker": "Redis 7.2 Cluster + Exporter Healthy",
+        "testSuite": "k6 50,000 RPS Cache Stampede Chaos Test",
+        "ciStatus": "Passed",
+        "lastVerified": "November 2026"
+      }
+    },
+    {
+      "id": "sys-locks",
+      "kind": "blueprint",
+      "title": "Distributed Locks & Fencing Tokens",
+      "area": "system-design",
+      "pillar": "System Design",
+      "url": "/docs/system-design/distributed-locks/overview",
+      "summary": "Redis SET NX PX with Watchdog auto-renewal, safe Lua release, and Monotonic Fencing Tokens.",
+      "tags": [
+        "distributed-lock",
+        "locks",
+        "lock",
+        "mutex",
+        "fencing-token",
+        "redis",
+        "etcd",
+        "concurrency"
+      ],
+      "stack": [
+        "Redis Watchdog Auto-Renewal",
+        "Redlock",
+        "Monotonic Tokens"
+      ],
+      "doc": "docs/system-design/distributed-locks/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript",
+      "aliases": [
+        "locks"
+      ],
+      "verification": {
+        "runtime": "Redis 7.2 + Sentinel + Python 3.12",
+        "docker": "Redis 7.2 + Sentinel Quorum Healthy",
+        "testSuite": "GC Pause & Fencing Token Chaos Test",
+        "ciStatus": "Passed",
+        "lastVerified": "November 2026"
+      }
+    },
+    {
+      "id": "sys-cqrs",
+      "kind": "blueprint",
+      "title": "CQRS & Event Sourcing Architecture",
+      "area": "system-design",
+      "pillar": "System Design",
+      "url": "/docs/system-design/cqrs-event-sourcing/overview",
+      "summary": "Append-only event store, database unique constraint on (stream_id, version), and read projectors.",
+      "tags": [
+        "cqrs",
+        "event-sourcing",
+        "event-store",
+        "projections",
+        "domain-events",
+        "write-model"
+      ],
+      "stack": [
+        "Append-Only Event Store",
+        "Optimistic Concurrency",
+        "Read Projections"
+      ],
+      "doc": "docs/system-design/cqrs-event-sourcing/overview.md",
+      "scaffold": {
+        "defaultFilename": "event_store.py",
+        "dependencies": []
+      },
+      "language": "Python",
+      "aliases": [
+        "cqrs"
+      ],
+      "verification": {
+        "runtime": "Python 3.12 + PostgreSQL 16 (Append-Only Event Store)",
+        "docker": "PostgreSQL 16 Event Store + Projectors Healthy",
+        "testSuite": "Optimistic Concurrency Control + Snapshotting Verification",
+        "ciStatus": "Passed",
+        "lastVerified": "November 2026"
+      }
+    },
+    {
+      "id": "sys-saga-orchestrator",
+      "kind": "blueprint",
+      "title": "Distributed Saga Pattern: Orchestrator vs Choreography",
+      "area": "system-design",
+      "pillar": "System Design",
+      "url": "/docs/system-design/distributed-saga-orchestrator/overview",
+      "summary": "Distributed transactions without 2PC: stateful orchestrator, compensating transactions, idempotent recovery, and PostgreSQL state machine.",
+      "tags": [
+        "saga",
+        "orchestrator",
+        "choreography",
+        "compensations",
+        "compensating-transaction",
+        "2pc",
+        "distributed-transactions",
+        "eventual-consistency"
+      ],
+      "stack": [
+        "Orchestrator vs Choreography",
+        "Compensating Sagas",
+        "Postgres State Log"
+      ],
+      "doc": "docs/system-design/distributed-saga-orchestrator/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.py",
+        "dependencies": []
+      },
+      "language": "Python",
+      "aliases": [
+        "saga",
+        "orchestrator"
+      ],
+      "verification": {
+        "runtime": "Python 3.12 (AsyncIO) + PostgreSQL 16 (JSONB)",
+        "docker": "PostgreSQL 16 Saga DB + Mock Services Healthy",
+        "testSuite": "k6 Checkout Chaos + Reverse Compensation Test",
+        "ciStatus": "Passed",
+        "lastVerified": "November 2026"
+      }
+    },
+    {
+      "id": "sys-circuit-breaker",
+      "kind": "blueprint",
+      "title": "Circuit Breaker & Bulkhead Isolation",
+      "area": "system-design",
+      "pillar": "System Design",
+      "url": "/docs/system-design/circuit-breaker-bulkhead/overview",
+      "summary": "3-state failure protection (Closed, Open, Half-Open), semaphore bulkhead concurrency limits, and exponential backoff with full jitter.",
+      "tags": [
+        "circuit-breaker",
+        "bulkhead",
+        "jitter",
+        "exponential-backoff",
+        "half-open",
+        "resilience",
+        "fault-tolerance",
+        "concurrency-limits"
+      ],
+      "stack": [
+        "3-State Breaker",
+        "Concurrency Semaphores",
+        "Exponential Backoff & Jitter"
+      ],
+      "doc": "docs/system-design/circuit-breaker-bulkhead/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.go",
+        "dependencies": []
+      },
+      "language": "Go",
+      "aliases": [
+        "circuit-breaker",
+        "breaker",
+        "bulkhead"
+      ],
+      "verification": {
+        "runtime": "Go 1.23 + Chi + Prometheus",
+        "docker": "App Container + WireMock Downstream Healthy",
+        "testSuite": "Little's Law Bulkhead + Network Partition Chaos",
+        "ciStatus": "Passed",
+        "lastVerified": "November 2026"
+      }
+    },
+    {
+      "id": "sys-consistent-hashing",
+      "kind": "blueprint",
+      "title": "Database Sharding Ring & Consistent Hashing",
+      "area": "system-design",
+      "pillar": "System Design",
+      "url": "/docs/system-design/database-sharding-consistent-hashing/overview",
+      "summary": "Horizontal database partitioning with Ketama 32-bit consistent hash ring, virtual nodes (vnodes), and scatter-gather query routing.",
+      "tags": [
+        "sharding",
+        "consistent-hashing",
+        "hash-ring",
+        "vnodes",
+        "virtual-nodes",
+        "scatter-gather",
+        "partitioning",
+        "horizontal-scaling"
+      ],
+      "stack": [
+        "Ketama Hash Ring (32-bit)",
+        "Virtual Nodes (vnodes)",
+        "Scatter-Gather"
+      ],
+      "doc": "docs/system-design/database-sharding-consistent-hashing/overview.md",
+      "scaffold": {
+        "defaultFilename": "index.ts",
+        "dependencies": []
+      },
+      "language": "TypeScript",
+      "aliases": [
+        "sharding",
+        "consistent-hash",
+        "hash-ring"
+      ],
+      "verification": {
+        "runtime": "PostgreSQL 16 (3 Shards) + TypeScript / Node 22",
+        "docker": "3x Postgres Shard Primaries + Directory DB Healthy",
+        "testSuite": "k6 Point Lookups & Scatter-Gather Resharding Test",
+        "ciStatus": "Passed",
+        "lastVerified": "November 2026"
+      }
+    },
+    {
+      "id": "sys-api-gateway",
+      "kind": "blueprint",
+      "title": "Cloud-Native API Gateway & Reverse Proxy",
+      "area": "system-design",
+      "pillar": "System Design",
+      "url": "/docs/system-design/api-gateway-reverse-proxy/overview",
+      "summary": "Zero-copy streaming reverse proxy in Go, edge cryptographic JWT validation, Redis Token Bucket rate limiting, and request sanitization.",
+      "tags": [
+        "api-gateway",
+        "reverse-proxy",
+        "edge",
+        "jwt",
+        "token-bucket",
+        "rate-limit",
+        "httputil",
+        "ingress",
+        "tls-termination"
+      ],
+      "stack": [
+        "Zero-Copy Streaming Proxy",
+        "Edge JWT Validation",
+        "Redis Token Bucket"
+      ],
+      "doc": "docs/system-design/api-gateway-reverse-proxy/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.go",
+        "dependencies": []
+      },
+      "language": "Go",
+      "aliases": [
+        "api-gateway",
+        "gateway",
+        "reverse-proxy"
+      ],
+      "verification": {
+        "runtime": "Go 1.23 + Redis 7.2 + PostgreSQL 16",
+        "docker": "API Gateway + 3x Upstream Services Healthy",
+        "testSuite": "k6 10k RPS Proxy Throughput + Edge JWT Validation",
+        "ciStatus": "Passed",
+        "lastVerified": "November 2026"
+      }
+    },
+    {
+      "id": "sys-websocket-gateway",
+      "kind": "blueprint",
+      "title": "WebSocket Gateway Architecture & Connection Lifecycle",
+      "area": "system-design",
+      "pillar": "System Design",
+      "url": "/docs/system-design/websocket-gateway/overview",
+      "summary": "High-throughput Go 1.23 WebSocket gateway with Redis Pub/Sub backplane, heartbeat reaping, and bounded channel backpressure.",
+      "tags": [
+        "websocket",
+        "websockets",
+        "realtime",
+        "gateway",
+        "redis-pubsub",
+        "heartbeat",
+        "backpressure",
+        "goroutines",
+        "socket"
+      ],
+      "stack": [
+        "Go 1.23",
+        "Redis Pub/Sub Backplane",
+        "nginx least_conn Edge",
+        "Heartbeats"
+      ],
+      "doc": "docs/system-design/websocket-gateway/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.go",
+        "dependencies": []
+      },
+      "language": "Go",
+      "aliases": [
+        "websocket-gateway",
+        "ws-gateway",
+        "websocket"
+      ],
+      "verification": {
+        "runtime": "Go 1.23 + Redis 7.2 (Pub/Sub) + PostgreSQL 16",
+        "docker": "2x WS Gateways + Redis Backplane Healthy",
+        "testSuite": "k6 10,000 WebSocket Concurrency & Heartbeat Reaping",
+        "ciStatus": "Passed",
+        "lastVerified": "November 2026"
+      }
+    },
+    {
+      "id": "tool-calculators",
+      "kind": "tool",
+      "title": "System Sizing & Capacity Calculators Suite",
+      "area": "tools",
+      "pillar": "Platform Suite",
+      "url": "/calculators",
+      "summary": "5 interactive calculators for vLLM GPU VRAM, Redis rate limiters, pgvector HNSW RAM, Kafka cluster partitions, and database sharding.",
+      "tags": [
+        "calculator",
+        "calculators",
+        "sizing",
+        "capacity",
+        "vram",
+        "ram",
+        "vllm",
+        "kafka",
+        "pgvector",
+        "sharding",
+        "redis"
+      ]
+    },
+    {
+      "id": "tool-explorer",
+      "kind": "tool",
+      "title": "Interactive System Explorer & Failure Laboratory",
+      "area": "tools",
+      "pillar": "Platform Suite",
+      "url": "/explorer",
+      "summary": "Deep component-level inspector and live incident simulator for Redis failovers, poison-pill DLQ routing, and split-brain recovery.",
+      "tags": [
+        "explorer",
+        "system-explorer",
+        "failure",
+        "simulation",
+        "fault-injection",
+        "incident",
+        "failover",
+        "dlq",
+        "split-brain",
+        "timeline"
+      ]
+    },
+    {
+      "id": "tool-readiness",
+      "kind": "tool",
+      "title": "Production Readiness Audit Suite",
+      "area": "tools",
+      "pillar": "Platform Suite",
+      "url": "/readiness",
+      "summary": "Comprehensive 8-dimension production evaluation with weighted scoring, P0 blocker checks, presets, and GitHub PR sign-off export.",
+      "tags": [
+        "readiness",
+        "audit",
+        "checklist",
+        "p0",
+        "scorecard",
+        "production-readiness",
+        "sign-off",
+        "slo",
+        "hardening"
+      ]
+    },
+    {
+      "id": "tool-benchmarks",
+      "kind": "tool",
+      "title": "Engineering Evidence & Benchmark Repository",
+      "area": "tools",
+      "pillar": "Platform Suite",
+      "url": "/benchmarks",
+      "summary": "Empirical benchmark reports with hardware specifications, exact software versions, reproducible CLI scripts, and measured P50/P95/P99 latency.",
+      "tags": [
+        "benchmarks",
+        "benchmark",
+        "evidence",
+        "latency",
+        "p99",
+        "p95",
+        "throughput",
+        "rps",
+        "k6",
+        "wrk",
+        "proof"
+      ]
+    },
+    {
+      "id": "tool-verification",
+      "kind": "tool",
+      "title": "Architecture Verification Matrix & CI Status",
+      "area": "tools",
+      "pillar": "Platform Suite",
+      "url": "/verification",
+      "summary": "Centralized continuous integration dashboard displaying container health, runtime compatibility, and test suite verification across all blueprints.",
+      "tags": [
+        "verification",
+        "matrix",
+        "ci",
+        "tests",
+        "status",
+        "docker",
+        "runtime",
+        "health",
+        "automated-tests"
+      ]
+    },
+    {
+      "id": "tool-docker",
+      "kind": "tool",
+      "title": "Production Docker Stacks Catalog",
+      "area": "tools",
+      "pillar": "Platform Suite",
+      "url": "/docs/docker-quickstarts",
+      "summary": "1-click runnable Docker Compose environments configured with production health checks, persistent volumes, and Prometheus metrics.",
+      "tags": [
+        "docker",
+        "docker-compose",
+        "stacks",
+        "containers",
+        "local-dev",
+        "redis",
+        "postgres",
+        "kafka",
+        "qdrant"
+      ]
+    },
+    {
+      "id": "case-study-payments",
+      "kind": "case-study",
+      "title": "Case Study: Resilient Global Payment Processing Platform",
+      "area": "case-studies",
+      "pillar": "Case Studies",
+      "url": "/docs/case-studies/payment-processing-platform/overview",
+      "summary": "End-to-end payment platform: API Gateway, 50k RPS Rate Limiting, Idempotent ACID Ledger, Outbox CDC, and Kafka DLQ for Stripe/Adyen scale.",
+      "tags": [
+        "case-study",
+        "case-studies",
+        "payment",
+        "payments",
+        "stripe",
+        "ledger",
+        "outbox",
+        "cdc",
+        "kafka",
+        "rate-limit",
+        "banking"
+      ],
+      "stack": [
+        "Idempotent Ledger",
+        "Outbox CDC",
+        "Saga Orchestrator"
+      ],
+      "verification": {
+        "runtime": "Go 1.23 + Postgres 16 + Redis 7.2 + Kafka 3.7",
+        "docker": "5-Container Unified Stack Healthy",
+        "testSuite": "Concurrent Double-Spend + Bank Network Partition",
+        "ciStatus": "Verified",
+        "lastVerified": "November 2026"
+      },
+      "doc": "docs/case-studies/payment-processing-platform/overview.md"
+    },
+    {
+      "id": "case-study-ai-agents",
+      "kind": "case-study",
+      "title": "Case Study: Multi-Tenant GenAI Agent & Streaming RAG Platform",
+      "area": "case-studies",
+      "pillar": "Case Studies",
+      "url": "/docs/case-studies/multitenant-ai-agent-platform/overview",
+      "summary": "Production AI platform: Next.js 15, FastAPI async generator, pgvector RRF hybrid search, vLLM GPU inference cluster, and kernel RLS.",
+      "tags": [
+        "case-study",
+        "case-studies",
+        "ai-agent",
+        "rag",
+        "vllm",
+        "pgvector",
+        "fastapi",
+        "nextjs",
+        "multi-tenant",
+        "streaming",
+        "tokens"
+      ],
+      "stack": [
+        "Multi-Tenant RLS",
+        "Agent Harness",
+        "RAG"
+      ],
+      "verification": {
+        "runtime": "Next.js 15 + FastAPI + pgvector + vLLM TP=4",
+        "docker": "FastAPI + pgvector + vLLM Cluster Healthy",
+        "testSuite": "Cross-Tenant Leakage + SSE Cancellation",
+        "ciStatus": "Verified",
+        "lastVerified": "November 2026"
+      },
+      "doc": "docs/case-studies/multitenant-ai-agent-platform/overview.md"
+    },
+    {
+      "id": "case-study-ecommerce",
+      "kind": "case-study",
+      "title": "Case Study: Ultra-Scale Event-Driven E-Commerce Platform",
+      "area": "case-studies",
+      "pillar": "Case Studies",
+      "url": "/docs/case-studies/scalable-ecommerce-engine/overview",
+      "summary": "Flash-sale infrastructure: 100k RPS inventory reservation in Redis, Go 1.23 Clean Architecture, Kafka KRaft, and sharded PostgreSQL order ring.",
+      "tags": [
+        "case-study",
+        "case-studies",
+        "ecommerce",
+        "flash-sale",
+        "inventory",
+        "saga",
+        "sharding",
+        "kafka",
+        "order",
+        "clean-architecture"
+      ],
+      "stack": [
+        "Caching",
+        "Sharding",
+        "CQRS",
+        "Rate Limiting"
+      ],
+      "verification": {
+        "runtime": "Go 1.23 + Kafka 3.7 + Redis 7.2 + Sharded Postgres",
+        "docker": "Event-Driven Cluster Healthy",
+        "testSuite": "Flash-Sale 100k RPS Chaos Verification",
+        "ciStatus": "Verified",
+        "lastVerified": "November 2026"
+      },
+      "doc": "docs/case-studies/scalable-ecommerce-engine/overview.md"
+    },
+    {
+      "id": "case-collaborative-editor",
+      "kind": "case-study",
+      "title": "Case Study: Real-Time Collaborative Document Engine",
+      "area": "case-studies",
+      "pillar": "Case Studies",
+      "url": "/docs/case-studies/realtime-collaborative-editor/overview",
+      "summary": "Real-time collaborative workspace: Next.js 15, Yjs CRDTs, Go 1.23 WebSocket Gateway, Redis 7.2 Pub/Sub backplane, and PostgreSQL state vector snapshot compaction.",
+      "tags": [
+        "case-study",
+        "case-studies",
+        "collaborative-editor",
+        "yjs",
+        "crdt",
+        "websocket",
+        "redis-pubsub",
+        "google-docs",
+        "prosemirror",
+        "compaction"
+      ],
+      "stack": [
+        "Yjs CRDTs",
+        "Go WebSocket Gateway",
+        "Redis Pub/Sub",
+        "Postgres Snapshot Compaction"
+      ],
+      "doc": "docs/case-studies/realtime-collaborative-editor/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.go",
+        "dependencies": []
+      },
+      "language": "Go",
+      "cliName": "Real-Time Collaborative Document Engine",
+      "aliases": [
+        "collab-editor",
+        "collaborative-editor",
+        "yjs-editor",
+        "realtime-editor",
+        "case-study-collaborative-editor"
+      ],
+      "verification": {
+        "runtime": "Next.js 15 + Yjs 13.6 + Go 1.23 + Redis 7.2 + Postgres 16",
+        "docker": "Gateway + Redis PubSub + Postgres Compactor Healthy",
+        "testSuite": "k6 100 Concurrent Co-authors & CRDT Delta Compaction",
+        "ciStatus": "Verified",
+        "lastVerified": "November 2026"
+      }
+    }
+  ]
+}

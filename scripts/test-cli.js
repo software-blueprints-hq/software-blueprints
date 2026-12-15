@@ -51,6 +51,52 @@ function checkSyntax(cmd, label, problems) {
   }
 }
 
+/** The master catalog (src/data/catalog.json) is the single source of truth: check it hard. */
+function validateCatalog(docsDir) {
+  const problems = [];
+  const root = path.resolve(__dirname, '..');
+  const { entries } = JSON.parse(fs.readFileSync(path.join(root, 'src', 'data', 'catalog.json'), 'utf8'));
+  const KINDS = ['blueprint', 'component', 'tool', 'case-study'];
+  const ids = new Set();
+  const names = new Map();
+  for (const e of entries) {
+    const where = `catalog entry "${e.id}"`;
+    for (const field of ['id', 'kind', 'title', 'area', 'url', 'summary']) {
+      if (!e[field]) problems.push(`${where} is missing "${field}"`);
+    }
+    if (!/^[a-z0-9-]+$/.test(e.id || '')) problems.push(`${where}: id must be lowercase kebab-case`);
+    if (!KINDS.includes(e.kind)) problems.push(`${where}: unknown kind "${e.kind}"`);
+    if (ids.has(e.id)) problems.push(`${where} is duplicated`);
+    ids.add(e.id);
+    for (const name of [e.id, ...(e.aliases || [])]) {
+      if (names.has(name) && names.get(name) !== e.id) problems.push(`"${name}" is used by both ${names.get(name)} and ${e.id}`);
+      names.set(name, e.id);
+    }
+    if (e.doc) {
+      if (!fs.existsSync(path.join(root, e.doc))) problems.push(`${where}: doc ${e.doc} does not exist`);
+      if (e.url !== '/' + e.doc.replace(/\.mdx?$/, '')) problems.push(`${where}: url ${e.url} does not match doc ${e.doc}`);
+    }
+    if ((e.kind === 'blueprint' || e.kind === 'case-study') && !(e.stack && e.stack.length)) {
+      problems.push(`${where}: blueprints need a "stack"`);
+    }
+  }
+  // Completeness: every blueprint doc in docs/ must be in the catalog
+  const listed = new Set(entries.map((e) => e.doc).filter(Boolean));
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((x) =>
+    x.isDirectory() ? walk(path.join(d, x.name)) : /^overview\.mdx?$/.test(x.name) ? [path.join(d, x.name)] : []);
+  for (const doc of walk(docsDir)) {
+    const rel = path.relative(root, doc).split(path.sep).join('/');
+    if (!listed.has(rel)) problems.push(`${rel} is not in src/data/catalog.json`);
+  }
+  // Generated index must be current
+  const { buildIndex, INDEX_JSON } = require('./build-catalog');
+  const onDisk = fs.existsSync(INDEX_JSON) ? fs.readFileSync(INDEX_JSON, 'utf8').replace(/\r\n/g, '\n') : '';
+  if (onDisk !== JSON.stringify(buildIndex(), null, 2) + '\n') {
+    problems.push('src/data/catalogIndex.json is stale: run `node scripts/build-catalog.js --write`');
+  }
+  return problems;
+}
+
 /** Static checks on what a user actually gets from `add`: parseable, self-consistent, runnable. */
 function validateScaffolds(rootDir) {
   console.log('▶ Step 3: Validating scaffolded projects (compose, referenced files, syntax, suites)...');
@@ -140,21 +186,8 @@ function validateScaffolds(rootDir) {
     }
   }
 
-  // 6. Catalog tiers: generated data is current, and the roadmap never claims a different tier
-  const { tiersByUrl, TIERS_JSON, TIER_LABEL } = require('./catalog-tiers');
-  const tiers = tiersByUrl();
-  const onDisk = fs.existsSync(TIERS_JSON) ? JSON.parse(fs.readFileSync(TIERS_JSON, 'utf8')) : {};
-  if (JSON.stringify(onDisk) !== JSON.stringify(tiers)) {
-    failures.push('src/data/catalogTiers.json is stale: run `node scripts/catalog-tiers.js --write`');
-  }
-  const roadmap = fs.readFileSync(path.join(docsDir, 'roadmap.mdx'), 'utf8');
-  for (const m of roadmap.matchAll(/^\| \[\*\*[^\]]+\]\((\/docs\/[^)]+)\) \|.*\| ([^|]+) \|\s*$/gm)) {
-    const url = m[1];
-    const expected = tiers[url] ? `${TIER_LABEL[tiers[url].tier]} (${tiers[url].score}/8)` : null;
-    if (expected === null) failures.push(`roadmap.mdx links ${url}, which is not a scored blueprint`);
-    else if (m[2].trim() !== expected) failures.push(`roadmap.mdx says "${m[2].trim()}" for ${url}; evidence says "${expected}"`);
-  }
-  if (/🟢 Production/.test(roadmap)) failures.push('roadmap.mdx still uses the unscored "🟢 Production" label');
+  // 6. Master catalog: well-formed, complete, and its generated index is current
+  failures.push(...validateCatalog(docsDir));
 
   if (failures.length > 0) {
     throw new Error(`Scaffold validation found ${failures.length} problem(s):\n    - ${failures.join('\n    - ')}`);

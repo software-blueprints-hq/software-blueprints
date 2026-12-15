@@ -6,147 +6,91 @@ title: "Master Architecture Catalog"
 # 🏛️ Master Architecture & Blueprint Catalog
 
 import RoadmapSearch from '@site/src/components/RoadmapSearch';
+import CatalogTable from '@site/src/components/Catalog/CatalogTable';
 
 <RoadmapSearch />
+
+Every table on this page is rendered from the master catalog (`src/data/catalog.json`). For one searchable view of all blueprints, including their scaffolded files and missing criteria, open the [Master Catalog](/catalog).
 
 ---
 
 ## How status is computed
 
-Each architecture blueprint is scored against eight production criteria: ADR, sizing math, schema, production code, Docker Compose stack, failure-mode matrix, Prometheus alert rules, and automated verification. **🟢 Flagship** meets 7 or 8, **🟡 Partial** meets 4 to 6, and **⚪ Stub** meets 0 to 3. `scripts/catalog-tiers.js` computes the scores from each doc, and CI checks this page against them, so it can't drift from the docs. The UI components in section 1 are reusable React components, not architectures, so they aren't scored.
+Each architecture blueprint is scored against eight production criteria: ADR, sizing math, schema, production code, Docker Compose stack, failure-mode matrix, Prometheus alert rules, and automated verification. **🟢 Flagship** meets 7 or 8, **🟡 Partial** meets 4 to 6, and **⚪ Stub** meets 0 to 3. `scripts/build-catalog.js` computes the scores from each doc, and CI fails if the generated data is stale, so this page can't drift from the docs. The UI components in section 1 are reusable React components, not architectures, so they aren't scored.
 
 ---
 
 ## 1. 🎨 Frontend & UI Design Systems
 Enterprise-grade React component library with strict accessibility (WCAG 2.1 AA), semantic markup, and zero unnecessary dependencies.
 
-| Category | Reference Documentation | Status |
-| :--- | :--- | :--- |
-| **Buttons & Triggers** | `docs/frontend/react/buttons.mdx` | 🧩 UI Component |
-| **Modals, Dialogs & Drawers** | `docs/frontend/react/modals.mdx` | 🧩 UI Component |
-| **Dropdowns & Select Menus** | `docs/frontend/react/dropdowns.mdx` | 🧩 UI Component |
-| **Inputs, Textareas & Validation** | `docs/frontend/react/inputs.mdx` | 🧩 UI Component |
-| **Data Tables & Sortable Grids** | `docs/frontend/react/tables.mdx` | 🧩 UI Component |
-| **Alerts & Dynamic Notifications** | `docs/frontend/react/alerts.mdx` | 🧩 UI Component |
-| **Navbars & Responsive Headers** | `docs/frontend/react/navbars.mdx` | 🧩 UI Component |
-| **Dashboards & Metric Cards** | `docs/frontend/react/stats.mdx` | 🧩 UI Component |
-| **Hero & Landing Sections** | `docs/frontend/react/hero.mdx` | 🧩 UI Component |
-| **Forms & Authentication Screens** | `docs/frontend/react/forms.mdx` | 🧩 UI Component |
-| **Footers & Legal Blocks** | `docs/frontend/react/footers.mdx` | 🧩 UI Component |
-| **Tabs & Segmented Controls** | `docs/frontend/react/tabs.mdx` | 🧩 UI Component |
-| **Badges, Tags & Status Pills** | `docs/frontend/react/badges.mdx` | 🧩 UI Component |
-| **Accordions & Disclosures** | `docs/frontend/react/accordions.mdx` | 🧩 UI Component |
-| **Tooltips & Popovers** | `docs/frontend/react/tooltips.mdx` | 🧩 UI Component |
-| **Pagination & Breadcrumbs** | `docs/frontend/react/pagination.mdx` | 🧩 UI Component |
+<CatalogTable area="frontend" />
 
 ---
 
 ## 2. ⚙️ Backend & Distributed Services
-High-concurrency backend services, messaging architectures, and containerized API gateways.
+High-concurrency backend services, messaging architectures, background jobs, and service lifecycle.
 
-| Blueprint | Tech Stack / Architecture | Status |
-| :--- | :--- | :--- |
-| [**Event-Driven Microservices**](/docs/backend/golang-microservices/overview) | Go (Fiber v3) + Redis Streams + PostgreSQL (Outbox Pattern) | ⚪ Stub (2/8) |
-| [**Go Clean Architecture & DDD**](/docs/backend/golang-clean-architecture/overview) | Go 1.23 + Chi + pgxpool + Layered Domain Separation | 🟢 Flagship (8/8) |
-| [**Go High-Throughput Worker Pool**](/docs/backend/golang-worker-pool/overview) | Go Generics + Bounded Channels + Backpressure & Panic Guard | ⚪ Stub (2/8) |
-| [**Django Enterprise Architecture**](/docs/backend/django/overview) | Django 5 + DRF + Celery Distributed Tasks + PgBouncer | ⚪ Stub (0/8) |
-| [**Async FastAPI & High-Concurrency asyncpg**](/docs/backend/python-fastapi-async/overview) | Python 3.12 + FastAPI + asyncpg Pool + Pydantic v2 + Redis | ⚪ Stub (2/8) |
-| [**Temporal.io Durable Workflows & Sagas**](/docs/backend/python-temporal-workflows/overview) | Python Temporal SDK + Saga Compensating Transactions + Event Sourcing | ⚪ Stub (2/8) |
-| [**Rust & Axum High-Performance**](/docs/backend/rust-axum/overview) | Rust 2024 + Axum + Tokio Async + SQLx Compile-Time Checked | ⚪ Stub (1/8) |
-| [**Rust Tokio Actor Pipeline**](/docs/backend/rust-tokio-actor-pipeline/overview) | Rust 2024 + Tokio mpsc + Zero-Copy Bytes + Supervisor Health Guard | ⚪ Stub (2/8) |
-| [**Rust WebAssembly (Wasm) Edge**](/docs/backend/rust-wasm-edge/overview) | Rust wasm32-wasip1 + Wasmtime + Fuel Metering + Linear Memory Sandbox | ⚪ Stub (2/8) |
-| [**Spring Boot 3 Microservices**](/docs/backend/spring-boot/overview) | Java 21 Virtual Threads + Spring Cloud + Kafka + Resilience4j | ⚪ Stub (1/8) |
-| [**Spring Kafka Consumer & DLQ**](/docs/backend/java-kafka-consumer-dlq/overview) | Spring Boot 3 + Java 21 + Non-Blocking Retry Topics + DLQ Quarantine | 🟢 Flagship (8/8) |
-| [**Node.js & Fastify Enterprise**](/docs/backend/nodejs-fastify/overview) | TypeScript + Fastify + Prisma ORM + BullMQ Redis Workers | ⚪ Stub (2/8) |
-| [**NestJS Enterprise Clean Architecture**](/docs/backend/nestjs-enterprise-clean-architecture/overview) | TypeScript + NestJS CQRS + Domain Aggregates + Prisma ORM + Event Bus | ⚪ Stub (2/8) |
-| [**gRPC & Protocol Buffers IPC**](/docs/backend/grpc-microservices/overview) | Proto3 + HTTP/2 Multiplexing + Interceptors + Deadlines | ⚪ Stub (1/8) |
+<CatalogTable area="backend" />
 
 ---
 
-## 3. ⚡ Full-Stack Web Architectures
+## 3. 🗄️ Data & Databases
+Schema evolution, migrations, and the database patterns every service depends on.
+
+<CatalogTable area="data" />
+
+---
+
+## 4. 🚢 DevOps & Delivery
+Containers, health checks, graceful shutdown, and getting services safely into production.
+
+<CatalogTable area="devops" />
+
+---
+
+## 5. 🔐 Security & Identity
+Authentication, request signing, and protecting service-to-service traffic.
+
+<CatalogTable area="security" />
+
+---
+
+## 6. ⚡ Full-Stack Web Architectures
 Pure web application architectures with end-to-end type safety, multi-tenancy, and distributed full-stack systems.
 
-| Blueprint | Tech Stack / Architecture | Status |
-| :--- | :--- | :--- |
-| [**Next.js 15 & Drizzle ORM**](/docs/full-stack/nextjs-drizzle-postgres/overview) | Next.js 15 (App Router) + React Server Components + Drizzle + PostgreSQL | ⚪ Stub (2/8) |
-| [**Multi-Tenant B2B SaaS Architecture**](/docs/full-stack/multi-tenant-saas/overview) | PostgreSQL Row-Level Security (RLS) + Next.js Wildcard Subdomains | 🟡 Partial (6/8) |
-| [**Enterprise Authentication & Sessions**](/docs/full-stack/auth-session-management/overview) | Auth.js (NextAuth v5) + Database Sliding Sessions + `__Host-` Cookies | ⚪ Stub (2/8) |
-| [**Stripe Subscriptions & Webhook Ledger**](/docs/full-stack/stripe-billing-subscriptions/overview) | Stripe Hosted Checkout + Idempotent Webhook Ledger + Dunning | ⚪ Stub (2/8) |
-| [**Real-Time Collaboration & CRDTs**](/docs/full-stack/realtime-collaboration-websockets/overview) | Yjs CRDTs + WebSockets + Redis Pub/Sub Backplane + Presence Awareness | ⚪ Stub (2/8) |
-| [**Full-Stack CI/CD & Ephemeral Previews**](/docs/full-stack/cicd-preview-deployments/overview) | GitHub Actions + Neon/Supabase DB Branching + Playwright E2E | ⚪ Stub (0/8) |
+<CatalogTable area="full-stack" />
 
 ---
 
-## 4. 🤖 AI Agents & Autonomous Loops
+## 7. 🤖 AI Agents & Autonomous Loops
 Multi-step reasoning engines, tool-use harnesses, agent memory, and multi-tenant agent executors.
 
-| Blueprint | Core Frameworks / Patterns | Status |
-| :--- | :--- | :--- |
-| [**Agent & RAG Streaming Harness**](/docs/ai-agents/agent-rag-harness/overview) | Next.js + FastAPI + pgvector + Vercel AI SDK | 🟢 Flagship (8/8) |
-| [**Multi-Agent Supervisor Pattern**](/docs/ai-agents/multi-agent-supervisor/overview) | LangGraph + Supervisor Agent + Subagents + Circuit Breakers | 🟢 Flagship (8/8) |
-| [**ReAct Tool-Calling Engine**](/docs/ai-agents/react-tool-calling/overview) | Typed Function Calling + Step Budgets + Error Feedback Loops | 🟢 Flagship (8/8) |
-| [**Human-in-the-Loop Approval State**](/docs/ai-agents/human-in-the-loop/overview) | State Graphs + Interrupt Checkpoints + Approval Gateways | ⚪ Stub (1/8) |
-| [**Dual-Tier Agent Memory Engine**](/docs/ai-agents/agent-memory/overview) | Token-Budgeted Working Context + pgvector Episodic Recall + Bi-Temporal Facts + Forgetting Curve | 🟢 Flagship (8/8) |
-| [**Observability & Distributed Tracing**](/docs/ai-agents/observability/overview) | OpenTelemetry + Langfuse + Token & Latency Metrics | ⚪ Stub (1/8) |
-| [**Agent Evaluation & Testing Framework**](/docs/ai-agents/agent-evals/overview) | Golden Datasets + Trajectory Asserts + LLM-as-a-Judge | ⚪ Stub (1/8) |
-| [**Real-Time Streaming Agent UI & Protocol**](/docs/ai-agents/streaming-agent-ui/overview) | Server-Sent Events (SSE) + Tool Status Cards + React Hook | ⚪ Stub (1/8) |
-| [**Agent Security & Guardrails**](/docs/ai-agents/security-guardrails/overview) | Prompt Injection Defense + RBAC Tool Sandboxing + Secret Filters | ⚪ Stub (1/8) |
+<CatalogTable area="ai-agents" />
 
 ---
 
-## 5. 🧠 RAG Systems & Vector Search
+## 8. 🧠 RAG Systems & Vector Search
 Advanced document ingestion, semantic chunking, graph modeling, and low-latency hybrid retrieval.
 
-| Blueprint | Techniques / Technologies | Status |
-| :--- | :--- | :--- |
-| [**Hybrid Search & Reranking**](/docs/rag-systems/hybrid-search-reranking/overview) | pgvector HNSW + BM25 + Reciprocal Rank Fusion + Cross-Encoder | ⚪ Stub (2/8) |
-| [**Advanced Chunking Strategies**](/docs/rag-systems/advanced-chunking/overview) | Semantic Boundary Inflection + Parent-Child + AST Table Preservation | ⚪ Stub (3/8) |
-| [**GraphRAG & Knowledge Graphs**](/docs/rag-systems/graphrag-knowledge-graphs/overview) | Neo4j Graph Modeling + Entity Extraction + Multi-Hop Cypher Traversal | ⚪ Stub (2/8) |
-| [**Corrective RAG & Self-Reflection**](/docs/rag-systems/corrective-rag/overview) | Document Grading + Query Transformation + Fallback Search + Hallucination Check | ⚪ Stub (2/8) |
-| [**RAG Evaluation & Benchmarking**](/docs/rag-systems/rag-evaluation/overview) | RAG Triad (Context Relevance, Faithfulness, Answer Relevance) + MRR | ⚪ Stub (1/8) |
-| [**Multi-Modal RAG & Vision Parsing**](/docs/rag-systems/multimodal-rag/overview) | Vision LLM Extraction + ColPali Visual Page Retrieval + Image Context | ⚪ Stub (2/8) |
+<CatalogTable area="rag" />
 
 ---
 
-## 6. 🔬 ML, Inference & Fine-Tuning
+## 9. 🔬 ML, Inference & Fine-Tuning
 Cost-effective, high-throughput model serving, parameter-efficient fine-tuning, and alignment.
 
-| Blueprint | Technologies / Frameworks | Status |
-| :--- | :--- | :--- |
-| [**High-Throughput Inference (vLLM)**](/docs/ml-deeplearning/vllm-inference-serving/overview) | vLLM + PagedAttention + Continuous Batching + FP8/AWQ | ⚪ Stub (2/8) |
-| [**LoRA & QLoRA Fine-Tuning**](/docs/ml-deeplearning/lora-qlora-finetuning/overview) | 4-bit NF4 Quantization + BitsAndBytes + PEFT + SFTTrainer | ⚪ Stub (1/8) |
-| [**Preference Alignment & DPO**](/docs/ml-deeplearning/preference-alignment-dpo/overview) | Direct Preference Optimization + Pairwise Datasets + ORPO | ⚪ Stub (3/8) |
-| [**Model Quantization & Compression**](/docs/ml-deeplearning/model-quantization/overview) | AWQ + FP8 (Hopper/Ada) + GPTQ + GGUF (llama.cpp) | ⚪ Stub (1/8) |
-| [**Embedding & Reranker Fine-Tuning**](/docs/ml-deeplearning/embedding-finetuning/overview) | Matryoshka Representation Learning (MRL) + Hard Negative Mining | ⚪ Stub (1/8) |
-| [**Model Evaluation & Red-Teaming**](/docs/ml-deeplearning/model-eval-redteaming/overview) | MMLU + GSM8K + HumanEval + lm-eval + Adversarial Probes | ⚪ Stub (1/8) |
+<CatalogTable area="ml" />
 
 ---
 
-## 7. 🛡️ System Design & Distributed Patterns
+## 10. 🛡️ System Design & Distributed Patterns
 Architectures for ultra-high availability, financial consistency, resilient messaging, and distributed coordination.
 
-| Blueprint | Key Patterns / Technologies | Status |
-| :--- | :--- | :--- |
-| [**Distributed Rate Limiter & Token Bucket**](/docs/system-design/distributed-rate-limiter/overview) | Redis Cluster + Sliding Window Counter (Atomic Lua Script) | 🟢 Flagship (8/8) |
-| [**Idempotent Payment Ledger**](/docs/system-design/idempotent-payment-ledger/overview) | Double-Entry Bookkeeping + Deterministic Row Locks + ACID | 🟢 Flagship (8/8) |
-| [**Transactional Outbox & CDC Pattern**](/docs/system-design/transactional-outbox-cdc/overview) | PostgreSQL Local ACID Outbox + Debezium WAL + SKIP LOCKED | 🟢 Flagship (8/8) |
-| [**Distributed Caching & Invalidation**](/docs/system-design/distributed-caching/overview) | Multi-Tier (L1 LRU + L2 Redis) + Single-Flight + XFetch | 🟢 Flagship (7/8) |
-| [**Distributed Locks & Fencing Tokens**](/docs/system-design/distributed-locks/overview) | Redis Watchdog Auto-Renewal + Redlock + Monotonic Tokens | 🟢 Flagship (8/8) |
-| [**CQRS & Event Sourcing Architecture**](/docs/system-design/cqrs-event-sourcing/overview) | Append-Only Event Store + Optimistic Concurrency + Read Projections | 🟢 Flagship (8/8) |
-| [**Distributed Saga Pattern**](/docs/system-design/distributed-saga-orchestrator/overview) | Orchestrator vs Choreography + Compensating Sagas + Postgres State Log | 🟢 Flagship (8/8) |
-| [**Circuit Breaker & Bulkhead Isolation**](/docs/system-design/circuit-breaker-bulkhead/overview) | 3-State Breaker + Concurrency Semaphores + Exponential Backoff & Jitter | 🟡 Partial (6/8) |
-| [**Database Sharding & Consistent Hashing**](/docs/system-design/database-sharding-consistent-hashing/overview) | Ketama Hash Ring (32-bit) + Virtual Nodes (vnodes) + Scatter-Gather | 🟢 Flagship (8/8) |
-| [**Cloud-Native API Gateway & Reverse Proxy**](/docs/system-design/api-gateway-reverse-proxy/overview) | Zero-Copy Streaming Proxy + Edge JWT Validation + Redis Token Bucket | 🟢 Flagship (8/8) |
-| [**WebSocket Gateway & Connection Lifecycle**](/docs/system-design/websocket-gateway/overview) | Go 1.23 + Redis Pub/Sub Backplane + nginx least_conn Edge + Heartbeats | 🟢 Flagship (8/8) |
+<CatalogTable area="system-design" />
 
 ---
 
-## 8. 🧩 End-to-End Case Studies
+## 11. 🧩 End-to-End Case Studies
 Complete production systems composed from the blueprints above.
 
-| Case Study | Composed From | Status |
-| :--- | :--- | :--- |
-| [**Real-Time Collaborative Document Engine**](/docs/case-studies/realtime-collaborative-editor/overview) | Yjs CRDTs + Go WebSocket Gateway + Redis Pub/Sub + Postgres Snapshot Compaction | 🟢 Flagship (7/8) |
-| [**Payments Processing Platform**](/docs/case-studies/payment-processing-platform/overview) | Idempotent Ledger + Outbox CDC + Saga Orchestrator | ⚪ Stub (2/8) |
-| [**Multi-Tenant GenAI Agent Platform**](/docs/case-studies/multitenant-ai-agent-platform/overview) | Multi-Tenant RLS + Agent Harness + RAG | ⚪ Stub (2/8) |
-| [**Ultra-Scale E-Commerce Engine**](/docs/case-studies/scalable-ecommerce-engine/overview) | Caching + Sharding + CQRS + Rate Limiting | ⚪ Stub (1/8) |
+<CatalogTable area="case-studies" />

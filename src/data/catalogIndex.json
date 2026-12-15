@@ -1,0 +1,1044 @@
+{
+  "ui-buttons": {
+    "files": [
+      "Buttons.tsx",
+      "README.md"
+    ],
+    "command": "npx software-blueprints add ui-buttons"
+  },
+  "ui-modals": {
+    "files": [
+      "Modals.tsx",
+      "README.md"
+    ],
+    "command": "npx software-blueprints add ui-modals"
+  },
+  "ui-dropdowns": {
+    "files": [
+      "Dropdowns.tsx",
+      "README.md"
+    ],
+    "command": "npx software-blueprints add ui-dropdowns"
+  },
+  "ui-inputs": {
+    "files": [
+      "Inputs.tsx",
+      "README.md"
+    ],
+    "command": "npx software-blueprints add ui-inputs"
+  },
+  "ui-tables": {
+    "files": [
+      "Data.tsx",
+      "README.md"
+    ],
+    "command": "npx software-blueprints add ui-tables"
+  },
+  "ui-cards": {
+    "files": [
+      "Cards.tsx",
+      "README.md"
+    ],
+    "command": "npx software-blueprints add ui-cards"
+  },
+  "ui-alerts": {
+    "files": [
+      "Alerts.tsx",
+      "README.md"
+    ],
+    "command": "npx software-blueprints add ui-alerts"
+  },
+  "ui-navbars": {
+    "files": [
+      "Navbars.tsx",
+      "README.md"
+    ],
+    "command": "npx software-blueprints add ui-navbars"
+  },
+  "ui-stats": {
+    "files": [
+      "Dashboards.tsx",
+      "README.md"
+    ],
+    "command": "npx software-blueprints add ui-stats"
+  },
+  "ui-hero": {
+    "files": [
+      "Hero.tsx",
+      "README.md"
+    ],
+    "command": "npx software-blueprints add ui-hero"
+  },
+  "ui-forms": {
+    "files": [
+      "Forms.tsx",
+      "README.md"
+    ],
+    "command": "npx software-blueprints add ui-forms"
+  },
+  "ui-footers": {
+    "files": [
+      "Footers.tsx",
+      "README.md"
+    ],
+    "command": "npx software-blueprints add ui-footers"
+  },
+  "ui-tabs": {
+    "files": [
+      "README.md",
+      "Tabs.tsx"
+    ],
+    "command": "npx software-blueprints add ui-tabs"
+  },
+  "ui-badges": {
+    "files": [
+      "Badges.tsx",
+      "README.md"
+    ],
+    "command": "npx software-blueprints add ui-badges"
+  },
+  "ui-accordions": {
+    "files": [
+      "Accordions.tsx",
+      "README.md"
+    ],
+    "command": "npx software-blueprints add ui-accordions"
+  },
+  "ui-tooltips": {
+    "files": [
+      "README.md",
+      "Tooltips.tsx"
+    ],
+    "command": "npx software-blueprints add ui-tooltips"
+  },
+  "ui-pagination": {
+    "files": [
+      "Pagination.tsx",
+      "README.md"
+    ],
+    "command": "npx software-blueprints add ui-pagination"
+  },
+  "backend-go-fiber": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "adr",
+      "sizing",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "main.go",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add backend-go-fiber"
+  },
+  "backend-django": {
+    "tier": "Stub",
+    "score": 0,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "code",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "main.py"
+    ],
+    "command": "npx software-blueprints add backend-django"
+  },
+  "backend-spring-boot": {
+    "tier": "Stub",
+    "score": 1,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "Application.java",
+      "README.md"
+    ],
+    "command": "npx software-blueprints add backend-spring-boot"
+  },
+  "backend-nodejs-fastify": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "adr",
+      "sizing",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add backend-nodejs-fastify"
+  },
+  "backend-rust-axum": {
+    "tier": "Stub",
+    "score": 1,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "main.rs"
+    ],
+    "command": "npx software-blueprints add backend-rust-axum"
+  },
+  "backend-grpc": {
+    "tier": "Stub",
+    "score": 1,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add backend-grpc"
+  },
+  "backend-go-clean-ddd": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "README.md",
+      "chaos-test.sh",
+      "docker-compose.yml",
+      "main.go",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add backend-go-clean-ddd"
+  },
+  "backend-go-worker-pool": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "main.go"
+    ],
+    "command": "npx software-blueprints add backend-go-worker-pool"
+  },
+  "backend-python-fastapi-async": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "chaos-test.sh",
+      "main.py"
+    ],
+    "command": "npx software-blueprints add backend-python-fastapi-async"
+  },
+  "backend-python-temporal": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "main.py"
+    ],
+    "command": "npx software-blueprints add backend-python-temporal"
+  },
+  "backend-rust-actor": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "main.rs"
+    ],
+    "command": "npx software-blueprints add backend-rust-actor"
+  },
+  "backend-rust-wasm": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "main.rs"
+    ],
+    "command": "npx software-blueprints add backend-rust-wasm"
+  },
+  "backend-java-kafka-dlq": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "Dockerfile",
+      "README.md",
+      "chaos-test.sh",
+      "docker-compose.yml",
+      "pom.xml",
+      "schema.sql",
+      "src/main/java/dev/softwareblueprints/kafka/KafkaDlqApplication.java",
+      "src/test/java/dev/softwareblueprints/kafka/KafkaConsumerIntegrationTest.java"
+    ],
+    "command": "npx software-blueprints add backend-java-kafka-dlq"
+  },
+  "backend-nestjs-clean": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add backend-nestjs-clean"
+  },
+  "fullstack-nextjs-drizzle": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "adr",
+      "sizing",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "Component.tsx",
+      "README.md"
+    ],
+    "command": "npx software-blueprints add fullstack-nextjs-drizzle"
+  },
+  "fullstack-multi-tenant": {
+    "tier": "Partial",
+    "score": 6,
+    "missing": [
+      "sizing",
+      "alerts"
+    ],
+    "files": [
+      "README.md",
+      "docker-compose.yml",
+      "index.ts",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add fullstack-multi-tenant"
+  },
+  "fullstack-auth": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "adr",
+      "sizing",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add fullstack-auth"
+  },
+  "fullstack-stripe": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "adr",
+      "sizing",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "index.ts",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add fullstack-stripe"
+  },
+  "fullstack-websockets": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "sizing",
+      "schema",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add fullstack-websockets"
+  },
+  "fullstack-cicd": {
+    "tier": "Stub",
+    "score": 0,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "code",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "docker-compose.yml",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add fullstack-cicd"
+  },
+  "agent-rag-harness": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "README.md",
+      "backend/Dockerfile",
+      "backend/main.py",
+      "backend/requirements.txt",
+      "chaos-test.sh",
+      "docker-compose.yml",
+      "frontend/Dockerfile",
+      "frontend/app/api/chat/route.ts",
+      "frontend/app/layout.tsx",
+      "frontend/app/page.tsx",
+      "frontend/next.config.mjs",
+      "frontend/package.json",
+      "frontend/tsconfig.json",
+      "hybrid_search_rrf.sql",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add agent-rag-harness"
+  },
+  "agent-supervisor": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "README.md",
+      "alerts.yml",
+      "chaos-test.py",
+      "docker-compose.yml",
+      "main.py",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add agent-supervisor"
+  },
+  "agent-react-loop": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "README.md",
+      "alerts.yml",
+      "chaos-test.py",
+      "docker-compose.yml",
+      "main.py",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add agent-react-loop"
+  },
+  "agent-hitl": {
+    "tier": "Stub",
+    "score": 1,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add agent-hitl"
+  },
+  "agent-memory": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "README.md",
+      "chaos-test.py",
+      "docker-compose.yml",
+      "main.py",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add agent-memory"
+  },
+  "agent-observability": {
+    "tier": "Stub",
+    "score": 1,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add agent-observability"
+  },
+  "agent-evals": {
+    "tier": "Stub",
+    "score": 1,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "docker-compose.yml",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add agent-evals"
+  },
+  "agent-streaming-ui": {
+    "tier": "Stub",
+    "score": 1,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "Component.tsx",
+      "README.md"
+    ],
+    "command": "npx software-blueprints add agent-streaming-ui"
+  },
+  "agent-security": {
+    "tier": "Stub",
+    "score": 1,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add agent-security"
+  },
+  "rag-hybrid": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "adr",
+      "sizing",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "index.ts",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add rag-hybrid"
+  },
+  "rag-chunking": {
+    "tier": "Stub",
+    "score": 3,
+    "missing": [
+      "sizing",
+      "schema",
+      "compose",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add rag-chunking"
+  },
+  "rag-graphrag": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "adr",
+      "sizing",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add rag-graphrag"
+  },
+  "rag-corrective": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "sizing",
+      "schema",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add rag-corrective"
+  },
+  "rag-evals": {
+    "tier": "Stub",
+    "score": 1,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add rag-evals"
+  },
+  "rag-multimodal": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add rag-multimodal"
+  },
+  "ml-vllm": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "docker-compose.yml",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add ml-vllm"
+  },
+  "ml-qlora": {
+    "tier": "Stub",
+    "score": 1,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add ml-qlora"
+  },
+  "ml-dpo": {
+    "tier": "Stub",
+    "score": 3,
+    "missing": [
+      "adr",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "main.py"
+    ],
+    "command": "npx software-blueprints add ml-dpo"
+  },
+  "ml-quantization": {
+    "tier": "Stub",
+    "score": 1,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "chaos-test.sh",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add ml-quantization"
+  },
+  "ml-embeddings": {
+    "tier": "Stub",
+    "score": 1,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add ml-embeddings"
+  },
+  "ml-redteam": {
+    "tier": "Stub",
+    "score": 1,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "compose",
+      "failureModes",
+      "alerts",
+      "verification"
+    ],
+    "files": [
+      "README.md",
+      "chaos-test.sh",
+      "index.ts"
+    ],
+    "command": "npx software-blueprints add ml-redteam"
+  },
+  "sys-rate-limiter": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "Dockerfile",
+      "README.md",
+      "docker-compose.yml",
+      "limiter.go",
+      "load-test.js",
+      "main.go",
+      "sliding_window_counter.lua"
+    ],
+    "command": "npx software-blueprints add sys-rate-limiter"
+  },
+  "sys-payment-ledger": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "README.md",
+      "docker-compose.yml",
+      "index.ts",
+      "load-test.js",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add sys-payment-ledger"
+  },
+  "sys-outbox-cdc": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "README.md",
+      "chaos-test.sh",
+      "docker-compose.yml",
+      "index.ts",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add sys-outbox-cdc"
+  },
+  "sys-caching": {
+    "tier": "Flagship",
+    "score": 7,
+    "missing": [
+      "schema"
+    ],
+    "files": [
+      "README.md",
+      "docker-compose.yml",
+      "index.ts",
+      "load-test.js"
+    ],
+    "command": "npx software-blueprints add sys-caching"
+  },
+  "sys-locks": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "README.md",
+      "chaos-test.py",
+      "docker-compose.yml",
+      "index.ts",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add sys-locks"
+  },
+  "sys-cqrs": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "Dockerfile",
+      "README.md",
+      "command_api.py",
+      "docker-compose.yml",
+      "event_store.py",
+      "load-test.js",
+      "projector.py",
+      "query_api.py",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add sys-cqrs"
+  },
+  "sys-saga-orchestrator": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "Dockerfile",
+      "README.md",
+      "docker-compose.yml",
+      "load-test.js",
+      "main.py",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add sys-saga-orchestrator"
+  },
+  "sys-circuit-breaker": {
+    "tier": "Partial",
+    "score": 6,
+    "missing": [
+      "schema",
+      "compose"
+    ],
+    "files": [
+      "README.md",
+      "main.go"
+    ],
+    "command": "npx software-blueprints add sys-circuit-breaker"
+  },
+  "sys-consistent-hashing": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "README.md",
+      "docker-compose.yml",
+      "index.ts",
+      "load-test.js",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add sys-consistent-hashing"
+  },
+  "sys-api-gateway": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "README.md",
+      "alerts.yml",
+      "docker-compose.yml",
+      "load-test.js",
+      "main.go",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add sys-api-gateway"
+  },
+  "sys-websocket-gateway": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "Dockerfile",
+      "README.md",
+      "docker-compose.yml",
+      "load-test.js",
+      "main.go",
+      "nginx.conf",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add sys-websocket-gateway"
+  },
+  "tool-calculators": {},
+  "tool-explorer": {},
+  "tool-readiness": {},
+  "tool-benchmarks": {},
+  "tool-verification": {},
+  "tool-docker": {},
+  "case-study-payments": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "adr",
+      "schema",
+      "code",
+      "compose",
+      "alerts",
+      "verification"
+    ]
+  },
+  "case-study-ai-agents": {
+    "tier": "Stub",
+    "score": 2,
+    "missing": [
+      "adr",
+      "schema",
+      "code",
+      "compose",
+      "alerts",
+      "verification"
+    ]
+  },
+  "case-study-ecommerce": {
+    "tier": "Stub",
+    "score": 1,
+    "missing": [
+      "adr",
+      "sizing",
+      "schema",
+      "code",
+      "compose",
+      "alerts",
+      "verification"
+    ]
+  },
+  "case-collaborative-editor": {
+    "tier": "Flagship",
+    "score": 7,
+    "missing": [
+      "alerts"
+    ],
+    "files": [
+      "README.md",
+      "docker-compose.yml",
+      "load-test.js",
+      "main.go",
+      "nginx.conf",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add case-collaborative-editor"
+  }
+}

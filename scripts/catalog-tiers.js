@@ -10,7 +10,6 @@
  * Tier: Flagship = 7-8 criteria, Partial = 4-6, Stub = 0-3.
  *
  * Usage:  node scripts/catalog-tiers.js          # print the table
- *         node scripts/catalog-tiers.js --write  # regenerate src/data/catalogTiers.json (used by the site)
  *         require('./catalog-tiers').computeTiers()
  */
 const fs = require('fs');
@@ -68,25 +67,9 @@ function computeTiers() {
   return results.sort((a, b) => a.doc.localeCompare(b.doc));
 }
 
-const TIERS_JSON = path.resolve(__dirname, '..', 'src', 'data', 'catalogTiers.json');
+module.exports = { computeTiers, CRITERIA };
 
-/** Site-facing map: doc URL -> { tier, score }. */
-function tiersByUrl() {
-  const out = {};
-  for (const r of computeTiers()) {
-    out['/' + r.doc.replace(/\.mdx?$/, '')] = { tier: r.tier, score: r.score };
-  }
-  return out;
-}
-
-const TIER_LABEL = { Flagship: '🟢 Flagship', Partial: '🟡 Partial', Stub: '⚪ Stub' };
-
-module.exports = { computeTiers, tiersByUrl, CRITERIA, TIERS_JSON, TIER_LABEL };
-
-if (require.main === module && process.argv.includes('--write')) {
-  fs.writeFileSync(TIERS_JSON, JSON.stringify(tiersByUrl(), null, 2) + '\n', 'utf8');
-  console.log(`Wrote ${path.relative(process.cwd(), TIERS_JSON)}`);
-} else if (require.main === module) {
+if (require.main === module) {
   const rows = computeTiers();
   const all = Object.keys(CRITERIA);
   for (const r of rows) {
