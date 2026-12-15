@@ -624,14 +624,18 @@ function listBlueprints() {
 }
 
 function extractCodeBlocks(markdownContent) {
-  const codeBlockRegex = /```([a-zA-Z0-9_\-]+)?\n([\s\S]*?)```/g;
+  // Fence info string: ```lang title="file.ext" (the title is optional and names the scaffolded file)
+  const codeBlockRegex = /```([a-zA-Z0-9_\-]+)?([^\n]*)\n([\s\S]*?)```/g;
   const blocks = [];
   let match;
   while ((match = codeBlockRegex.exec(markdownContent)) !== null) {
     const lang = (match[1] || '').trim().toLowerCase();
-    const code = match[2].trim();
+    const titleMatch = (match[2] || '').match(/title="([^"]+)"/);
+    // Only a bare file name is honoured: no directories, no path traversal.
+    const title = titleMatch ? path.basename(titleMatch[1]) : null;
+    const code = match[3].trim();
     if (lang !== 'mermaid' && code.length > 50) {
-      blocks.push({ lang, code });
+      blocks.push({ lang, code, title });
     }
   }
   return blocks;
@@ -721,21 +725,32 @@ function addBlueprint(blueprintId) {
       const k6Block = codeBlocks.find(
         (b) => (b.lang === 'javascript' || b.lang === 'js') && b.code.includes('k6')
       );
-      const chaosBlock = codeBlocks.find(
-        (b) => b.lang === 'bash' || b.lang === 'sh' || (b.lang === 'python' && b.code.includes('chaos'))
-      );
+      // Prefer a Python verification suite; fall back to a shell script that is not the CLI usage snippet.
+      const chaosBlock =
+        codeBlocks.find((b) => !b.title && b.lang === 'python' && b !== primaryBlock && /chaos/i.test(b.code)) ||
+        codeBlocks.find(
+          (b) => !b.title && (b.lang === 'bash' || b.lang === 'sh') && !b.code.includes('software-blueprints')
+        );
 
+      let chaosFile = null;
       if (k6Block) {
         const k6File = path.join(targetDir, 'load-test.js');
         fs.writeFileSync(k6File, k6Block.code, 'utf8');
         writtenFiles.push(k6File);
       } else if (chaosBlock) {
-        const chaosFile = path.join(targetDir, chaosBlock.lang === 'python' ? 'chaos-test.py' : 'chaos-test.sh');
+        chaosFile = path.join(targetDir, chaosBlock.lang === 'python' ? 'chaos-test.py' : 'chaos-test.sh');
         fs.writeFileSync(chaosFile, chaosBlock.code, 'utf8');
         writtenFiles.push(chaosFile);
       }
 
-      // 5. Write Companion Production README
+      // 5. Write explicitly named files (```lang title="nginx.conf"), e.g. configs mounted by docker-compose.yml
+      for (const block of codeBlocks.filter((b) => b.title)) {
+        const namedFile = path.join(targetDir, block.title);
+        fs.writeFileSync(namedFile, block.code + '\n', 'utf8');
+        if (!writtenFiles.includes(namedFile)) writtenFiles.push(namedFile);
+      }
+
+      // 6. Write Companion Production README
       const readmePath = path.join(targetDir, 'README.md');
       let readmeContent = `# ${meta.name}\n\n`;
       readmeContent += `> Production Blueprint Scaffolded by [Software Blueprints](https://github.com/software-blueprints-hq/software-blueprints)\n\n`;
@@ -762,7 +777,7 @@ function addBlueprint(blueprintId) {
       if (k6Block) {
         readmeContent += `\n## ⚡ Run Load & Concurrency Tests\n\`\`\`bash\nk6 run load-test.js\n\`\`\`\n`;
       } else if (chaosBlock) {
-        readmeContent += `\n## 💥 Run Chaos & Fault-Injection Tests\n\`\`\`bash\nchmod +x ${path.basename(writtenFiles[writtenFiles.length - 1])} && ./${path.basename(writtenFiles[writtenFiles.length - 1])}\n\`\`\`\n`;
+        readmeContent += `\n## 💥 Run Chaos & Fault-Injection Tests\n\`\`\`bash\nchmod +x ${path.basename(chaosFile)} && ./${path.basename(chaosFile)}\n\`\`\`\n`;
       }
 
       fs.writeFileSync(readmePath, readmeContent, 'utf8');
@@ -797,9 +812,9 @@ if (!command || command === '--help' || command === '-h') {
   printUsage();
 } else if (command === 'list' || command === 'ls') {
   listBlueprints();
-} else if (command === 'add' && target) {
+} else if ((command === 'add' || command === 'init') && target) {
   addBlueprint(target);
-} else if (command === 'add' && !target) {
+} else if ((command === 'add' || command === 'init') && !target) {
   console.log(`\x1b[31mError:\x1b[0m Please specify a blueprint ID.\nExample: ${cyan('npx software-blueprints add sys-rate-limiter')}\n`);
   listBlueprints();
 } else if (command === 'info' && target) {

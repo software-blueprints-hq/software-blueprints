@@ -472,6 +472,52 @@ services:
       retries: 5
 ```
 
+### Edge Load Balancer Config (`nginx.conf`)
+
+Mounted by `collab-edge` in the stack above:
+
+```nginx title="nginx.conf"
+# Edge load balancer for the collaborative editing gateways (mounted by collab-edge)
+events {
+    worker_connections 10240;
+}
+
+http {
+    # Only send "Connection: upgrade" when the client actually asked for an upgrade.
+    map $http_upgrade $connection_upgrade {
+        default upgrade;
+        ''      close;
+    }
+
+    upstream gateways {
+        least_conn;                       # long-lived sockets: balance by open connections, not requests
+        server collab-gateway-01:8080 max_fails=3 fail_timeout=10s;
+        server collab-gateway-02:8080 max_fails=3 fail_timeout=10s;
+    }
+
+    server {
+        listen 80;
+
+        location /ws/ {
+            proxy_pass http://gateways;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection $connection_upgrade;
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_read_timeout 3600s;     # must exceed the gateway's ping interval
+            proxy_send_timeout 3600s;
+            proxy_buffering off;
+        }
+
+        location = /healthz {
+            access_log off;
+            return 200 "ok\n";
+        }
+    }
+}
+```
+
 ---
 
 ## 06. Automated k6 Multi-Author Collaboration Load Test

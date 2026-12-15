@@ -566,6 +566,70 @@ volumes:
   pgdata:
 ```
 
+### Edge Load Balancer & Gateway Image
+
+`docker-compose.yml` mounts this `nginx.conf` into `edge-lb` and builds both gateway nodes from this `Dockerfile`. `npx software-blueprints add sys-websocket-gateway` writes both files next to `main.go`.
+
+```nginx title="nginx.conf"
+# Edge load balancer for the WebSocket gateway fleet (mounted by edge-lb)
+events {
+    worker_connections 10240;
+}
+
+http {
+    # Only send "Connection: upgrade" when the client actually asked for an upgrade.
+    map $http_upgrade $connection_upgrade {
+        default upgrade;
+        ''      close;
+    }
+
+    upstream gateways {
+        least_conn;                       # long-lived sockets: balance by open connections, not requests
+        server ws-gateway-01:8080 max_fails=3 fail_timeout=10s;
+        server ws-gateway-02:8080 max_fails=3 fail_timeout=10s;
+    }
+
+    server {
+        listen 80;
+
+        location /ws {
+            proxy_pass http://gateways;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection $connection_upgrade;
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_read_timeout 3600s;     # must exceed the gateway's ping interval
+            proxy_send_timeout 3600s;
+            proxy_buffering off;
+        }
+
+        location = /healthz {
+            access_log off;
+            return 200 "ok\n";
+        }
+    }
+}
+```
+
+```dockerfile title="Dockerfile"
+# Multi-stage build: static Go binary on a distroless, non-root base image
+FROM golang:1.23-alpine AS build
+WORKDIR /src
+COPY main.go .
+# Pin module versions: an unpinned `go mod tidy` resolves releases that require a newer Go toolchain
+RUN go mod init ws-gateway && \
+    go get github.com/gorilla/websocket@v1.5.3 github.com/redis/go-redis/v9@v9.7.3 && \
+    go mod tidy && \
+    CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/ws-gateway .
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/ws-gateway /ws-gateway
+EXPOSE 8080
+USER nonroot
+ENTRYPOINT ["/ws-gateway"]
+```
+
 ---
 
 ## 7. Failure Modes & Mitigation Matrix

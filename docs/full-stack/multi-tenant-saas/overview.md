@@ -377,7 +377,7 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./migrations:/docker-entrypoint-initdb.d
+      - ./schema.sql:/docker-entrypoint-initdb.d/001_multi_tenant_rls.sql:ro
 
   pgbouncer:
     image: edoburu/pgbouncer:v1.21.0

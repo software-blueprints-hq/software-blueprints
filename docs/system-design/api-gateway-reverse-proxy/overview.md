@@ -576,59 +576,62 @@ services:
   auth-service:
     image: python:3.12-slim
     container_name: auth-service
-    command: >
-      python -c '
-from http.server import HTTPServer, BaseHTTPRequestHandler
-import json
+    command:
+      - python
+      - -c
+      - |
+        from http.server import HTTPServer, BaseHTTPRequestHandler
+        import json
 
-class Handler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.end_headers()
-        self.wfile.write(json.dumps({"service": "auth-service", "status": "authenticated"}).encode())
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"service": "auth-service", "status": "authenticated"}).encode())
 
-HTTPServer(("0.0.0.0", 8001), Handler).serve_forever()
-'
+        HTTPServer(("0.0.0.0", 8001), Handler).serve_forever()
 
   # Upstream Service 2: Orders & Checkout
   orders-service:
     image: python:3.12-slim
     container_name: orders-service
-    command: >
-      python -c '
-from http.server import HTTPServer, BaseHTTPRequestHandler
-import json
+    command:
+      - python
+      - -c
+      - |
+        from http.server import HTTPServer, BaseHTTPRequestHandler
+        import json
 
-class Handler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        user_id = self.headers.get("X-User-ID", "anonymous")
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.end_headers()
-        self.wfile.write(json.dumps({"service": "orders-service", "user": user_id, "orders": []}).encode())
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                user_id = self.headers.get("X-User-ID", "anonymous")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"service": "orders-service", "user": user_id, "orders": []}).encode())
 
-HTTPServer(("0.0.0.0", 8002), Handler).serve_forever()
-'
+        HTTPServer(("0.0.0.0", 8002), Handler).serve_forever()
 
   # Upstream Service 3: Product Catalog
   catalog-service:
     image: python:3.12-slim
     container_name: catalog-service
-    command: >
-      python -c '
-from http.server import HTTPServer, BaseHTTPRequestHandler
-import json
+    command:
+      - python
+      - -c
+      - |
+        from http.server import HTTPServer, BaseHTTPRequestHandler
+        import json
 
-class Handler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.end_headers()
-        self.wfile.write(json.dumps({"service": "catalog-service", "items": ["sku_1", "sku_2"]}).encode())
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"service": "catalog-service", "items": ["sku_1", "sku_2"]}).encode())
 
-HTTPServer(("0.0.0.0", 8003), Handler).serve_forever()
-'
+        HTTPServer(("0.0.0.0", 8003), Handler).serve_forever()
 
   # Redis 7.2 Distributed Rate Limiter
   redis-rate-limiter:
@@ -740,7 +743,7 @@ export default function () {
 
 ## 9. Prometheus Alert Rules
 
-```yaml
+```yaml title="alerts.yml"
 groups:
   - name: api_gateway_alerts
     rules:

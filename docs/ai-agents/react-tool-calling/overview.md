@@ -601,56 +601,60 @@ services:
     container_name: mock-llm-server
     ports:
       - "8080:8080"
-    command: >
-      sh -c "pip install --no-cache-dir fastapi uvicorn &&
-             python -c '
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
-import json
+    command:
+      - sh
+      - -c
+      - |
+        pip install --no-cache-dir -q fastapi uvicorn
+        cat > /tmp/server.py <<'PY'
+        from fastapi import FastAPI, Request
+        from fastapi.responses import JSONResponse
+        import json
 
-app = FastAPI()
+        app = FastAPI()
 
-@app.post(\"/v1/chat/completions\")
-async def chat_completions(req: Request):
-    body = await req.json()
-    messages = body.get(\"messages\", [])
-    
-    # If the last message is a tool response, produce final answer
-    if any(m.get(\"role\") == \"tool\" for m in messages):
-        return JSONResponse({
-            \"id\": \"mock-step-2\",
-            \"choices\": [{
-                \"message\": {
-                    \"role\": \"assistant\",
-                    \"content\": \"Analysis complete: Product SKU BLUEPRINT-01 has 420 units in us-east-1.\"
-                }
-            }],
-            \"usage\": {\"prompt_tokens\": 180, \"completion_tokens\": 40, \"total_tokens\": 220}
-        })
+        @app.post("/v1/chat/completions")
+        async def chat_completions(req: Request):
+            body = await req.json()
+            messages = body.get("messages", [])
 
-    # First turn: call query_database tool
-    return JSONResponse({
-        \"id\": \"mock-step-1\",
-        \"choices\": [{
-            \"message\": {
-                \"role\": \"assistant\",
-                \"content\": None,
-                \"tool_calls\": [{
-                    \"id\": \"call_db_123\",
-                    \"type\": \"function\",
-                    \"function\": {
-                        \"name\": \"query_database\",
-                        \"arguments\": json.dumps({\"query\": \"SELECT * FROM inventory\", \"max_rows\": 2})
+            # If the last message is a tool response, produce final answer
+            if any(m.get("role") == "tool" for m in messages):
+                return JSONResponse({
+                    "id": "mock-step-2",
+                    "choices": [{
+                        "message": {
+                            "role": "assistant",
+                            "content": "Analysis complete: Product SKU BLUEPRINT-01 has 420 units in us-east-1."
+                        }
+                    }],
+                    "usage": {"prompt_tokens": 180, "completion_tokens": 40, "total_tokens": 220}
+                })
+
+            # First turn: call query_database tool
+            return JSONResponse({
+                "id": "mock-step-1",
+                "choices": [{
+                    "message": {
+                        "role": "assistant",
+                        "content": None,
+                        "tool_calls": [{
+                            "id": "call_db_123",
+                            "type": "function",
+                            "function": {
+                                "name": "query_database",
+                                "arguments": json.dumps({"query": "SELECT * FROM inventory", "max_rows": 2})
+                            }
+                        }]
                     }
-                }]
-            }
-        }],
-        \"usage\": {\"prompt_tokens\": 120, \"completion_tokens\": 35, \"total_tokens\": 155}
-    })
+                }],
+                "usage": {"prompt_tokens": 120, "completion_tokens": 35, "total_tokens": 155}
+            })
 
-import uvicorn
-uvicorn.run(app, host=\"0.0.0.0\", port=8080)
-'"
+        import uvicorn
+        uvicorn.run(app, host="0.0.0.0", port=8080)
+        PY
+        exec python /tmp/server.py
 
   # Prometheus Metrics Scraper
   agent-prometheus:
@@ -780,7 +784,7 @@ if __name__ == "__main__":
 
 ## 9. Prometheus Alert Rules
 
-```yaml
+```yaml title="alerts.yml"
 groups:
   - name: react_agent_alerts
     rules:
