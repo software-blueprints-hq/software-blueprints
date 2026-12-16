@@ -2754,6 +2754,53 @@
         "ciStatus": "Passed",
         "lastVerified": "December 2026"
       }
+    },
+    {
+      "id": "data-query-tuning",
+      "kind": "blueprint",
+      "title": "PostgreSQL Query Tuning Workflow",
+      "area": "data",
+      "pillar": "Data & Databases",
+      "url": "/docs/data/query-tuning/overview",
+      "summary": "Find, explain, read, fix and prove: pg_stat_statements ranking, safe EXPLAIN (ANALYZE, BUFFERS), an automated plan analyzer, index design and an index audit, with five measured fixes on 1M rows.",
+      "tags": [
+        "query-tuning",
+        "explain",
+        "explain-analyze",
+        "pg_stat_statements",
+        "index",
+        "performance",
+        "slow-query",
+        "keyset-pagination",
+        "postgres",
+        "sql"
+      ],
+      "stack": [
+        "PostgreSQL 16 + pg_stat_statements",
+        "EXPLAIN (ANALYZE, BUFFERS) Analyzer",
+        "Composite / Partial / Expression / Covering Indexes",
+        "Keyset Pagination"
+      ],
+      "doc": "docs/data/query-tuning/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.py",
+        "dependencies": []
+      },
+      "language": "Python",
+      "aliases": [
+        "query-tuning",
+        "explain",
+        "slow-queries",
+        "indexing",
+        "pg-tuning"
+      ],
+      "verification": {
+        "runtime": "Python 3.12 + asyncpg + PostgreSQL 16",
+        "docker": "Postgres + pg_stat_statements; lab on 1M orders",
+        "testSuite": "Analyzer rules + 5 measured fixes (61x-501x) + audit (21/21)",
+        "ciStatus": "Passed",
+        "lastVerified": "December 2026"
+      }
     }
   ]
 }

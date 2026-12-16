@@ -23,8 +23,23 @@ const RUNNABLE_SUITES = {
   'backend-job-queue': ['chaos-test.py'],
   'data-zero-downtime-migrations': ['chaos-test.py'],
   'security-webhook-signatures': ['chaos-test.py'],
+  'data-query-tuning': ['chaos-test.py'],
   'devops-graceful-shutdown': [{ cmd: 'go vet ./... && go test -count=1 ./...', requires: 'go' }],
 };
+
+/** A virtualenv per requirements file content, cached in the temp dir so reruns are fast. */
+function pythonEnv(python, requirementsFile) {
+  const content = fs.readFileSync(requirementsFile, 'utf8');
+  const key = require('crypto').createHash('sha256').update(content).digest('hex').slice(0, 12);
+  const venv = path.join(os.tmpdir(), `sb-venv-${key}`);
+  const venvPython = path.join(venv, process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+  if (!fs.existsSync(path.join(venv, '.ready'))) {
+    execSync(`${python} -m venv "${venv}"`, { stdio: 'pipe' });
+    execSync(`"${venvPython}" -m pip install -q --disable-pip-version-check -r "${requirementsFile}"`, { stdio: 'pipe' });
+    fs.writeFileSync(path.join(venv, '.ready'), content);
+  }
+  return venvPython;
+}
 
 function hasTool(bin) {
   try {
@@ -172,14 +187,20 @@ function validateScaffolds(rootDir) {
 
     // 4. Run self-contained suites for real
     for (const suite of RUNNABLE_SUITES[id] || []) {
-      // A suite is a Python script name, or { cmd, requires } for other toolchains (e.g. Go).
-      const spec = typeof suite === 'string' ? { cmd: python && `${python} ${suite}`, requires: 'python' } : suite;
+      // A suite is a Python script name, { script, requirements } for Python suites with pinned
+      // dependencies (installed into a cached virtualenv), or { cmd, requires } for other toolchains.
+      let spec = typeof suite === 'string' ? { script: suite } : suite;
+      if (spec.script) spec = { ...spec, requires: 'python' };
       const available = spec.requires === 'python' ? Boolean(python) : hasTool(spec.requires);
       if (!available) {
-        console.log(`  ⚠ ${id}: ${spec.requires} not installed, skipped: ${spec.cmd || suite}`);
+        console.log(`  ⚠ ${id}: ${spec.requires} not installed, skipped: ${spec.cmd || spec.script}`);
         continue;
       }
       try {
+        if (spec.script) {
+          const py = spec.requirements ? pythonEnv(python, path.join(dir, spec.requirements)) : python;
+          spec = { ...spec, cmd: `"${py}" ${spec.script}` };
+        }
         execSync(spec.cmd, { cwd: dir, stdio: 'pipe', env: { ...process.env, PYTHONIOENCODING: 'utf-8', DATABASE_URL: '' } });
         console.log(`  ✔ ${id}: ${spec.cmd} passed`);
       } catch (err) {
@@ -246,6 +267,7 @@ const TEST_BLUEPRINTS = [
   'data-zero-downtime-migrations',
   'devops-graceful-shutdown',
   'security-webhook-signatures',
+  'data-query-tuning',
   'sys-circuit-breaker',
   'sys-api-gateway',
   'sys-consistent-hashing',

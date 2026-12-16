@@ -1102,5 +1102,18 @@
       "schema.sql"
     ],
     "command": "npx software-blueprints add security-webhook-signatures"
+  },
+  "data-query-tuning": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "README.md",
+      "chaos-test.py",
+      "docker-compose.yml",
+      "main.py",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add data-query-tuning"
   }
 }
