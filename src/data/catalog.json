@@ -2847,6 +2847,54 @@
         "ciStatus": "Passed",
         "lastVerified": "December 2026"
       }
+    },
+    {
+      "id": "security-oidc-sessions",
+      "kind": "blueprint",
+      "title": "OIDC Login & Refresh-Token Rotation",
+      "area": "security",
+      "pillar": "Security & Identity",
+      "url": "/docs/security/oidc-sessions/overview",
+      "summary": "Authorization Code + PKCE login with any OIDC provider and strict ID-token validation, plus short-lived Ed25519 access tokens and hashed, rotating refresh tokens with reuse detection.",
+      "tags": [
+        "oidc",
+        "oauth2",
+        "pkce",
+        "jwt",
+        "refresh-token",
+        "token-rotation",
+        "authentication",
+        "session",
+        "security",
+        "jwks"
+      ],
+      "stack": [
+        "OIDC Authorization Code + PKCE",
+        "Ed25519 Access JWTs + JWKS",
+        "Rotating Hashed Refresh Tokens",
+        "Postgres + mock-oauth2-server"
+      ],
+      "doc": "docs/security/oidc-sessions/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.py",
+        "dependencies": []
+      },
+      "language": "Python",
+      "aliases": [
+        "oidc",
+        "oauth",
+        "refresh-tokens",
+        "jwt-auth",
+        "login",
+        "auth"
+      ],
+      "verification": {
+        "runtime": "Python 3.12 + PyJWT + PostgreSQL 16 + mock-oauth2-server",
+        "docker": "API + Postgres + OIDC Provider; browser flow over HTTP",
+        "testSuite": "ID-token attacks + Rotation + Reuse Detection + Real IdP (37/37)",
+        "ciStatus": "Passed",
+        "lastVerified": "December 2026"
+      }
     }
   ]
 }

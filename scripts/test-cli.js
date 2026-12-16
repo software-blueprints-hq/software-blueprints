@@ -25,6 +25,7 @@ const RUNNABLE_SUITES = {
   'security-webhook-signatures': ['chaos-test.py'],
   'data-query-tuning': ['chaos-test.py'],
   'backend-file-uploads': ['chaos-test.py'],
+  'security-oidc-sessions': [{ script: 'chaos-test.py', requirements: 'requirements.txt' }],
   'devops-graceful-shutdown': [{ cmd: 'go vet ./... && go test -count=1 ./...', requires: 'go' }],
 };
 
@@ -199,7 +200,17 @@ function validateScaffolds(rootDir) {
       }
       try {
         if (spec.script) {
-          const py = spec.requirements ? pythonEnv(python, path.join(dir, spec.requirements)) : python;
+          let py = python;
+          if (spec.requirements) {
+            try {
+              py = pythonEnv(python, path.join(dir, spec.requirements));
+            } catch (err) {
+              // No package index here (offline, proxy): skip locally, but CI must always install and run.
+              if (process.env.CI) throw err;
+              console.log(`  ⚠ ${id}: could not install ${spec.requirements} (no package index?), skipped ${spec.script}`);
+              continue;
+            }
+          }
           spec = { ...spec, cmd: `"${py}" ${spec.script}` };
         }
         execSync(spec.cmd, { cwd: dir, stdio: 'pipe', env: { ...process.env, PYTHONIOENCODING: 'utf-8', DATABASE_URL: '' } });
@@ -270,6 +281,7 @@ const TEST_BLUEPRINTS = [
   'security-webhook-signatures',
   'data-query-tuning',
   'backend-file-uploads',
+  'security-oidc-sessions',
   'sys-circuit-breaker',
   'sys-api-gateway',
   'sys-consistent-hashing',
