@@ -26,6 +26,11 @@ const RUNNABLE_SUITES = {
   'data-query-tuning': ['chaos-test.py'],
   'backend-file-uploads': ['chaos-test.py'],
   'security-oidc-sessions': [{ script: 'chaos-test.py', requirements: 'requirements.txt' }],
+  'devops-cicd-pipeline': [
+    { script: 'chaos-test.py', requirements: 'requirements.txt' },
+    // Dogfooding: this repository's own workflows must pass the same pipeline policy.
+    { script: `ci/pipeline_lint.py "${path.resolve(__dirname, '..', '.github', 'workflows')}"`, requirements: 'requirements.txt' },
+  ],
   'backend-rest-api': [{ cmd: 'go vet ./... && go test -count=1 ./...', requires: 'go' }],
   'devops-graceful-shutdown': [{ cmd: 'go vet ./... && go test -count=1 ./...', requires: 'go' }],
 };
@@ -284,6 +289,7 @@ const TEST_BLUEPRINTS = [
   'backend-file-uploads',
   'security-oidc-sessions',
   'backend-rest-api',
+  'devops-cicd-pipeline',
   'sys-circuit-breaker',
   'sys-api-gateway',
   'sys-consistent-hashing',

@@ -2941,6 +2941,53 @@
         "ciStatus": "Passed",
         "lastVerified": "December 2026"
       }
+    },
+    {
+      "id": "devops-cicd-pipeline",
+      "kind": "blueprint",
+      "title": "CI/CD Pipeline Template",
+      "area": "devops",
+      "pillar": "DevOps & Delivery",
+      "url": "/docs/devops/cicd-pipeline/overview",
+      "summary": "Hardened GitHub Actions pipeline (SHA-pinned, least privilege, OIDC, SBOM, Trivy, cosign, approved production by digest) with a policy linter for CI supply-chain risks and SQL for the four DORA metrics.",
+      "tags": [
+        "ci-cd",
+        "github-actions",
+        "pipeline",
+        "supply-chain",
+        "sbom",
+        "trivy",
+        "cosign",
+        "oidc",
+        "dora",
+        "devops"
+      ],
+      "stack": [
+        "GitHub Actions (SHA-pinned)",
+        "Trivy + SBOM + cosign Keyless",
+        "Pipeline Policy Linter + actionlint",
+        "DORA Metrics in PostgreSQL"
+      ],
+      "doc": "docs/devops/cicd-pipeline/overview.md",
+      "scaffold": {
+        "defaultFilename": "pipeline_lint.py",
+        "dependencies": []
+      },
+      "language": "Python",
+      "aliases": [
+        "cicd",
+        "ci-cd",
+        "pipeline",
+        "github-actions",
+        "dora"
+      ],
+      "verification": {
+        "runtime": "GitHub Actions + Python 3.12 + actionlint 1.7.7 + PostgreSQL 16",
+        "docker": "Lint + actionlint + DORA metrics stack",
+        "testSuite": "10 policy rules + false positives + DORA view math (27/27)",
+        "ciStatus": "Passed",
+        "lastVerified": "December 2026"
+      }
     }
   ]
 }

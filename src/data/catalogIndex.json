@@ -1161,5 +1161,20 @@
       "store.go"
     ],
     "command": "npx software-blueprints add backend-rest-api"
+  },
+  "devops-cicd-pipeline": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      ".github/workflows/pipeline.yml",
+      "README.md",
+      "chaos-test.py",
+      "ci/pipeline_lint.py",
+      "docker-compose.yml",
+      "requirements.txt",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add devops-cicd-pipeline"
   }
 }

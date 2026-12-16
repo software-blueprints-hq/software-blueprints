@@ -104,7 +104,7 @@ function extractCodeBlocks(markdownContent) {
     const titleMatch = (match[2] || '').match(/title="([^"]+)"/);
     const title = titleMatch ? safeRelativePath(titleMatch[1]) : null;
     const code = match[3].trim();
-    if (lang !== 'mermaid' && code.length > 50) {
+    if (lang !== 'mermaid' && (code.length > 50 || title)) { // short untitled blocks are snippets; titled ones are files
       blocks.push({ lang, code, title });
     }
   }
