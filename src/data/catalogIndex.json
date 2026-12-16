@@ -1115,5 +1115,19 @@
       "schema.sql"
     ],
     "command": "npx software-blueprints add data-query-tuning"
+  },
+  "backend-file-uploads": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "README.md",
+      "chaos-test.py",
+      "docker-compose.yml",
+      "main.py",
+      "requirements.txt",
+      "schema.sql"
+    ],
+    "command": "npx software-blueprints add backend-file-uploads"
   }
 }

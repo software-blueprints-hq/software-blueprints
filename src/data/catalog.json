@@ -2801,6 +2801,52 @@
         "ciStatus": "Passed",
         "lastVerified": "December 2026"
       }
+    },
+    {
+      "id": "backend-file-uploads",
+      "kind": "blueprint",
+      "title": "File Uploads via Presigned URLs",
+      "area": "backend",
+      "pillar": "Backend & Services",
+      "url": "/docs/backend/file-uploads/overview",
+      "summary": "Direct-to-S3 uploads with presigned POST policies the storage enforces (type, size, expiry), magic-byte verification on completion, owner-checked attachment downloads and orphan cleanup.",
+      "tags": [
+        "file-upload",
+        "uploads",
+        "presigned-url",
+        "s3",
+        "object-storage",
+        "boto3",
+        "content-type",
+        "xss",
+        "python",
+        "fastapi"
+      ],
+      "stack": [
+        "S3 Presigned POST Policies",
+        "Magic-Byte Verification",
+        "Postgres Upload State",
+        "RustFS / AWS S3 / R2"
+      ],
+      "doc": "docs/backend/file-uploads/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.py",
+        "dependencies": []
+      },
+      "language": "Python",
+      "aliases": [
+        "file-uploads",
+        "uploads",
+        "presigned-urls",
+        "s3-uploads"
+      ],
+      "verification": {
+        "runtime": "Python 3.12 + boto3 + PostgreSQL 16 + RustFS 1.0.7",
+        "docker": "API + S3 Storage + Postgres; browser flow over HTTP",
+        "testSuite": "Validation + Magic Bytes + Storage-side Policy Enforcement (23/23)",
+        "ciStatus": "Passed",
+        "lastVerified": "December 2026"
+      }
     }
   ]
 }

@@ -24,6 +24,7 @@ const RUNNABLE_SUITES = {
   'data-zero-downtime-migrations': ['chaos-test.py'],
   'security-webhook-signatures': ['chaos-test.py'],
   'data-query-tuning': ['chaos-test.py'],
+  'backend-file-uploads': ['chaos-test.py'],
   'devops-graceful-shutdown': [{ cmd: 'go vet ./... && go test -count=1 ./...', requires: 'go' }],
 };
 
@@ -268,6 +269,7 @@ const TEST_BLUEPRINTS = [
   'devops-graceful-shutdown',
   'security-webhook-signatures',
   'data-query-tuning',
+  'backend-file-uploads',
   'sys-circuit-breaker',
   'sys-api-gateway',
   'sys-consistent-hashing',
