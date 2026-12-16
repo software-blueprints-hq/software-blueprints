@@ -2895,6 +2895,52 @@
         "ciStatus": "Passed",
         "lastVerified": "December 2026"
       }
+    },
+    {
+      "id": "backend-rest-api",
+      "kind": "blueprint",
+      "title": "Production REST API Template",
+      "area": "backend",
+      "pillar": "Backend & Services",
+      "url": "/docs/backend/rest-api-template/overview",
+      "summary": "Go 1.23 REST API conventions: RFC 9457 problem errors, strict JSON input, hashed API keys with tenant isolation, cursor pagination, Idempotency-Key, ETag/If-Match, request IDs, panic recovery and a route-checked OpenAPI spec.",
+      "tags": [
+        "rest-api",
+        "api",
+        "http",
+        "openapi",
+        "pagination",
+        "idempotency",
+        "etag",
+        "problem-details",
+        "go",
+        "crud"
+      ],
+      "stack": [
+        "Go 1.23 net/http",
+        "RFC 9457 Problem Details",
+        "Cursor Pagination + Idempotency-Key + ETags",
+        "pgx v5 + PostgreSQL 16"
+      ],
+      "doc": "docs/backend/rest-api-template/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.go",
+        "dependencies": []
+      },
+      "language": "Go",
+      "aliases": [
+        "rest-api",
+        "api-template",
+        "rest",
+        "crud-api"
+      ],
+      "verification": {
+        "runtime": "Go 1.23 + pgx v5 + PostgreSQL 16",
+        "docker": "API (distroless) + Postgres; live HTTP verified",
+        "testSuite": "7 Go tests on memory + Postgres, race-clean",
+        "ciStatus": "Passed",
+        "lastVerified": "December 2026"
+      }
     }
   ]
 }

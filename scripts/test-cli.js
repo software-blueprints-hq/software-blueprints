@@ -26,6 +26,7 @@ const RUNNABLE_SUITES = {
   'data-query-tuning': ['chaos-test.py'],
   'backend-file-uploads': ['chaos-test.py'],
   'security-oidc-sessions': [{ script: 'chaos-test.py', requirements: 'requirements.txt' }],
+  'backend-rest-api': [{ cmd: 'go vet ./... && go test -count=1 ./...', requires: 'go' }],
   'devops-graceful-shutdown': [{ cmd: 'go vet ./... && go test -count=1 ./...', requires: 'go' }],
 };
 
@@ -282,6 +283,7 @@ const TEST_BLUEPRINTS = [
   'data-query-tuning',
   'backend-file-uploads',
   'security-oidc-sessions',
+  'backend-rest-api',
   'sys-circuit-breaker',
   'sys-api-gateway',
   'sys-consistent-hashing',

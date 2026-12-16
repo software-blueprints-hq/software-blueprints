@@ -1143,5 +1143,23 @@
       "schema.sql"
     ],
     "command": "npx software-blueprints add security-oidc-sessions"
+  },
+  "backend-rest-api": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "Dockerfile",
+      "README.md",
+      "docker-compose.yml",
+      "go.mod",
+      "go.sum",
+      "main.go",
+      "main_test.go",
+      "openapi.json",
+      "schema.sql",
+      "store.go"
+    ],
+    "command": "npx software-blueprints add backend-rest-api"
   }
 }
