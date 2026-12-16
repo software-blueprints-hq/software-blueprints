@@ -1176,5 +1176,26 @@
       "schema.sql"
     ],
     "command": "npx software-blueprints add devops-cicd-pipeline"
+  },
+  "devops-observability": {
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
+    "files": [
+      "README.md",
+      "chaos-test.py",
+      "docker-compose.yml",
+      "grafana/dashboards/red.json",
+      "grafana/provisioning/dashboards/dashboards.yaml",
+      "grafana/provisioning/datasources/datasources.yaml",
+      "loki/loki.yaml",
+      "main.py",
+      "otel/collector.yaml",
+      "prometheus/alerts.yml",
+      "prometheus/prometheus.yml",
+      "requirements.txt",
+      "tempo/tempo.yaml"
+    ],
+    "command": "npx software-blueprints add devops-observability"
   }
 }

@@ -26,6 +26,7 @@ const RUNNABLE_SUITES = {
   'data-query-tuning': ['chaos-test.py'],
   'backend-file-uploads': ['chaos-test.py'],
   'security-oidc-sessions': [{ script: 'chaos-test.py', requirements: 'requirements.txt' }],
+  'devops-observability': [{ script: 'chaos-test.py', packages: ['pyyaml>=6,<7'] }],
   'devops-cicd-pipeline': [
     { script: 'chaos-test.py', requirements: 'requirements.txt' },
     // Dogfooding: this repository's own workflows must pass the same pipeline policy.
@@ -207,13 +208,18 @@ function validateScaffolds(rootDir) {
       try {
         if (spec.script) {
           let py = python;
-          if (spec.requirements) {
+          if (spec.requirements || spec.packages) {
             try {
-              py = pythonEnv(python, path.join(dir, spec.requirements));
+              let reqFile = spec.requirements && path.join(dir, spec.requirements);
+              if (spec.packages) {                       // inline list, e.g. ['pyyaml>=6,<7']
+                reqFile = path.join(os.tmpdir(), `sb-req-${id}.txt`);
+                fs.writeFileSync(reqFile, spec.packages.join('\n') + '\n');
+              }
+              py = pythonEnv(python, reqFile);
             } catch (err) {
               // No package index here (offline, proxy): skip locally, but CI must always install and run.
               if (process.env.CI) throw err;
-              console.log(`  ⚠ ${id}: could not install ${spec.requirements} (no package index?), skipped ${spec.script}`);
+              console.log(`  ⚠ ${id}: could not install ${spec.requirements || spec.packages.join(' ')} (no package index?), skipped ${spec.script}`);
               continue;
             }
           }
@@ -290,6 +296,7 @@ const TEST_BLUEPRINTS = [
   'security-oidc-sessions',
   'backend-rest-api',
   'devops-cicd-pipeline',
+  'devops-observability',
   'sys-circuit-breaker',
   'sys-api-gateway',
   'sys-consistent-hashing',

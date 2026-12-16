@@ -2988,6 +2988,53 @@
         "ciStatus": "Passed",
         "lastVerified": "December 2026"
       }
+    },
+    {
+      "id": "devops-observability",
+      "kind": "blueprint",
+      "title": "Observability Stack with OpenTelemetry",
+      "area": "devops",
+      "pillar": "DevOps & Delivery",
+      "url": "/docs/devops/observability-stack/overview",
+      "summary": "OpenTelemetry-instrumented services with a Collector, Prometheus, Tempo, Loki and Grafana, where one trace id links spans across services, log lines and metrics; RED dashboard and alerts with runbooks.",
+      "tags": [
+        "observability",
+        "opentelemetry",
+        "otel",
+        "tracing",
+        "metrics",
+        "logging",
+        "prometheus",
+        "grafana",
+        "tempo",
+        "loki"
+      ],
+      "stack": [
+        "OpenTelemetry SDK + Collector",
+        "Prometheus (metrics + alerts)",
+        "Tempo (traces) + Loki (logs)",
+        "Grafana (correlated dashboards)"
+      ],
+      "doc": "docs/devops/observability-stack/overview.md",
+      "scaffold": {
+        "defaultFilename": "main.py",
+        "dependencies": []
+      },
+      "language": "Python",
+      "aliases": [
+        "observability",
+        "opentelemetry",
+        "otel",
+        "monitoring",
+        "lgtm"
+      ],
+      "verification": {
+        "runtime": "OTel SDK 1.46 + Collector 0.120 + Prometheus 3.1 + Tempo 2.6 + Loki 3.3 + Grafana 11.4",
+        "docker": "2 services + full LGTM stack; correlation verified",
+        "testSuite": "Config consistency + cross-signal correlation via backend APIs (21/21)",
+        "ciStatus": "Passed",
+        "lastVerified": "December 2026"
+      }
     }
   ]
 }
