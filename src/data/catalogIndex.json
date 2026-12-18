@@ -928,15 +928,18 @@
     "command": "npx software-blueprints add sys-saga-orchestrator"
   },
   "sys-circuit-breaker": {
-    "tier": "Partial",
-    "score": 6,
-    "missing": [
-      "schema",
-      "compose"
-    ],
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
     "files": [
+      "Dockerfile",
       "README.md",
-      "main.go"
+      "docker-compose.yml",
+      "e2e_test.go",
+      "go.mod",
+      "main.go",
+      "resilience/breaker.go",
+      "resilience/breaker_test.go"
     ],
     "command": "npx software-blueprints add sys-circuit-breaker"
   },

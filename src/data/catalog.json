@@ -2126,7 +2126,7 @@
       "area": "system-design",
       "pillar": "System Design",
       "url": "/docs/system-design/circuit-breaker-bulkhead/overview",
-      "summary": "3-state failure protection (Closed, Open, Half-Open), semaphore bulkhead concurrency limits, and exponential backoff with full jitter.",
+      "summary": "Circuit breaker with a rolling failure window, bounded half-open canaries and a bulkhead, plus a demo gateway and controllable upstream verified end to end.",
       "tags": [
         "circuit-breaker",
         "bulkhead",
@@ -2138,9 +2138,10 @@
         "concurrency-limits"
       ],
       "stack": [
-        "3-State Breaker",
-        "Concurrency Semaphores",
-        "Exponential Backoff & Jitter"
+        "3-State Breaker (rolling window)",
+        "Bulkhead Semaphore",
+        "Full-Jitter Backoff",
+        "Go 1.23 stdlib"
       ],
       "doc": "docs/system-design/circuit-breaker-bulkhead/overview.md",
       "scaffold": {
@@ -2154,11 +2155,11 @@
         "bulkhead"
       ],
       "verification": {
-        "runtime": "Go 1.23 + Chi + Prometheus",
-        "docker": "App Container + WireMock Downstream Healthy",
-        "testSuite": "Little's Law Bulkhead + Network Partition Chaos",
+        "runtime": "Go 1.23 (standard library)",
+        "docker": "Gateway + controllable upstream; outage, recovery, bulkhead verified",
+        "testSuite": "12 unit tests (race) + end-to-end chaos test",
         "ciStatus": "Passed",
-        "lastVerified": "November 2026"
+        "lastVerified": "December 2026"
       }
     },
     {

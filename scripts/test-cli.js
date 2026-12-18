@@ -33,6 +33,7 @@ const RUNNABLE_SUITES = {
     { script: `ci/pipeline_lint.py "${path.resolve(__dirname, '..', '.github', 'workflows')}"`, requirements: 'requirements.txt' },
   ],
   'backend-rest-api': [{ cmd: 'go vet ./... && go test -count=1 ./...', requires: 'go' }],
+  'sys-circuit-breaker': [{ cmd: 'go vet ./... && go test -count=1 ./...', requires: 'go' }],
   'devops-graceful-shutdown': [{ cmd: 'go vet ./... && go test -count=1 ./...', requires: 'go' }],
 };
 
