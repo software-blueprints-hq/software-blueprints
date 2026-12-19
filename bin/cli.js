@@ -194,7 +194,7 @@ function addBlueprint(blueprintId, { root = process.cwd(), quiet = false } = {})
 
       // 3. Write Docker Compose Stack (if present)
       const dockerBlock = codeBlocks.find(
-        (b) => (b.lang === 'yaml' || b.lang === 'yml') && (b.code.includes('services:') || b.code.includes('version:'))
+        (b) => !b.title && (b.lang === 'yaml' || b.lang === 'yml') && /^services:/m.test(b.code) // a top-level services key, not e.g. node-version:
       );
       if (dockerBlock) {
         const composeFile = path.join(targetDir, 'docker-compose.yml');

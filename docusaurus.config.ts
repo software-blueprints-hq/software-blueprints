@@ -41,6 +41,19 @@ const config: Config = {
 
   themes: ['@docusaurus/theme-live-codeblock', '@docusaurus/theme-mermaid'],
 
+  plugins: [
+    [
+      '@docusaurus/plugin-client-redirects',
+      {
+        // Stubs folded into flagships keep working at their old URLs.
+        redirects: [
+          { from: '/docs/full-stack/auth-session-management/overview', to: '/docs/security/oidc-sessions/overview' },
+          { from: '/docs/full-stack/cicd-preview-deployments/overview', to: '/docs/devops/cicd-pipeline/overview' },
+        ],
+      },
+    ],
+  ],
+
   clientModules: ['./src/clientModules/d3-polyfill.ts'],
 
   presets: [

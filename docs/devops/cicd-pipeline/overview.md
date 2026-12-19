@@ -108,6 +108,8 @@ These are planning figures for a small Go service. Measure your own pipeline wit
 ```text
 blueprints/devops-cicd-pipeline/
 ├── .github/workflows/pipeline.yml   # the pipeline (copy into your repository)
+├── .github/workflows/preview.yml    # per-PR preview environments with teardown
+├── e2e/smoke.spec.ts                # Playwright smoke tests run against each preview
 ├── ci/pipeline_lint.py              # policy linter, run by the pipeline's test job
 ├── requirements.txt                 # pyyaml
 ├── schema.sql                       # deployments + incidents tables, dora_metrics view
@@ -419,6 +421,116 @@ jobs:
 
 ---
 
+## 6.1 Preview Environments per Pull Request (`.github/workflows/preview.yml`)
+
+Every same-repository pull request gets its own environment at `pr-<number>.preview.example.com`, with its own **database branch** (copy-on-write, for example Neon or a Postgres template clone). Playwright smoke tests run against it, and everything is torn down when the PR closes. Fork PRs never deploy: they receive no secrets and run untrusted code.
+
+```yaml title=".github/workflows/preview.yml"
+# Ephemeral preview environment per pull request: build, deploy to pr-<n>, browser smoke test,
+# and tear everything down (including the database branch) when the PR closes.
+name: preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+
+# One deployment per PR at a time; a newer push waits instead of cancelling a half-done deploy.
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+  PR: ${{ github.event.pull_request.number }}
+
+jobs:
+  deploy:
+    # Same-repository PRs only: fork PRs get no secrets and must never deploy with ours.
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    environment:
+      name: preview
+      url: https://pr-${{ github.event.pull_request.number }}.preview.example.com
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: docker/setup-buildx-action@6524bf65af31da8d45b59e8c27de4bd072b392f5 # v3.8.0
+      - uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.3.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push the PR image
+        id: push
+        uses: docker/build-push-action@48aba3b46d1b1fec4febb7c5d0c644b249a11355 # v6.10.0
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE }}:pr-${{ github.event.pull_request.number }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Database branch for this PR (copy-on-write, seconds to create)
+        run: ./ci/db-branch.sh create "pr-${PR}"
+      - name: Deploy preview by digest
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: ./ci/deploy.sh "preview-pr-${PR}" "${IMAGE}@${DIGEST}"
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 22
+      - name: Browser smoke tests against the preview
+        env:
+          BASE_URL: https://pr-${{ github.event.pull_request.number }}.preview.example.com
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test e2e/smoke.spec.ts
+
+  teardown:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: preview
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Destroy the preview and its database branch
+        run: |
+          ./ci/deploy.sh destroy "preview-pr-${PR}"
+          ./ci/db-branch.sh delete "pr-${PR}"
+```
+
+```typescript title="e2e/smoke.spec.ts"
+import { test, expect } from '@playwright/test';
+
+// Runs against the PR's preview environment (BASE_URL set by preview.yml).
+const BASE_URL = process.env.BASE_URL ?? 'http://localhost:3000';
+
+test('home page renders without console errors', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
+  const response = await page.goto(BASE_URL);
+  expect(response?.status()).toBe(200);
+  await expect(page).toHaveTitle(/.+/);
+  expect(errors).toEqual([]);
+});
+
+test('health endpoint is ready', async ({ request }) => {
+  const res = await request.get(`${BASE_URL}/healthz`);
+  expect(res.ok()).toBeTruthy();
+});
+```
+
+Like the main pipeline, `preview.yml` passes the policy linter and `actionlint` (both run in the verification suite). The deploy, teardown and database-branch scripts are yours (`ci/deploy.sh`, `ci/db-branch.sh`), so the end-to-end preview flow isn't exercised here.
+
+---
+
 ## 7. Delivery Metrics Schema (`schema.sql`)
 
 ```sql
@@ -494,7 +606,7 @@ services:
     profiles: ["lint"]
     volumes:
       - ./:/repo:ro
-    command: ["-no-color", ".github/workflows/pipeline.yml"]   # list each workflow (no git repo needed)
+    command: ["-no-color", ".github/workflows/pipeline.yml", ".github/workflows/preview.yml"]   # list each workflow (no git repo needed)
 
   dora-postgres:
     image: postgres:16-alpine
@@ -539,7 +651,7 @@ services:
 Chaos & verification suite for the CI/CD pipeline template.
 
 Offline (PyYAML):
-   1. The shipped pipeline passes every policy rule
+   1. The shipped workflows pass every policy rule
    2. Each rule fires on a minimal vulnerable workflow
    3. No false positives on the safe versions of the same patterns
    4. Trigger parsing handles `on:` as a key, a string and a list (YAML 1.1 reads `on` as True)
@@ -630,7 +742,7 @@ SAFE = {
 def test_shipped_pipeline():
     print("\n▶ 1. Shipped pipeline")
     findings = lint_dir(Path(__file__).parent / ".github" / "workflows")
-    check("pipeline.yml passes every rule", findings == [], "; ".join(map(str, findings)))
+    check("shipped workflows (pipeline.yml, preview.yml) pass every rule", findings == [], "; ".join(map(str, findings)))
 
 
 def test_rules_fire():
@@ -708,8 +820,8 @@ if __name__ == "__main__":
 Verified output (`docker compose --profile verify up pipeline-verify`):
 
 ```text
-▶ 1. Shipped pipeline
-  ✔ pipeline.yml passes every rule
+▶ 1. Shipped workflows
+  ✔ shipped workflows (pipeline.yml, preview.yml) pass every rule
 ▶ 2. Each rule catches its vulnerability      (10 rules)
 ▶ 3. Safe patterns pass                        (7 near-misses, no false positives)
 ▶ 4. Trigger parsing                           (on: as key, string and list)
@@ -721,7 +833,7 @@ Verified output (`docker compose --profile verify up pipeline-verify`):
   ✔ time to restore p50 = 45 min - 45.0 min
 ✅ All 27 checks passed.
 
-actionlint 1.7.7 (with ShellCheck): pipeline.yml -> no findings
+actionlint 1.7.7 (with ShellCheck): pipeline.yml, preview.yml -> no findings
 ```
 
 ---

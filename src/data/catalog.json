@@ -1027,38 +1027,6 @@
       }
     },
     {
-      "id": "fullstack-auth",
-      "kind": "blueprint",
-      "title": "Enterprise Authentication & Session Management",
-      "area": "full-stack",
-      "pillar": "Full-Stack",
-      "url": "/docs/full-stack/auth-session-management/overview",
-      "summary": "Auth.js (NextAuth v5), database sliding sessions, __Host- HttpOnly cookies, and PKCE OAuth.",
-      "tags": [
-        "auth",
-        "authentication",
-        "nextauth",
-        "sessions",
-        "session",
-        "oauth",
-        "cookies",
-        "security",
-        "login",
-        "jwt"
-      ],
-      "stack": [
-        "Auth.js (NextAuth v5)",
-        "Database Sliding Sessions",
-        "`__Host-` Cookies"
-      ],
-      "doc": "docs/full-stack/auth-session-management/overview.md",
-      "scaffold": {
-        "defaultFilename": "index.ts",
-        "dependencies": []
-      },
-      "language": "TypeScript"
-    },
-    {
       "id": "fullstack-stripe",
       "kind": "blueprint",
       "title": "Stripe Subscription Billing & Webhook Ledger",
@@ -1116,36 +1084,6 @@
         "Presence Awareness"
       ],
       "doc": "docs/full-stack/realtime-collaboration-websockets/overview.md",
-      "scaffold": {
-        "defaultFilename": "index.ts",
-        "dependencies": []
-      },
-      "language": "TypeScript"
-    },
-    {
-      "id": "fullstack-cicd",
-      "kind": "blueprint",
-      "title": "Full-Stack CI/CD & Ephemeral Previews",
-      "area": "full-stack",
-      "pillar": "Full-Stack",
-      "url": "/docs/full-stack/cicd-preview-deployments/overview",
-      "summary": "GitHub Actions, copy-on-write database branching (Neon/Supabase), and Playwright E2E suites.",
-      "tags": [
-        "cicd",
-        "github-actions",
-        "devops",
-        "preview",
-        "database-branching",
-        "playwright",
-        "testing",
-        "e2e"
-      ],
-      "stack": [
-        "GitHub Actions",
-        "Neon/Supabase DB Branching",
-        "Playwright E2E"
-      ],
-      "doc": "docs/full-stack/cicd-preview-deployments/overview.md",
       "scaffold": {
         "defaultFilename": "index.ts",
         "dependencies": []
@@ -2887,7 +2825,10 @@
         "refresh-tokens",
         "jwt-auth",
         "login",
-        "auth"
+        "auth",
+        "fullstack-auth",
+        "auth-sessions",
+        "nextauth"
       ],
       "verification": {
         "runtime": "Python 3.12 + PyJWT + PostgreSQL 16 + mock-oauth2-server",
@@ -2950,7 +2891,7 @@
       "area": "devops",
       "pillar": "DevOps & Delivery",
       "url": "/docs/devops/cicd-pipeline/overview",
-      "summary": "Hardened GitHub Actions pipeline (SHA-pinned, least privilege, OIDC, SBOM, Trivy, cosign, approved production by digest) with a policy linter for CI supply-chain risks and SQL for the four DORA metrics.",
+      "summary": "Hardened GitHub Actions pipeline (SHA-pinned, least privilege, OIDC, SBOM, Trivy, cosign, approved production by digest) with a policy linter for CI supply-chain risks and SQL for the four DORA metrics, plus per-PR preview environments with database branches and Playwright smoke tests.",
       "tags": [
         "ci-cd",
         "github-actions",
@@ -2961,7 +2902,9 @@
         "cosign",
         "oidc",
         "dora",
-        "devops"
+        "devops",
+        "preview-environments",
+        "playwright"
       ],
       "stack": [
         "GitHub Actions (SHA-pinned)",
@@ -2980,7 +2923,10 @@
         "ci-cd",
         "pipeline",
         "github-actions",
-        "dora"
+        "dora",
+        "fullstack-cicd",
+        "preview-deployments",
+        "preview-environments"
       ],
       "verification": {
         "runtime": "GitHub Actions + Python 3.12 + actionlint 1.7.7 + PostgreSQL 16",

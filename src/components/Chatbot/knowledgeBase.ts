@@ -572,7 +572,7 @@ export const ARCHITECTURAL_EXPLANATIONS: ConceptExplanation[] = [
   {
     keywords: ['auth', 'authentication', 'nextauth', 'sessions', 'oauth', 'cookies', 'pkce', 'magic link'],
     explanation: 'Stateless JWTs cannot be revoked immediately upon credential breach without a stateful blacklist. Production auth uses database-backed sliding sessions with `__Host-` prefixed HttpOnly cookies and PKCE OAuth2 verification.',
-    targetBlueprintId: 'fullstack-auth',
+    targetBlueprintId: 'security-oidc-sessions',
   },
   {
     keywords: ['stripe', 'subscriptions', 'billing', 'webhook', 'customer portal', 'dunning'],
@@ -587,7 +587,7 @@ export const ARCHITECTURAL_EXPLANATIONS: ConceptExplanation[] = [
   {
     keywords: ['ephemeral preview', 'database branching', 'neon', 'supabase', 'playwright', 'cicd'],
     explanation: 'Preview deployments break if they share a staging database. Production CI/CD pipelines use instant copy-on-write PostgreSQL database branching (Neon/Supabase) to give every Pull Request an isolated database for Playwright E2E suites.',
-    targetBlueprintId: 'fullstack-cicd',
+    targetBlueprintId: 'devops-cicd-pipeline',
   },
   {
     keywords: ['go fiber', 'redis streams', 'event driven', 'microservices', 'fasthttp'],

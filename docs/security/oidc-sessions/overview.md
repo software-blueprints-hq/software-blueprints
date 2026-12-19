@@ -79,6 +79,9 @@ sequenceDiagram
 * **Lifetimes**: a 14-day sliding window and a 30-day absolute cap per login.
 * **Cookie, not localStorage**, for the refresh token: `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/token`, so JavaScript can't read it and it's sent only to the token endpoints.
 
+### Framework integrations
+Framework libraries such as Auth.js v5 (Next.js), Spring Security and ASP.NET Core implement Part A for you: PKCE, `state` and `nonce`. Check that yours validates `aud`, `iss` and `nonce`, and pins the ID-token algorithms. Part B (rotating, hashed refresh tokens with reuse detection) is usually where they stop, so keep the `SessionService` logic server-side even when a framework handles login. If you use database sessions instead of refresh tokens, the same rules apply: store a hash, rotate on privilege change, and cap the absolute lifetime.
+
 ---
 
 ## 3. Capacity & Sizing

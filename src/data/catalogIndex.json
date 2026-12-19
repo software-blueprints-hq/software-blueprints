@@ -387,23 +387,6 @@
     ],
     "command": "npx software-blueprints add fullstack-multi-tenant"
   },
-  "fullstack-auth": {
-    "tier": "Stub",
-    "score": 2,
-    "missing": [
-      "adr",
-      "sizing",
-      "compose",
-      "failureModes",
-      "alerts",
-      "verification"
-    ],
-    "files": [
-      "README.md",
-      "index.ts"
-    ],
-    "command": "npx software-blueprints add fullstack-auth"
-  },
   "fullstack-stripe": {
     "tier": "Stub",
     "score": 2,
@@ -438,26 +421,6 @@
       "index.ts"
     ],
     "command": "npx software-blueprints add fullstack-websockets"
-  },
-  "fullstack-cicd": {
-    "tier": "Stub",
-    "score": 0,
-    "missing": [
-      "adr",
-      "sizing",
-      "schema",
-      "code",
-      "compose",
-      "failureModes",
-      "alerts",
-      "verification"
-    ],
-    "files": [
-      "README.md",
-      "docker-compose.yml",
-      "index.ts"
-    ],
-    "command": "npx software-blueprints add fullstack-cicd"
   },
   "agent-rag-harness": {
     "tier": "Flagship",
@@ -573,7 +536,6 @@
     ],
     "files": [
       "README.md",
-      "docker-compose.yml",
       "index.ts"
     ],
     "command": "npx software-blueprints add agent-evals"
@@ -1168,10 +1130,12 @@
     "missing": [],
     "files": [
       ".github/workflows/pipeline.yml",
+      ".github/workflows/preview.yml",
       "README.md",
       "chaos-test.py",
       "ci/pipeline_lint.py",
       "docker-compose.yml",
+      "e2e/smoke.spec.ts",
       "requirements.txt",
       "schema.sql"
     ],
