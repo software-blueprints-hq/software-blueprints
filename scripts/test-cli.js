@@ -27,6 +27,7 @@ const RUNNABLE_SUITES = {
   'data-query-tuning': ['chaos-test.py'],
   'backend-file-uploads': ['chaos-test.py'],
   'security-oidc-sessions': [{ script: 'chaos-test.py', requirements: 'requirements.txt' }],
+  'agent-observability': [{ script: 'chaos-test.py', packages: ['pyyaml>=6,<7'] }],
   'devops-observability': [{ script: 'chaos-test.py', packages: ['pyyaml>=6,<7'] }],
   'devops-cicd-pipeline': [
     { script: 'chaos-test.py', requirements: 'requirements.txt' },
@@ -307,6 +308,7 @@ const TEST_BLUEPRINTS = [
   'backend-rest-api',
   'devops-cicd-pipeline',
   'devops-observability',
+  'agent-observability',
   'sys-circuit-breaker',
   'sys-api-gateway',
   'sys-consistent-hashing',

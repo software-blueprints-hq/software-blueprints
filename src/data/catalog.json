@@ -1297,31 +1297,50 @@
     {
       "id": "agent-observability",
       "kind": "blueprint",
-      "title": "Observability & Distributed Tracing",
+      "title": "LLM Agent Observability",
       "area": "ai-agents",
       "pillar": "AI Agents",
       "url": "/docs/ai-agents/observability/overview",
-      "summary": "OpenTelemetry spans, Langfuse distributed tracing, token cost tracking, and latency metrics.",
+      "summary": "One OpenTelemetry trace per agent run with GenAI semantic conventions (invoke_agent, chat, execute_tool), token, latency and USD cost metrics per model, spend and context-growth alerts, and prompts kept out of telemetry by default.",
       "tags": [
-        "observability",
-        "tracing",
+        "llm-observability",
         "opentelemetry",
-        "langfuse",
-        "metrics",
-        "tokens",
-        "cost"
+        "genai",
+        "tracing",
+        "token-usage",
+        "llm-cost",
+        "agents",
+        "prometheus",
+        "grafana",
+        "privacy"
       ],
       "stack": [
-        "OpenTelemetry",
-        "Langfuse",
-        "Token & Latency Metrics"
+        "OpenTelemetry GenAI Semantic Conventions",
+        "Token + Cost Metrics per Model",
+        "Tempo + Prometheus + Loki + Grafana",
+        "Zero-Cost Mock LLM"
       ],
       "doc": "docs/ai-agents/observability/overview.md",
       "scaffold": {
-        "defaultFilename": "index.ts",
+        "defaultFilename": "main.py",
         "dependencies": []
       },
-      "language": "TypeScript"
+      "language": "Python",
+      "verification": {
+        "runtime": "Python 3.12 + OTel SDK 1.46 + Collector 0.120",
+        "docker": "Agent + mock LLM + telemetry stack",
+        "testSuite": "GenAI trace shape, exact cost math, prompt privacy (15/15)",
+        "ciStatus": "Passed",
+        "lastVerified": "December 2026",
+        "compose": {
+          "profile": "verify",
+          "service": "llm-obs-verify"
+        }
+      },
+      "aliases": [
+        "llm-observability",
+        "genai-observability"
+      ]
     },
     {
       "id": "agent-evals",

@@ -505,20 +505,23 @@
     "command": "npx software-blueprints add agent-memory"
   },
   "agent-observability": {
-    "tier": "Stub",
-    "score": 1,
-    "missing": [
-      "adr",
-      "sizing",
-      "schema",
-      "compose",
-      "failureModes",
-      "alerts",
-      "verification"
-    ],
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
     "files": [
       "README.md",
-      "index.ts"
+      "chaos-test.py",
+      "docker-compose.yml",
+      "grafana/dashboards/llm.json",
+      "grafana/provisioning/dashboards/dashboards.yaml",
+      "grafana/provisioning/datasources/datasources.yaml",
+      "loki/loki.yaml",
+      "main.py",
+      "otel/collector.yaml",
+      "prometheus/alerts.yml",
+      "prometheus/prometheus.yml",
+      "requirements.txt",
+      "tempo/tempo.yaml"
     ],
     "command": "npx software-blueprints add agent-observability"
   },
