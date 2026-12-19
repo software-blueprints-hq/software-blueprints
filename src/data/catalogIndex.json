@@ -376,12 +376,9 @@
     "command": "npx software-blueprints add fullstack-nextjs-drizzle"
   },
   "fullstack-multi-tenant": {
-    "tier": "Partial",
-    "score": 6,
-    "missing": [
-      "sizing",
-      "alerts"
-    ],
+    "tier": "Flagship",
+    "score": 8,
+    "missing": [],
     "files": [
       "README.md",
       "docker-compose.yml",

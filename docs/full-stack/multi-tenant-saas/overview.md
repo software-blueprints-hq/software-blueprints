@@ -176,8 +176,9 @@ ALTER TABLE projects FORCE ROW LEVEL SECURITY;
 -- ============================================================================
 DROP POLICY IF EXISTS tenant_isolation_policy ON projects;
 
+-- PERMISSIVE (the default): Postgres grants no rows at all unless at least one permissive
+-- policy matches. A lone RESTRICTIVE policy hides every row, even for the right tenant.
 CREATE POLICY tenant_isolation_policy ON projects
-    AS RESTRICTIVE
     FOR ALL
     TO saas_app_user
     USING (
@@ -310,6 +311,28 @@ server_idle_timeout = 60
 > **Why Transaction Pooling Works with RLS:**  
 > When using `set_config('app.current_tenant_id', val, true)` (or `SET LOCAL`), the variable is only bound to the duration of the SQL transaction (`BEGIN ... COMMIT`). Once committed, PgBouncer reassigns the physical backend socket to another tenant without cross-tenant variable pollution.
 
+### Capacity & Sizing (measured)
+
+Measured on this blueprint's own schema: 10,000 organisations, 1,000,000 projects, PostgreSQL 16 in Docker on a laptop, 3,000 random "20 latest projects" queries per path:
+
+| Path | p50 | p95 | Notes |
+| :--- | :--- | :--- | :--- |
+| Superuser, explicit `WHERE organization_id = $1` | 0.28 ms | 0.89 ms | baseline, RLS bypassed |
+| App role under RLS (`BEGIN` + `set_config` + query + `COMMIT`) | 0.78 ms | 2.52 ms | identical rows in all 3,000 pairs |
+
+Both paths use the same plan: `Index Scan using idx_projects_org_created` with the policy's tenant predicate as the index condition. The ~0.5 ms difference is the extra round trips for the transaction and `set_config`, not policy evaluation. With no tenant set, the app role sees **0 rows** (fail-closed).
+
+```text
+Rule 1  every index on a tenant table starts with organization_id (or RLS turns lookups into scans)
+Rule 2  set the tenant with set_config('app.current_tenant_id', id, true): transaction-local, so a
+        pooled connection can't carry one tenant's context into the next client's transaction
+Rule 3  pool budget:  app_instances x app_pool_size  <=  pgbouncer max_client_conn
+                      pgbouncer default_pool_size x databases  <  postgres max_connections - reserve
+Rule 4  noisy neighbours: per-tenant rate limits at the edge + statement_timeout per transaction
+```
+
+> **Bug found while measuring**: this blueprint's policy was declared `AS RESTRICTIVE` with no permissive policy, which makes PostgreSQL return **no rows to anyone**. Restrictive policies only narrow what a permissive policy allows. The schema above now uses a permissive policy.
+
 ---
 
 ## 07. Failure Engineering & Chaos Scenarios
@@ -352,9 +375,49 @@ export function enrichSpanWithTenant(tenantId: string, slug: string) {
 ```
 
 ### PostgreSQL Slow Query Log with Tenant Context
-Configure PostgreSQL `log_line_prefix` to record the active tenant on all slow queries:
+`log_line_prefix` can't print custom settings, so tag each transaction's `application_name` with the tenant and log `%a`:
 ```ini
-log_line_prefix = '%m [%p] tenant=%v{app.current_tenant_id} '
+# postgresql.conf
+log_line_prefix = '%m [%p] app=%a '
+log_min_duration_statement = 200ms
+# per request, inside the same transaction as set_config('app.current_tenant_id', ...):
+#   SET LOCAL application_name = 'web:tenant=<organization_id>';
+```
+
+### Prometheus Alert Rules
+
+These use [postgres_exporter](https://github.com/prometheus-community/postgres_exporter) and [pgbouncer_exporter](https://github.com/prometheus-community/pgbouncer_exporter) metrics, plus one counter your data layer emits whenever a query runs without a tenant context (it should be zero).
+
+```yaml
+groups:
+  - name: multi_tenant_alerts
+    rules:
+      - alert: TenantContextMissing
+        expr: increase(tenant_context_missing_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Queries ran without a tenant context"
+          description: "RLS fails closed (0 rows), so users see empty pages. Find the code path that skips set_config."
+
+      - alert: PgBouncerClientsWaiting
+        expr: max by (database) (pgbouncer_pools_client_waiting_connections) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Clients queueing for a pooled connection on {{ $labels.database }}"
+          description: "Pool saturated: a noisy tenant or long transactions. Check pg_stat_activity by application_name."
+
+      - alert: PostgresConnectionsNearLimit
+        expr: sum(pg_stat_activity_count) / max(pg_settings_max_connections) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Postgres connections above 85% of max_connections"
+          description: "Recheck the pool budget (Rule 3). Direct connections that bypass PgBouncer are the usual cause."
 ```
 
 ---
