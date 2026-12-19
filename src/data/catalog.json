@@ -1287,7 +1287,11 @@
         "docker": "Memory API + Compactor + pgvector Healthy",
         "testSuite": "RLS Isolation + Supersede + Forgetting Curve + CAS (19/19)",
         "ciStatus": "Passed",
-        "lastVerified": "December 2026"
+        "lastVerified": "December 2026",
+        "compose": {
+          "profile": "verify",
+          "service": "memory-verify"
+        }
       }
     },
     {
@@ -2097,7 +2101,11 @@
         "docker": "Gateway + controllable upstream; outage, recovery, bulkhead verified",
         "testSuite": "12 unit tests (race) + end-to-end chaos test",
         "ciStatus": "Passed",
-        "lastVerified": "December 2026"
+        "lastVerified": "December 2026",
+        "compose": {
+          "profile": "verify",
+          "service": "breaker-verify"
+        }
       }
     },
     {
@@ -2551,7 +2559,11 @@
         "docker": "Postgres + Worker Pool Healthy",
         "testSuite": "Exactly-once claims + Leases + Retries + Dead Letters (15/15)",
         "ciStatus": "Passed",
-        "lastVerified": "December 2026"
+        "lastVerified": "December 2026",
+        "compose": {
+          "profile": "verify",
+          "service": "jobs-verify"
+        }
       }
     },
     {
@@ -2598,7 +2610,11 @@
         "docker": "Postgres + One-shot Migrate Job",
         "testSuite": "Linter + Advisory Lock + lock_timeout + Backfill + Contract Gating (25/25)",
         "ciStatus": "Passed",
-        "lastVerified": "December 2026"
+        "lastVerified": "December 2026",
+        "compose": {
+          "profile": "verify",
+          "service": "migrate-verify"
+        }
       }
     },
     {
@@ -2691,7 +2707,11 @@
         "docker": "Receiver + Postgres Inbox; live signed delivery",
         "testSuite": "Tampering + Replay + Rotation + Dedupe + Retries + SSRF (27/27)",
         "ciStatus": "Passed",
-        "lastVerified": "December 2026"
+        "lastVerified": "December 2026",
+        "compose": {
+          "profile": "verify",
+          "service": "hooks-verify"
+        }
       }
     },
     {
@@ -2738,7 +2758,11 @@
         "docker": "Postgres + pg_stat_statements; lab on 1M orders",
         "testSuite": "Analyzer rules + 5 measured fixes (61x-501x) + audit (21/21)",
         "ciStatus": "Passed",
-        "lastVerified": "December 2026"
+        "lastVerified": "December 2026",
+        "compose": {
+          "profile": "verify",
+          "service": "tuning-verify"
+        }
       }
     },
     {
@@ -2784,7 +2808,11 @@
         "docker": "API + S3 Storage + Postgres; browser flow over HTTP",
         "testSuite": "Validation + Magic Bytes + Storage-side Policy Enforcement (23/23)",
         "ciStatus": "Passed",
-        "lastVerified": "December 2026"
+        "lastVerified": "December 2026",
+        "compose": {
+          "profile": "verify",
+          "service": "uploads-verify"
+        }
       }
     },
     {
@@ -2835,7 +2863,11 @@
         "docker": "API + Postgres + OIDC Provider; browser flow over HTTP",
         "testSuite": "ID-token attacks + Rotation + Reuse Detection + Real IdP (37/37)",
         "ciStatus": "Passed",
-        "lastVerified": "December 2026"
+        "lastVerified": "December 2026",
+        "compose": {
+          "profile": "verify",
+          "service": "auth-verify"
+        }
       }
     },
     {
@@ -2881,7 +2913,11 @@
         "docker": "API (distroless) + Postgres; live HTTP verified",
         "testSuite": "7 Go tests on memory + Postgres, race-clean",
         "ciStatus": "Passed",
-        "lastVerified": "December 2026"
+        "lastVerified": "December 2026",
+        "compose": {
+          "profile": "verify",
+          "service": "api-verify"
+        }
       }
     },
     {
@@ -2933,7 +2969,11 @@
         "docker": "Lint + actionlint + DORA metrics stack",
         "testSuite": "10 policy rules + false positives + DORA view math (27/27)",
         "ciStatus": "Passed",
-        "lastVerified": "December 2026"
+        "lastVerified": "December 2026",
+        "compose": {
+          "profile": "verify",
+          "service": "pipeline-verify"
+        }
       }
     },
     {
@@ -2980,7 +3020,11 @@
         "docker": "2 services + full LGTM stack; correlation verified",
         "testSuite": "Config consistency + cross-signal correlation via backend APIs (21/21)",
         "ciStatus": "Passed",
-        "lastVerified": "December 2026"
+        "lastVerified": "December 2026",
+        "compose": {
+          "profile": "verify",
+          "service": "obs-verify"
+        }
       }
     }
   ]

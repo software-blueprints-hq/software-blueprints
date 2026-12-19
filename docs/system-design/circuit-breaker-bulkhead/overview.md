@@ -1107,7 +1107,7 @@ services:
       UPSTREAM_URL: http://upstream:8080
     volumes:
       - ./:/src
-    command: sh -c "go vet ./... && go test -race -count=1 ./... && go test -tags e2e -count=1 -v -run Lifecycle ."
+    command: sh -c "go vet ./... && go test -race -count=1 -v ./... && go test -tags e2e -count=1 -v -run Lifecycle ."
     depends_on:
       - gateway
 ```

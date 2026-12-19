@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import catalog from '../../data/catalog.json';
+import nightlyResults from '../../data/verificationResults.json';
 import Link from '@docusaurus/Link';
 import styles from './verification.module.css';
 
@@ -11,8 +12,37 @@ interface VerifiedItem {
   runtime: string;
   dockerStatus: string;
   testSuite: string;
-  ciStatus: 'Passed' | 'Verified';
   lastVerified: string;
+  inNightly: boolean;
+}
+
+interface NightlyResult {
+  status: 'passed' | 'failed' | 'timed_out';
+  checks: number | null;
+  lastRun: string;
+  lastPassed: string | null;
+  durationSeconds: number;
+  runUrl: string | null;
+}
+
+// Written by .github/workflows/nightly-verify.yml (scripts/merge-verification.js).
+const NIGHTLY = nightlyResults as Record<string, NightlyResult>;
+
+const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+function NightlyBadge({ item }: { item: VerifiedItem }) {
+  const r = NIGHTLY[item.id];
+  if (!item.inNightly) {
+    return <span>◇ Manually verified ({item.lastVerified}); not yet in the nightly run</span>;
+  }
+  if (!r) {
+    return <span>⏳ In the nightly run; awaiting its first result</span>;
+  }
+  const text = r.status === 'passed'
+    ? `✅ Nightly: passed${r.checks ? ` · ${r.checks} checks` : ''} · ${day(r.lastRun)}`
+    : `❌ Nightly: ${r.status === 'timed_out' ? 'timed out' : 'failed'} · ${day(r.lastRun)}`
+      + (r.lastPassed ? ` (last passed ${day(r.lastPassed)})` : '');
+  return r.runUrl ? <a href={r.runUrl} target="_blank" rel="noopener noreferrer">{text}</a> : <span>{text}</span>;
 }
 
 // Generated view of the master catalog (src/data/catalog.json): entries with a `verification` block.
@@ -26,11 +56,16 @@ const VERIFIED_CATALOG: VerifiedItem[] = catalog.entries
     runtime: e.verification!.runtime,
     dockerStatus: e.verification!.docker,
     testSuite: e.verification!.testSuite,
-    ciStatus: e.verification!.ciStatus as VerifiedItem['ciStatus'],
     lastVerified: e.verification!.lastVerified,
+    inNightly: Boolean((e.verification as { compose?: unknown }).compose),
   }));
 
-const PILLARS = ['All', 'System Design', 'Backend', 'Full-Stack', 'AI Agents', 'Case Studies'];
+const PILLARS = ['All', ...Array.from(new Set(VERIFIED_CATALOG.map((i) => i.pillar))).sort()];
+
+const nightlyIds = VERIFIED_CATALOG.filter((i) => i.inNightly).map((i) => i.id);
+const nightlyRan = nightlyIds.filter((id) => NIGHTLY[id]);
+const nightlyPassing = nightlyRan.filter((id) => NIGHTLY[id].status === 'passed');
+const lastRun = nightlyRan.map((id) => NIGHTLY[id].lastRun).sort().pop();
 
 export default function VerificationMatrix(): JSX.Element {
   const [selectedPillar, setSelectedPillar] = useState('All');
@@ -68,19 +103,19 @@ export default function VerificationMatrix(): JSX.Element {
       <div className={styles.statsRow}>
         <div className={styles.statCard}>
           <span className={styles.statNum}>{VERIFIED_CATALOG.length}</span>
-          <span className={styles.statLabel}>Architectures Audited</span>
+          <span className={styles.statLabel}>Blueprints with verification claims</span>
         </div>
         <div className={styles.statCard}>
-          <span className={styles.statNum}>100%</span>
-          <span className={styles.statLabel}>CI Passing Rate</span>
+          <span className={styles.statNum}>{nightlyIds.length}</span>
+          <span className={styles.statLabel}>Run nightly in Docker (CI)</span>
         </div>
         <div className={styles.statCard}>
-          <span className={styles.statNum}>0</span>
-          <span className={styles.statLabel}>Flaky Test Regressions</span>
+          <span className={styles.statNum}>{nightlyRan.length ? `${nightlyPassing.length} / ${nightlyRan.length}` : '—'}</span>
+          <span className={styles.statLabel}>Passing in the last nightly run</span>
         </div>
         <div className={styles.statCard}>
-          <span className={styles.statNum}>Node 20 / 22</span>
-          <span className={styles.statLabel}>GitHub Actions Matrix</span>
+          <span className={styles.statNum}>{lastRun ? day(lastRun) : 'Not yet run'}</span>
+          <span className={styles.statLabel}>Last nightly run</span>
         </div>
       </div>
 
@@ -118,7 +153,7 @@ export default function VerificationMatrix(): JSX.Element {
               <div style={{ marginTop: '10px' }}>
                 <div className={styles.badgeRow}>
                   <span className={styles.statusDot} />
-                  <span>CI Verification: {item.ciStatus} (100%)</span>
+                  <NightlyBadge item={item} />
                 </div>
               </div>
             </div>
@@ -151,7 +186,7 @@ export default function VerificationMatrix(): JSX.Element {
 
             <div className={styles.cardFooter}>
               <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
-                Verified: {item.lastVerified}
+                Manually verified: {item.lastVerified}
               </span>
               <Link to={item.url} className={styles.viewLink}>
                 View Blueprint →

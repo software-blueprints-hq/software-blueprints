@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const yaml = require('js-yaml');
+const CATALOG_ENTRIES = require('../src/data/catalog.json').entries;
 
 const SUPPORTED_COMMANDS = ['add', 'init', 'list', 'ls', 'info'];
 
@@ -158,6 +159,14 @@ function validateScaffolds(rootDir) {
       }
       if (compose && (typeof compose.services !== 'object' || compose.services === null)) {
         problems.push('docker-compose.yml has no services');
+      }
+      // The nightly run depends on the verify service the catalog declares.
+      const declared = (CATALOG_ENTRIES.find((e) => e.id === id) || {}).verification;
+      if (compose && declared && declared.compose) {
+        const svc = (compose.services || {})[declared.compose.service];
+        if (!svc || !(svc.profiles || []).includes(declared.compose.profile)) {
+          problems.push(`nightly verify service ${declared.compose.service} (profile ${declared.compose.profile}) missing from docker-compose.yml`);
+        }
       }
       for (const [name, svc] of Object.entries((compose && compose.services) || {})) {
         for (const vol of svc.volumes || []) {

@@ -1,0 +1,75 @@
+# Nightly: run every blueprint's Docker verification stack, scaffolded exactly as users get it,
+# and record the results the Verification Matrix shows (src/data/verificationResults.json).
+name: nightly-verify
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-verify
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      ids: ${{ steps.list.outputs.ids }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - id: list
+        run: echo "ids=$(node scripts/verify-blueprint.js --list)" >> "$GITHUB_OUTPUT"
+
+  verify:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.plan.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Verify ${{ matrix.id }}
+        env:
+          BLUEPRINT: ${{ matrix.id }}
+        run: node scripts/verify-blueprint.js "$BLUEPRINT" --out verification-results
+      - uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882 # v4.4.3
+        if: always()
+        with:
+          name: result-${{ matrix.id }}
+          path: verification-results/
+          if-no-files-found: ignore
+
+  record:
+    needs: verify
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write          # commit the results file; nothing else
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          pattern: result-*
+          path: verification-results
+          merge-multiple: true
+      - name: Merge results
+        run: node scripts/merge-verification.js verification-results
+      - name: Commit if anything changed
+        run: |
+          if git diff --quiet src/data/verificationResults.json; then
+            echo "no changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add src/data/verificationResults.json
+          git commit -m "chore(verification): nightly results"
+          git push
