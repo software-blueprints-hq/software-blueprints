@@ -1,6 +1,7 @@
 {
   "name": "software-blueprints",
   "version": "1.0.0",
+  "license": "MIT",
   "description": "Open-Source System Architecture Designs and Production Engineering Vault",
   "bin": {
     "software-blueprints": "./bin/cli.js"
