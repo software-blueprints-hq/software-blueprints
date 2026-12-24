@@ -1148,6 +1148,13 @@
     ],
     "command": "npx software-blueprints add devops-observability"
   },
+  "compose-postgres-redis": {
+    "files": [
+      "compose.yaml"
+    ],
+    "command": "npx software-blueprints add compose-postgres-redis"
+  },
+  "git-recipes": {},
   "node-ci-workflow": {
     "files": [
       ".github/dependabot.yml",
@@ -1171,5 +1178,30 @@
       ".gitignore"
     ],
     "command": "npx software-blueprints add node-repo-files"
+  },
+  "postgres-recipes": {},
+  "python-ci-workflow": {
+    "files": [
+      ".github/dependabot.yml",
+      ".github/workflows/ci.yml"
+    ],
+    "command": "npx software-blueprints add python-ci-workflow"
+  },
+  "python-dockerfile": {
+    "files": [
+      ".dockerignore",
+      "Dockerfile"
+    ],
+    "command": "npx software-blueprints add python-dockerfile"
+  },
+  "python-repo-files": {
+    "files": [
+      ".dockerignore",
+      ".editorconfig",
+      ".gitattributes",
+      ".github/pull_request_template.md",
+      ".gitignore"
+    ],
+    "command": "npx software-blueprints add python-repo-files"
   }
 }

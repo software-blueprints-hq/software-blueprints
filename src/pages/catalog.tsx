@@ -12,7 +12,7 @@ import styles from './catalog.module.css';
 const rank = (e: CatalogEntry) => (e.kind === 'component' ? 2 : e.tier === 'Flagship' ? 0 : 1);
 const ENTRIES = CATALOG.filter((e) => e.kind !== 'tool').sort((a, b) => rank(a) - rank(b));
 const LANGUAGES = [...new Set(ENTRIES.map((e) => e.language).filter(Boolean) as string[])].sort();
-const KINDS = { blueprint: 'Blueprints', template: 'Everyday templates', 'case-study': 'Case studies', component: 'UI components' };
+const KINDS = { blueprint: 'Blueprints', template: 'Everyday templates', reference: 'Recipes', 'case-study': 'Case studies', component: 'UI components' };
 const TIERS = ['Flagship', 'Partial', 'Stub'].filter((t) => ENTRIES.some((e) => e.tier === t));
 const TESTS = { tested: 'Tests run in CI or nightly', unrecorded: 'No recorded test run' };
 

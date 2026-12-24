@@ -1,0 +1,144 @@
+---
+# Generated from templates/python-dockerfile/ by scripts/build-catalog.js. Edit the template, not this page.
+title: "Python Dockerfile"
+description: "A multi-stage Dockerfile on a slim base image for a Python web service that uses uv. It runs without admin rights, has a health check and stops cleanly."
+custom_edit_url: https://github.com/software-blueprints-hq/software-blueprints/tree/main/templates/python-dockerfile
+---
+
+import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
+
+# Python Dockerfile
+
+A multi-stage Dockerfile on a slim base image for a Python web service that uses uv. It runs without admin rights, has a health check and stops cleanly.
+
+<BlueprintVerificationBadge blueprintId="python-dockerfile" />
+
+## Add it to your project
+
+From your project folder, with this repository [cloned next to it](/docs/getting-started#2-copy-it-into-your-project):
+
+```bash
+node ../software-blueprints/bin/cli.js add python-dockerfile --dry-run
+node ../software-blueprints/bin/cli.js add python-dockerfile
+```
+
+The first command only shows what would change. The second writes the files, and asks before replacing any you already have.
+
+## When to use it
+
+Use it for a Python web service, such as one built with FastAPI or Starlette.
+
+## What your project needs
+
+- A `pyproject.toml` and `uv.lock`, with `uvicorn` as a dependency. To move from a `requirements.txt`:
+
+```bash
+uv init --bare
+uv add -r requirements.txt
+```
+
+- Your code in a folder named `app`, with the application object at `app.main:app`.
+- A `GET /health` route that answers with status 200:
+
+```python
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+```
+
+## What to change
+
+- **Folder or framework:** change the `COPY app` line and the last `CMD` line to match your project.
+- **Packages that need a compiler or system library:** install the build tools in the build stage. Install libraries the app needs while running in the final stage.
+- **Kubernetes:** it ignores `HEALTHCHECK`, so set its own probes. See [Health Checks & Graceful Shutdown](/docs/devops/graceful-shutdown/overview).
+
+## Build and run it
+
+```bash
+docker build -t my-app .
+docker run --rm -p 8000:8000 my-app
+```
+
+Pass secrets when the container starts, for example with `--env-file .env`. Never copy them into the image.
+
+## Files
+
+### `Dockerfile`
+
+Installs the packages in one stage and copies only the result into the final image.
+
+```docker title="Dockerfile"
+# One place to change the Python version
+FROM python:3.14.11-slim-trixie AS base
+WORKDIR /app
+
+# Build stage: install the locked packages, without development tools
+FROM base AS build
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /usr/local/bin/uv
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+COPY pyproject.toml uv.lock ./
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-install-project
+
+# Final image: only what the app needs to run
+FROM base
+# Show log lines immediately, and use the installed packages
+ENV PYTHONUNBUFFERED=1 PATH="/app/.venv/bin:$PATH"
+COPY --from=build /app/.venv ./.venv
+COPY app ./app
+
+# A user with no admin rights
+RUN useradd --uid 10001 --no-create-home app
+USER app
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --start-interval=1s \
+  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+```
+
+### `.dockerignore`
+
+Keeps secrets, Git history and local packages out of the build. It is the same file as in Python Repository Files.
+
+```gitignore title=".dockerignore"
+# Unlike .gitignore, a plain name here matches only at the top of the build folder.
+# **/ makes it match at any depth.
+
+# Created inside the image, so never copied from your machine
+**/.venv
+**/venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.ipynb_checkpoints
+**/.coverage
+**/.coverage.*
+**/htmlcov
+**/*.egg-info
+build
+dist
+
+# Secrets must not end up in an image layer
+**/.env
+**/.env.*
+!**/.env.example
+
+# Not needed to build the app
+.git
+.github
+.idea
+.vscode
+**/.DS_Store
+**/*.log
+Dockerfile*
+.dockerignore
+compose*.y*ml
+docker-compose*.y*ml
+```
+
+## Source and testing
+
+The [test](https://github.com/software-blueprints-hq/software-blueprints/blob/main/templates/python-dockerfile/test/test.js) runs on every push, in a folder the command above has installed into. Last reviewed on 2026-12-24. Licence: MIT.

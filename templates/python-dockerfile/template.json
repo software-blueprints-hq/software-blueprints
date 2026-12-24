@@ -1,0 +1,20 @@
+{
+  "title": "Python Dockerfile",
+  "shortTitle": "Python Dockerfile",
+  "summary": "A multi-stage Dockerfile on a slim base image for a Python web service that uses uv. It runs without admin rights, has a health check and stops cleanly.",
+  "language": "Python",
+  "tags": ["dockerfile", "docker", "container", "multi-stage", "non-root", "healthcheck", "python", "uv", "fastapi", "uvicorn"],
+  "stack": ["Python 3.14", "uv", "Docker", "Debian slim"],
+  "aliases": ["docker-python", "fastapi-dockerfile"],
+  "license": "MIT",
+  "reviewed": "2026-12-24",
+  "files": [
+    { "source": "Dockerfile", "target": "Dockerfile", "lang": "docker", "about": "Installs the packages in one stage and copies only the result into the final image." },
+    { "source": "dockerignore", "target": ".dockerignore", "lang": "gitignore", "about": "Keeps secrets, Git history and local packages out of the build. It is the same file as in Python Repository Files." }
+  ],
+  "verification": {
+    "runtime": "Docker BuildKit, Python 3.14",
+    "docker": "One container",
+    "testSuite": "Builds a sample app, starts it, and checks its health, user, contents and clean stop"
+  }
+}

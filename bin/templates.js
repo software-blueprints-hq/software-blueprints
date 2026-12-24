@@ -6,13 +6,15 @@
  *   templates/<id>/files/          the files, stored exactly as they are installed
  *   templates/<id>/test/test.js    run by scripts/test-cli.js inside a project the CLI installed into
  *
+ * A recipe page ("kind": "reference") has the same parts except files/: people read it, not install it.
+ *
  * scripts/build-catalog.js --write turns each manifest into a catalog entry and a docs page.
  */
 const fs = require('fs');
 const path = require('path');
 
 const TEMPLATES_DIR = path.resolve(__dirname, '..', 'templates');
-const REQUIRED = ['title', 'shortTitle', 'summary', 'tags', 'stack', 'license', 'reviewed', 'files', 'verification'];
+const REQUIRED = ['title', 'shortTitle', 'summary', 'tags', 'stack', 'license', 'reviewed', 'verification'];
 
 const listFiles = (dir) =>
   fs.readdirSync(dir, { withFileTypes: true, recursive: true })
@@ -24,7 +26,7 @@ const isInside = (p) => Boolean(p) && !path.posix.isAbsolute(p) && !/[\\:]/.test
 /** Read and check one template. Throws with every problem found, so a broken one is never installed. */
 function loadTemplate(id) {
   const dir = path.join(TEMPLATES_DIR, id);
-  const template = { id, dir, ...JSON.parse(fs.readFileSync(path.join(dir, 'template.json'), 'utf8')) };
+  const template = { id, dir, kind: 'template', files: [], ...JSON.parse(fs.readFileSync(path.join(dir, 'template.json'), 'utf8')) };
   const problems = REQUIRED.filter((k) => !template[k]).map((k) => `template.json is missing "${k}"`);
   if (!/^[a-z0-9-]+$/.test(id)) problems.push('the folder name must be lowercase kebab-case');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(template.reviewed || '')) problems.push('"reviewed" must be a YYYY-MM-DD date');
@@ -32,9 +34,12 @@ function loadTemplate(id) {
     if (!fs.existsSync(path.join(dir, f))) problems.push(`${f} is missing`);
   }
 
+  if (!['template', 'reference'].includes(template.kind)) problems.push(`unknown kind "${template.kind}"`);
+  if ((template.kind === 'template') !== template.files.length > 0) problems.push('a template needs files, and a reference has none');
+
   const onDisk = new Set(fs.existsSync(path.join(dir, 'files')) ? listFiles(path.join(dir, 'files')) : []);
   const targets = new Set();
-  for (const f of template.files || []) {
+  for (const f of template.files) {
     if (!onDisk.delete(f.source)) problems.push(`files/${f.source} does not exist or is listed twice`);
     // npm leaves .gitignore and .npmrc out of packages, and git would apply a .gitignore stored here.
     if (/(^|\/)\./.test(f.source)) problems.push(`files/${f.source}: store it without the leading dot and set the dot in "target"`);

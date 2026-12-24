@@ -3,14 +3,11 @@ const assert = require('assert');
 const fs = require('fs');
 const { execSync, spawnSync } = require('child_process');
 const yaml = require('js-yaml');
+const { checkWorkflow } = require('../../../scripts/template-helpers');
 
-const text = fs.readFileSync('.github/workflows/ci.yml', 'utf8');
-const { steps } = yaml.load(text).jobs.test;
-
-for (const [line, ref] of text.matchAll(/uses: (\S+).*/g)) {
-  assert.match(line, /@[0-9a-f]{40} # v\d+\.\d+\.\d+$/, `${ref} must be pinned to a commit, with its version in a comment`);
-}
-console.log('pins ok');
+const workflow = '.github/workflows/ci.yml';
+checkWorkflow(workflow);
+const { steps } = yaml.load(fs.readFileSync(workflow, 'utf8')).jobs.test;
 
 // Run the workflow's own commands, in order, and stop at the first failure as GitHub does.
 const commands = steps.filter((s) => s.run).map((s) => s.run);
@@ -34,12 +31,3 @@ console.log('commands ok');
 const { updates } = yaml.load(fs.readFileSync('.github/dependabot.yml', 'utf8'));
 assert.deepStrictEqual(updates.map((u) => u['package-ecosystem']), ['github-actions', 'npm']);
 console.log('dependabot ok');
-
-if (spawnSync('docker', ['info'], { stdio: 'ignore' }).status !== 0) {
-  if (process.env.CI && process.platform === 'linux') throw new Error('Docker is required in CI');
-  console.log('SKIPPED actionlint: Docker is not running');
-} else {
-  const lint = spawnSync('docker', ['run', '--rm', '-i', 'rhysd/actionlint:1.7.12', '-'], { input: text, encoding: 'utf8' });
-  assert.strictEqual(lint.status, 0, lint.stdout + lint.stderr);
-  console.log('actionlint ok');
-}

@@ -21,8 +21,8 @@ const PILLARS: PillarCard[] = [
     area: 'templates',
     title: 'Everyday Templates',
     icon: '📄',
-    description: 'Small, tested files to copy straight into a project you already have. Each one is tested on every push.',
-    highlights: ['Dockerfile', 'GitHub Actions CI', '.gitignore', 'Dependabot', 'Pull Request Template'],
+    description: 'Small files to copy straight into a project you already have, and recipes for everyday tasks. Each one is tested on every push.',
+    highlights: ['Dockerfiles', 'GitHub Actions CI', '.gitignore', 'Local Postgres & Redis', 'Git & SQL Recipes'],
   },
   {
     id: 'ai-agents',
@@ -131,8 +131,9 @@ const CI_TESTED = BLUEPRINTS.filter((e) => e.verification?.ciSuite);
 
 function countLabel(area: string): string {
   const entries = CATALOG.filter((e) => e.area === area);
-  const noun = { component: 'Component', template: 'Template' }[entries[0]?.kind as string] ?? 'Blueprint';
-  return `${entries.length} ${noun}${entries.length === 1 ? '' : 's'}`;
+  const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`;
+  if (area === 'templates') return `${count(TEMPLATES.length, 'Template')} + ${count(entries.length - TEMPLATES.length, 'Recipe Page')}`;
+  return count(entries.length, entries[0]?.kind === 'component' ? 'Component' : 'Blueprint');
 }
 
 export default function Home(): JSX.Element {

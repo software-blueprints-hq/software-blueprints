@@ -1,0 +1,17 @@
+{
+  "kind": "reference",
+  "title": "Git Recipes",
+  "shortTitle": "Git Recipes",
+  "summary": "Commands for everyday Git problems: undo a commit, rename a branch, move work to another branch, recover lost commits and find the change that broke something.",
+  "language": "Shell",
+  "tags": ["git", "undo", "reset", "revert", "amend", "rebase", "stash", "reflog", "bisect", "branch", "github"],
+  "stack": ["Git"],
+  "aliases": ["git", "git-cheatsheet"],
+  "license": "MIT",
+  "reviewed": "2026-12-24",
+  "verification": {
+    "runtime": "Git",
+    "docker": "None to run",
+    "testSuite": "Runs every command on this page in a real repository with a remote, and checks the result"
+  }
+}

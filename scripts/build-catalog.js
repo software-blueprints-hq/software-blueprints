@@ -30,7 +30,7 @@ const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').replace(/\r\n
 function templateEntry(t) {
   return {
     id: t.id,
-    kind: 'template',
+    kind: t.kind,
     title: t.title,
     shortTitle: t.shortTitle,
     area: 'templates',
@@ -50,9 +50,10 @@ function templateEntry(t) {
 function codeBlock(file, content) {
   const longest = Math.max(2, ...[...content.matchAll(/`+/g)].map((m) => m[0].length));
   const fence = '`'.repeat(longest + 1);
-  return `${fence}${file.lang || 'text'} title="${file.target}"\n${content.replace(/\n?$/, '\n')}${fence}`;
+  return `${fence}${file.lang || 'text'}${file.target ? ` title="${file.target}"` : ''}\n${content.replace(/\n?$/, '\n')}${fence}`;
 }
 
+/** The page. A reference is its README alone; a template also shows how to install it and its files. */
 function templatePage(t) {
   const repo = 'https://github.com/software-blueprints-hq/software-blueprints';
   const command = `node ../software-blueprints/bin/cli.js add ${t.id}`;
@@ -73,26 +74,23 @@ ${t.summary}
 
 <BlueprintVerificationBadge blueprintId="${t.id}" />
 
-## Add it to your project
+${t.kind === 'reference' ? '' : `## Add it to your project
 
 From your project folder, with this repository [cloned next to it](/docs/getting-started#2-copy-it-into-your-project):
 
-\`\`\`bash
-${command} --dry-run
-${command}
-\`\`\`
+${codeBlock({ target: null, lang: 'bash' }, `${command} --dry-run\n${command}`)}
 
 The first command only shows what would change. The second writes the files, and asks before replacing any you already have.
 
-${read(path.join(t.dir, 'README.md')).trim()}
+`}${read(path.join(t.dir, 'README.md')).trim()}
 
-## Files
+${files.length ? `## Files
 
 ${files.join('\n\n')}
 
-## Source and testing
+` : ''}## Source and testing
 
-The [test](${repo}/blob/main/templates/${t.id}/test/test.js) runs on every push, in a folder the command above has installed into. Files last reviewed on ${t.reviewed}. Licence: ${t.license}${t.source ? `, adapted from [${t.source.name}](${t.source.url})` : ''}.
+The [test](${repo}/blob/main/templates/${t.id}/test/test.js) runs on every push, ${t.kind === 'reference' ? 'using the examples exactly as this page shows them' : 'in a folder the command above has installed into'}. Last reviewed on ${t.reviewed}. Licence: ${t.license}${t.source ? `, adapted from [${t.source.name}](${t.source.url})` : ''}.
 `;
 }
 
@@ -100,7 +98,7 @@ The [test](${repo}/blob/main/templates/${t.id}/test/test.js) runs on every push,
 function buildTemplates() {
   const templates = templateIds().map(loadTemplate);
   const catalog = JSON.parse(fs.readFileSync(CATALOG_JSON, 'utf8'));
-  catalog.entries = [...catalog.entries.filter((e) => e.kind !== 'template'), ...templates.map(templateEntry)];
+  catalog.entries = [...catalog.entries.filter((e) => !['template', 'reference'].includes(e.kind)), ...templates.map(templateEntry)];
   const out = { [CATALOG_JSON]: JSON.stringify(catalog, null, 2) + '\n' };
   for (const t of templates) out[path.join(PAGES_DIR, `${t.id}.mdx`)] = templatePage(t);
   return out;

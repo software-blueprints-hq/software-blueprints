@@ -11,7 +11,6 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const yaml = require('js-yaml');
-const { TEMPLATES_DIR, templateIds, loadTemplate } = require('../bin/templates');
 const CATALOG_ENTRIES = require('../src/data/catalog.json').entries;
 
 const SUPPORTED_COMMANDS = ['add', 'init', 'list', 'ls', 'info'];
@@ -97,7 +96,7 @@ function validateCatalog(docsDir) {
   const problems = [];
   const root = path.resolve(__dirname, '..');
   const { entries } = JSON.parse(fs.readFileSync(path.join(root, 'src', 'data', 'catalog.json'), 'utf8'));
-  const KINDS = ['blueprint', 'component', 'tool', 'case-study', 'template'];
+  const KINDS = ['blueprint', 'component', 'tool', 'case-study', 'template', 'reference'];
   const ids = new Set();
   const names = new Map();
   for (const e of entries) {
@@ -119,7 +118,7 @@ function validateCatalog(docsDir) {
       if (e.url !== '/' + e.doc.replace(/\.mdx?$/, '')) problems.push(`${where}: url ${e.url} does not match doc ${e.doc}`);
     }
     // The site says "tests run in CI" for ciSuite entries, so it must match the suites this script runs.
-    const runsInCi = e.kind === 'template' || (Boolean(RUNNABLE_SUITES[e.id]) && TEST_BLUEPRINTS.includes(e.id));
+    const runsInCi = ['template', 'reference'].includes(e.kind) || (Boolean(RUNNABLE_SUITES[e.id]) && TEST_BLUEPRINTS.includes(e.id));
     if (Boolean(e.verification && e.verification.ciSuite) !== runsInCi) {
       problems.push(`${where}: verification.ciSuite must be ${runsInCi} to match RUNNABLE_SUITES`);
     }
@@ -331,58 +330,22 @@ try {
   console.log('  ✔ a missing source document fails without writing files.\n');
 }
 
-/** Everyday templates: installed files match their source, and each template's own test passes. */
-function testTemplates() {
-  console.log('▶ Step 1c: Installing everyday templates and running their tests...');
-  const cli = path.resolve(__dirname, '..', 'bin', 'cli.js');
-  const run = (cwd, ...args) => spawnSync(process.execPath, [cli, 'add', ...args], { cwd, encoding: 'utf8', input: '' });
-  const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-templates-'));
-  const check = (ok, message) => { if (!ok) throw new Error(message); };
-  try {
-    for (const id of templateIds()) {
-      const t = loadTemplate(id);
-      const project = path.join(sandbox, id, 'project');
-      fs.mkdirSync(project, { recursive: true });
+// 1c. Everyday templates and recipe pages, each with its own test
+console.log('▶ Step 1c: Installing everyday templates and running their tests...');
+if (spawnSync(process.execPath, [path.join(__dirname, 'test-templates.js')], { stdio: 'inherit' }).status !== 0) process.exit(1);
 
-      check(run(project, id, '--dry-run').status === 0 && fs.readdirSync(project).length === 0, `${id}: --dry-run must write nothing`);
-      const first = run(project, id);
-      check(first.status === 0, `${id}: install failed: ${first.stderr}`);
-      check(listFilesRecursive(project).sort().join() === t.files.map((f) => f.target).sort().join(), `${id}: installed files differ from the manifest`);
-      const matches = () => t.files.every((f) =>
-        fs.readFileSync(path.join(project, f.target)).equals(fs.readFileSync(path.join(TEMPLATES_DIR, id, 'files', f.source))));
-      check(matches(), `${id}: installed files are not identical to their source`);
-
-      // A file the user has changed is never replaced without being asked for.
-      const [mine, other] = t.files.map((f) => path.join(project, f.target));
-      fs.writeFileSync(mine, 'mine\n');
-      if (other) fs.rmSync(other);
-      const refused = run(project, id);
-      check(refused.status === 1 && (!other || !fs.existsSync(other)), `${id}: a conflict must fail and write nothing`);
-      check(run(project, id, '--skip-existing').status === 0 && fs.readFileSync(mine, 'utf8') === 'mine\n' && (!other || fs.existsSync(other)),
-        `${id}: --skip-existing must keep the user's file and add the rest`);
-      check(run(project, id, '--force').status === 0 && matches(), `${id}: --force must restore every file`);
-
-      const test = spawnSync(process.execPath, [path.join(TEMPLATES_DIR, id, 'test', 'test.js')], { cwd: project, encoding: 'utf8' });
-      check(test.status === 0, `${id}: test failed:\n${test.stdout}${test.stderr}`);
-      console.log(`  ✔ ${id}: ${test.stdout.trim().split('\n').join(', ')}`);
-
-      const age = Math.floor((Date.now() - Date.parse(t.reviewed)) / 86400000);
-      if (age > 90) console.log(`  ⚠ ${id}: last reviewed ${age} days ago. Check its versions and update "reviewed".`);
-    }
-    // A UI component lands in the project's own components folder.
-    const ui = path.join(sandbox, 'ui');
-    fs.mkdirSync(ui);
-    check(run(ui, 'ui-buttons').status === 0 && listFilesRecursive(ui).join() === 'components/ui/Buttons.tsx', 'ui-buttons must install to components/ui/');
-  } catch (err) {
-    console.error('  ❌', err.message);
-    process.exitCode = 1;
-  } finally {
-    fs.rmSync(sandbox, { recursive: true, force: true });
+// 1d. A UI component lands in the project's own components folder
+{
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-ui-'));
+  const { status } = spawnSync(process.execPath, [path.resolve('bin/cli.js'), 'add', 'ui-buttons'], { cwd: root, stdio: 'ignore' });
+  const files = listFilesRecursive(root).join();
+  fs.rmSync(root, { recursive: true, force: true });
+  if (status !== 0 || files !== 'components/ui/Buttons.tsx') {
+    console.error(`  ❌ ui-buttons must install to components/ui/, got: ${files}`);
+    process.exit(1);
   }
-  if (process.exitCode) process.exit();
-  console.log('');
+  console.log('  ✔ UI components install to components/ui/.\n');
 }
-testTemplates();
 
 // 2. Test scaffolding into an isolated temporary directory
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-cli-test-'));

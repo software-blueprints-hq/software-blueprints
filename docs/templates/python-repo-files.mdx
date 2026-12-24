@@ -1,0 +1,208 @@
+---
+# Generated from templates/python-repo-files/ by scripts/build-catalog.js. Edit the template, not this page.
+title: "Python Repository Files"
+description: "The files a Python repository needs on day one: .gitignore, .dockerignore, .gitattributes, .editorconfig and a pull request template."
+custom_edit_url: https://github.com/software-blueprints-hq/software-blueprints/tree/main/templates/python-repo-files
+---
+
+import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
+
+# Python Repository Files
+
+The files a Python repository needs on day one: .gitignore, .dockerignore, .gitattributes, .editorconfig and a pull request template.
+
+<BlueprintVerificationBadge blueprintId="python-repo-files" />
+
+## Add it to your project
+
+From your project folder, with this repository [cloned next to it](/docs/getting-started#2-copy-it-into-your-project):
+
+```bash
+node ../software-blueprints/bin/cli.js add python-repo-files --dry-run
+node ../software-blueprints/bin/cli.js add python-repo-files
+```
+
+The first command only shows what would change. The second writes the files, and asks before replacing any you already have.
+
+## When to use it
+
+Use it when you start a Python repository, or when an older one is missing some of these files.
+
+If you already have a `.gitignore`, install with `--skip-existing` and copy over the lines you want by hand. If the repository also has a JavaScript front end, combine this `.gitignore` with the one in [Node.js Repository Files](/docs/templates/node-repo-files).
+
+## What to change
+
+- **Package folders:** `/build/` and `/dist/` match only at the top of the repository, so a source folder such as `src/build/` stays in Git.
+- **Pull request checks:** replace the test command if you don't use uv and pytest.
+- **Lock file:** commit `uv.lock`, `poetry.lock` or your pinned `requirements.txt`. None of them is ignored.
+
+## If the repository already has commits
+
+Ignore rules don't affect files that Git already tracks. Untrack them once, for example:
+
+```bash
+git rm -r --cached .venv .env
+```
+
+A secret that was ever committed stays in the history, so replace it with a new one as well.
+
+## Files
+
+### `.gitignore`
+
+Keeps virtual environments, caches, build output and secrets out of Git.
+
+```gitignore title=".gitignore"
+# Virtual environments
+.venv/
+venv/
+
+# Python and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Test coverage
+.coverage
+.coverage.*
+htmlcov/
+
+# Package builds, only at the top of the repository
+/build/
+/dist/
+*.egg-info/
+
+# Environment files hold secrets. Commit .env.example with empty values instead.
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Editor and system files. Shared VS Code settings are kept.
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+```
+
+### `.dockerignore`
+
+Keeps the same things, plus Git history, out of Docker images.
+
+```gitignore title=".dockerignore"
+# Unlike .gitignore, a plain name here matches only at the top of the build folder.
+# **/ makes it match at any depth.
+
+# Created inside the image, so never copied from your machine
+**/.venv
+**/venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.ipynb_checkpoints
+**/.coverage
+**/.coverage.*
+**/htmlcov
+**/*.egg-info
+build
+dist
+
+# Secrets must not end up in an image layer
+**/.env
+**/.env.*
+!**/.env.example
+
+# Not needed to build the app
+.git
+.github
+.idea
+.vscode
+**/.DS_Store
+**/*.log
+Dockerfile*
+.dockerignore
+compose*.y*ml
+docker-compose*.y*ml
+```
+
+### `.gitattributes`
+
+Stores and checks out text with LF line endings on every system.
+
+```text title=".gitattributes"
+# Store and check out text files with LF, whatever each person's Git settings are.
+* text=auto eol=lf
+
+# Windows command files need CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# GitHub collapses this generated file in pull requests.
+uv.lock linguist-generated=true
+```
+
+### `.editorconfig`
+
+Gives every editor the same indentation and line endings.
+
+```ini title=".editorconfig"
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{yml,yaml,json,toml}]
+indent_size = 2
+
+# Two spaces at the end of a line are a line break in Markdown.
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{bat,cmd}]
+end_of_line = crlf
+
+# Make requires tabs.
+[Makefile]
+indent_style = tab
+```
+
+### `.github/pull_request_template.md`
+
+GitHub fills in new pull requests with this text.
+
+````markdown title=".github/pull_request_template.md"
+## What changed
+
+<!-- One or two sentences. Link the issue: Closes #123 -->
+
+## Why
+
+## How to check it
+
+```bash
+uv run pytest
+```
+
+## Before merging
+
+- [ ] Tests cover the change
+- [ ] Docs are updated, or no update is needed
+- [ ] No secrets or personal data in the diff
+````
+
+## Source and testing
+
+The [test](https://github.com/software-blueprints-hq/software-blueprints/blob/main/templates/python-repo-files/test/test.js) runs on every push, in a folder the command above has installed into. Last reviewed on 2026-12-24. Licence: MIT.

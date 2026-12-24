@@ -3073,6 +3073,82 @@
       }
     },
     {
+      "id": "compose-postgres-redis",
+      "kind": "template",
+      "title": "Local Postgres and Redis",
+      "shortTitle": "Local Postgres and Redis",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/compose-postgres-redis",
+      "summary": "A Docker Compose file that runs Postgres and Redis on your own computer for development, with health checks and data that survives a restart.",
+      "tags": [
+        "docker-compose",
+        "compose",
+        "postgres",
+        "redis",
+        "database",
+        "cache",
+        "local-development",
+        "healthcheck"
+      ],
+      "stack": [
+        "Docker Compose",
+        "PostgreSQL 18",
+        "Redis 8"
+      ],
+      "doc": "docs/templates/compose-postgres-redis.mdx",
+      "language": "YAML",
+      "aliases": [
+        "compose-postgres",
+        "compose-redis",
+        "local-database"
+      ],
+      "verification": {
+        "runtime": "Docker Compose",
+        "docker": "PostgreSQL 18, Redis 8",
+        "testSuite": "Starts both, stores data, recreates the containers and checks the data is still there",
+        "ciSuite": true
+      }
+    },
+    {
+      "id": "git-recipes",
+      "kind": "reference",
+      "title": "Git Recipes",
+      "shortTitle": "Git Recipes",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/git-recipes",
+      "summary": "Commands for everyday Git problems: undo a commit, rename a branch, move work to another branch, recover lost commits and find the change that broke something.",
+      "tags": [
+        "git",
+        "undo",
+        "reset",
+        "revert",
+        "amend",
+        "rebase",
+        "stash",
+        "reflog",
+        "bisect",
+        "branch",
+        "github"
+      ],
+      "stack": [
+        "Git"
+      ],
+      "doc": "docs/templates/git-recipes.mdx",
+      "language": "Shell",
+      "aliases": [
+        "git",
+        "git-cheatsheet"
+      ],
+      "verification": {
+        "runtime": "Git",
+        "docker": "None to run",
+        "testSuite": "Runs every command on this page in a real repository with a remote, and checks the result",
+        "ciSuite": true
+      }
+    },
+    {
       "id": "node-ci-workflow",
       "kind": "template",
       "title": "GitHub CI for Node.js",
@@ -3184,6 +3260,163 @@
         "gitattributes",
         "editorconfig",
         "pr-template"
+      ],
+      "verification": {
+        "runtime": "Git, Docker BuildKit",
+        "docker": "None to run",
+        "testSuite": "Real git and docker build commands check what is ignored, included and converted",
+        "ciSuite": true
+      }
+    },
+    {
+      "id": "postgres-recipes",
+      "kind": "reference",
+      "title": "Postgres SQL Recipes",
+      "shortTitle": "Postgres SQL Recipes",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/postgres-recipes",
+      "summary": "Queries for everyday Postgres work: latest row per group, insert or update, removing duplicates, fast paging, and finding slow or blocked queries.",
+      "tags": [
+        "sql",
+        "postgres",
+        "upsert",
+        "duplicates",
+        "pagination",
+        "window-functions",
+        "skip-locked",
+        "locks",
+        "index",
+        "cheatsheet"
+      ],
+      "stack": [
+        "PostgreSQL 18"
+      ],
+      "doc": "docs/templates/postgres-recipes.mdx",
+      "language": "SQL",
+      "aliases": [
+        "sql-recipes",
+        "sql-cheatsheet"
+      ],
+      "verification": {
+        "runtime": "PostgreSQL 18",
+        "docker": "PostgreSQL 18",
+        "testSuite": "Runs every query on this page on a real Postgres server, and checks the rows it returns",
+        "ciSuite": true
+      }
+    },
+    {
+      "id": "python-ci-workflow",
+      "kind": "template",
+      "title": "GitHub CI for Python",
+      "shortTitle": "GitHub CI for Python",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/python-ci-workflow",
+      "summary": "A small GitHub Actions workflow that installs, lints, checks formatting and tests a Python project on every pull request, plus weekly dependency updates.",
+      "tags": [
+        "github-actions",
+        "ci",
+        "workflow",
+        "lint",
+        "test",
+        "cache",
+        "dependabot",
+        "python",
+        "uv",
+        "ruff",
+        "pytest"
+      ],
+      "stack": [
+        "GitHub Actions",
+        "Dependabot",
+        "uv",
+        "Ruff",
+        "pytest"
+      ],
+      "doc": "docs/templates/python-ci-workflow.mdx",
+      "language": "YAML",
+      "aliases": [
+        "github-actions-python",
+        "python-ci"
+      ],
+      "verification": {
+        "runtime": "actionlint, uv, Python 3.14",
+        "docker": "None to run",
+        "testSuite": "actionlint checks the workflow, and its commands run on projects that should pass and fail",
+        "ciSuite": true
+      }
+    },
+    {
+      "id": "python-dockerfile",
+      "kind": "template",
+      "title": "Python Dockerfile",
+      "shortTitle": "Python Dockerfile",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/python-dockerfile",
+      "summary": "A multi-stage Dockerfile on a slim base image for a Python web service that uses uv. It runs without admin rights, has a health check and stops cleanly.",
+      "tags": [
+        "dockerfile",
+        "docker",
+        "container",
+        "multi-stage",
+        "non-root",
+        "healthcheck",
+        "python",
+        "uv",
+        "fastapi",
+        "uvicorn"
+      ],
+      "stack": [
+        "Python 3.14",
+        "uv",
+        "Docker",
+        "Debian slim"
+      ],
+      "doc": "docs/templates/python-dockerfile.mdx",
+      "language": "Python",
+      "aliases": [
+        "docker-python",
+        "fastapi-dockerfile"
+      ],
+      "verification": {
+        "runtime": "Docker BuildKit, Python 3.14",
+        "docker": "One container",
+        "testSuite": "Builds a sample app, starts it, and checks its health, user, contents and clean stop",
+        "ciSuite": true
+      }
+    },
+    {
+      "id": "python-repo-files",
+      "kind": "template",
+      "title": "Python Repository Files",
+      "shortTitle": "Python Repository Files",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/python-repo-files",
+      "summary": "The files a Python repository needs on day one: .gitignore, .dockerignore, .gitattributes, .editorconfig and a pull request template.",
+      "tags": [
+        "gitignore",
+        "dockerignore",
+        "gitattributes",
+        "editorconfig",
+        "pull-request-template",
+        "git",
+        "python",
+        "new-project"
+      ],
+      "stack": [
+        "Git",
+        "Docker",
+        "EditorConfig",
+        "GitHub"
+      ],
+      "doc": "docs/templates/python-repo-files.mdx",
+      "language": "Python",
+      "aliases": [
+        "python-gitignore",
+        "python-dockerignore"
       ],
       "verification": {
         "runtime": "Git, Docker BuildKit",

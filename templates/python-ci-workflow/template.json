@@ -1,0 +1,20 @@
+{
+  "title": "GitHub CI for Python",
+  "shortTitle": "GitHub CI for Python",
+  "summary": "A small GitHub Actions workflow that installs, lints, checks formatting and tests a Python project on every pull request, plus weekly dependency updates.",
+  "language": "YAML",
+  "tags": ["github-actions", "ci", "workflow", "lint", "test", "cache", "dependabot", "python", "uv", "ruff", "pytest"],
+  "stack": ["GitHub Actions", "Dependabot", "uv", "Ruff", "pytest"],
+  "aliases": ["github-actions-python", "python-ci"],
+  "license": "MIT",
+  "reviewed": "2026-12-24",
+  "files": [
+    { "source": "github/workflows/ci.yml", "target": ".github/workflows/ci.yml", "lang": "yaml", "about": "Runs on every pull request and every push to `main`." },
+    { "source": "github/dependabot.yml", "target": ".github/dependabot.yml", "lang": "yaml", "about": "Opens weekly pull requests that update Python packages and the pinned actions." }
+  ],
+  "verification": {
+    "runtime": "actionlint, uv, Python 3.14",
+    "docker": "None to run",
+    "testSuite": "actionlint checks the workflow, and its commands run on projects that should pass and fail"
+  }
+}

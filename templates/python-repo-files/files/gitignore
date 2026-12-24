@@ -1,0 +1,36 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Test coverage
+.coverage
+.coverage.*
+htmlcov/
+
+# Package builds, only at the top of the repository
+/build/
+/dist/
+*.egg-info/
+
+# Environment files hold secrets. Commit .env.example with empty values instead.
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Editor and system files. Shared VS Code settings are kept.
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json

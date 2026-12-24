@@ -1,21 +1,11 @@
 // Runs inside a project the CLI has just installed this template into.
 const assert = require('assert');
 const fs = require('fs');
-const path = require('path');
-const { execFileSync, execSync, spawnSync } = require('child_process');
+const { execSync, spawnSync } = require('child_process');
+const { assertSameFile, docker, dockerReady, fail, run, sleep } = require('../../../scripts/template-helpers');
 
-// Both templates install .dockerignore, so the two copies must stay the same.
-const shared = path.join(__dirname, '../../node-repo-files/files/dockerignore');
-assert(fs.readFileSync('.dockerignore').equals(fs.readFileSync(shared)), '.dockerignore must match node-repo-files');
-
-if (spawnSync('docker', ['info'], { stdio: 'ignore' }).status !== 0) {
-  if (process.env.CI && process.platform === 'linux') throw new Error('Docker is required in CI');
-  console.log('SKIPPED: Docker is not running');
-  process.exit(0);
-}
-
-const docker = (...args) => execFileSync('docker', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+assertSameFile('.dockerignore', 'node-repo-files/files/dockerignore');
+if (!dockerReady('image')) process.exit(0);
 
 // A sample service that does what README.md asks for: a build script, one runtime and one development package.
 fs.writeFileSync('package.json', JSON.stringify({
@@ -40,7 +30,7 @@ execSync('npm install --package-lock-only --no-audit --no-fund', { stdio: 'pipe'
 const name = `sb-node-dockerfile-${process.pid}`;
 (async () => {
   try {
-    execFileSync('docker', ['build', '-q', '-t', name, '.'], { stdio: 'pipe', env: { ...process.env, DOCKER_BUILDKIT: '1' } });
+    run('docker', ['build', '-q', '-t', name, '.'], { env: { ...process.env, DOCKER_BUILDKIT: '1' } });
     console.log('build ok');
 
     docker('run', '-d', '--name', name, '-p', '127.0.0.1::3000', name);
@@ -68,7 +58,4 @@ const name = `sb-node-dockerfile-${process.pid}`;
     spawnSync('docker', ['rm', '-f', name], { stdio: 'ignore' });
     spawnSync('docker', ['rmi', '-f', name], { stdio: 'ignore' });
   }
-})().catch((err) => {
-  console.error(err.stderr ? String(err.stderr) : err);
-  process.exitCode = 1;
-});
+})().catch(fail);

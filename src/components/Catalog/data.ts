@@ -5,7 +5,7 @@ import type { Verification } from '../verificationStatus';
 /** One entry of the master catalog (src/data/catalog.json) joined with its generated evidence. */
 export interface CatalogEntry {
   id: string;
-  kind: 'blueprint' | 'component' | 'tool' | 'case-study' | 'template';
+  kind: 'blueprint' | 'component' | 'tool' | 'case-study' | 'template' | 'reference';
   title: string;
   /** Sidebar and list label. Required for entries with a doc. */
   shortTitle?: string;

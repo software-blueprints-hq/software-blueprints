@@ -1,0 +1,17 @@
+{
+  "kind": "reference",
+  "title": "Postgres SQL Recipes",
+  "shortTitle": "Postgres SQL Recipes",
+  "summary": "Queries for everyday Postgres work: latest row per group, insert or update, removing duplicates, fast paging, and finding slow or blocked queries.",
+  "language": "SQL",
+  "tags": ["sql", "postgres", "upsert", "duplicates", "pagination", "window-functions", "skip-locked", "locks", "index", "cheatsheet"],
+  "stack": ["PostgreSQL 18"],
+  "aliases": ["sql-recipes", "sql-cheatsheet"],
+  "license": "MIT",
+  "reviewed": "2026-12-24",
+  "verification": {
+    "runtime": "PostgreSQL 18",
+    "docker": "PostgreSQL 18",
+    "testSuite": "Runs every query on this page on a real Postgres server, and checks the rows it returns"
+  }
+}

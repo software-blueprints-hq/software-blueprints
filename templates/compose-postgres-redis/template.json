@@ -1,0 +1,19 @@
+{
+  "title": "Local Postgres and Redis",
+  "shortTitle": "Local Postgres and Redis",
+  "summary": "A Docker Compose file that runs Postgres and Redis on your own computer for development, with health checks and data that survives a restart.",
+  "language": "YAML",
+  "tags": ["docker-compose", "compose", "postgres", "redis", "database", "cache", "local-development", "healthcheck"],
+  "stack": ["Docker Compose", "PostgreSQL 18", "Redis 8"],
+  "aliases": ["compose-postgres", "compose-redis", "local-database"],
+  "license": "MIT",
+  "reviewed": "2026-12-24",
+  "files": [
+    { "source": "compose.yaml", "target": "compose.yaml", "lang": "yaml", "about": "Docker Compose finds this file by its name, so the commands need no options." }
+  ],
+  "verification": {
+    "runtime": "Docker Compose",
+    "docker": "PostgreSQL 18, Redis 8",
+    "testSuite": "Starts both, stores data, recreates the containers and checks the data is still there"
+  }
+}

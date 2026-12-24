@@ -47,7 +47,9 @@ templates/<id>/
 1. Copy `templates/node-repo-files/` and change it. Store dotfiles without the dot (`files/gitignore`) and put the real name in `target`, because npm leaves some dotfiles out of packages.
 2. Write `test/test.js` so it uses the files for real, for example by building the Dockerfile. It runs in a new folder that the CLI has installed the template into.
 3. Copied something? Its licence must allow it. Set `license` and `source` (`name` and `url`), and keep any notice the licence requires.
-4. Run `node scripts/build-catalog.js --write`, then `npm run test:cli` and `npm run build`. Never edit `docs/templates/` or template entries in `catalog.json` by hand.
+4. Run `node scripts/build-catalog.js --write`, then `node scripts/test-templates.js <id>` to run just your test. Before you open a pull request, run `npm run test:cli` and `npm run build`. Never edit `docs/templates/` or template entries in `catalog.json` by hand.
+
+For a page of commands or queries with nothing to install, use `"kind": "reference"` and leave out `files`. Put each recipe under a `###` heading in `README.md`. The test must run the published code blocks themselves, one test per recipe, as `templates/git-recipes/` does.
 
 ---
 

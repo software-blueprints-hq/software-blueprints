@@ -143,6 +143,10 @@ function findPrimaryBlock(codeBlocks, filename) {
  * Returns their files as { target, content }, or null for a blueprint.
  */
 function projectFiles(id) {
+  const entry = CATALOG.find((e) => e.id === id);
+  if (entry && entry.kind === 'reference') {
+    throw new Error(`${entry.title} is a page to read, with nothing to install: ${path.resolve(__dirname, '..', 'templates', id, 'README.md')}`);
+  }
   if (TEMPLATE_MAP[id]) return templateFiles(loadTemplate(id));
   const meta = BLUEPRINT_MAP[id];
   if (!meta || meta.kind !== 'component') return null;
