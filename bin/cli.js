@@ -3,12 +3,13 @@
 /**
  * Software Blueprints CLI
  * Scaffolds production architectures, distributed systems, and UI components directly into your codebase.
- * Usage: npx software-blueprints add <blueprint-id>
+ * Usage: npx software-blueprints add <id>
  */
 
 const fs = require('fs');
 const path = require('path');
-const readline = require('readline');
+const readline = require('readline/promises');
+const { loadTemplate, templateFiles, planInstall, applyInstall } = require('./templates');
 
 // ANSI Terminal Colors
 const cyan = (text) => `\x1b[36m${text}\x1b[0m`;
@@ -26,12 +27,18 @@ const BLUEPRINT_MAP = Object.fromEntries(
     e.id,
     {
       name: e.cliName || e.title,
+      kind: e.kind,
       pillar: e.pillar,
       docPath: e.doc,
       dependencies: e.scaffold.dependencies,
       defaultFilename: e.scaffold.defaultFilename,
     },
   ])
+);
+
+// Small sets of real files (templates/<id>/) that install into the project root.
+const TEMPLATE_MAP = Object.fromEntries(
+  CATALOG.filter((e) => e.kind === 'template').map((e) => [e.id, { name: e.title, kind: e.kind, pillar: e.pillar, dependencies: [] }])
 );
 
 const ALIASES = Object.fromEntries(CATALOG.flatMap((e) => (e.aliases || []).map((alias) => [alias, e.id])));
@@ -47,24 +54,30 @@ ${cyan('╚═══════════════════════
 function printUsage() {
   printBannerImpl();
   console.log(`${bold('USAGE:')}
-  ${green('npx software-blueprints')} ${cyan('add')} <blueprint-id>
+  ${green('npx software-blueprints')} ${cyan('add')} <id> [options]
   ${green('npx software-blueprints')} ${cyan('list')}
-  ${green('npx software-blueprints')} ${cyan('info')} <blueprint-id>
+  ${green('npx software-blueprints')} ${cyan('info')} <id>
+
+${bold('OPTIONS')} ${dim('(templates and UI components, which install into your own folders)')}
+  --dry-run         Show what would be written, and write nothing
+  --skip-existing   Keep files you already have
+  --force           Overwrite files you already have
 
 ${bold('EXAMPLES:')}
   ${dim('$')} npx software-blueprints add sys-rate-limiter
   ${dim('$')} npx software-blueprints add agent-supervisor
   ${dim('$')} npx software-blueprints add ui-modals
+  ${dim('$')} npx software-blueprints add node-repo-files --dry-run
   ${dim('$')} npx software-blueprints add fullstack-multi-tenant
 `);
 }
 
 function listBlueprints() {
   printBannerImpl();
-  console.log(bold('AVAILABLE BLUEPRINTS:\n'));
+  console.log(bold('AVAILABLE BLUEPRINTS AND TEMPLATES:\n'));
 
   const grouped = {};
-  for (const [id, meta] of Object.entries(BLUEPRINT_MAP)) {
+  for (const [id, meta] of Object.entries({ ...TEMPLATE_MAP, ...BLUEPRINT_MAP })) {
     if (!grouped[meta.pillar]) grouped[meta.pillar] = [];
     grouped[meta.pillar].push({ id, ...meta });
   }
@@ -77,7 +90,7 @@ function listBlueprints() {
     console.log('');
   }
 
-  console.log(dim(`Scaffold any blueprint: npx software-blueprints add <id>\n`));
+  console.log(dim(`Add any of them: npx software-blueprints add <id>\n`));
 }
 
 /**
@@ -109,6 +122,74 @@ function extractCodeBlocks(markdownContent) {
     }
   }
   return blocks;
+}
+
+/** The code block that is the main file: the first matching the file's extension, else the first non-config block. */
+function findPrimaryBlock(codeBlocks, filename) {
+  const langs = {
+    '.tsx': ['tsx', 'typescript', 'ts'],
+    '.ts': ['tsx', 'typescript', 'ts'],
+    '.go': ['go', 'golang'],
+    '.py': ['python', 'py'],
+    '.java': ['java'],
+  }[path.extname(filename)] || [];
+  return codeBlocks.find((b) => langs.includes(b.lang))
+    || codeBlocks.find((b) => !['sql', 'yaml', 'yml'].includes(b.lang))
+    || codeBlocks[0];
+}
+
+/**
+ * Templates and UI components go into the user's own folders, not blueprints/<id>/.
+ * Returns their files as { target, content }, or null for a blueprint.
+ */
+function projectFiles(id) {
+  if (TEMPLATE_MAP[id]) return templateFiles(loadTemplate(id));
+  const meta = BLUEPRINT_MAP[id];
+  if (!meta || meta.kind !== 'component') return null;
+  const blocks = extractCodeBlocks(fs.readFileSync(path.resolve(__dirname, '..', meta.docPath), 'utf8'));
+  if (blocks.length === 0) throw new Error(`No code blocks found in ${meta.docPath}. Nothing was written.`);
+  const content = findPrimaryBlock(blocks, meta.defaultFilename).code + '\n';
+  return [{ target: `components/ui/${meta.defaultFilename}`, content }];
+}
+
+/** Install a template or component, asking before it changes a file that already exists. */
+async function addToProject(id, files, { root = process.cwd(), dryRun, onConflict } = {}) {
+  const meta = TEMPLATE_MAP[id] || BLUEPRINT_MAP[id];
+  printBannerImpl();
+  console.log(`${dim('Adding:')} ${bold(meta.name)} (${cyan(id)}) ${dim('to')} ${root}\n`);
+
+  const plan = planInstall(files, root);
+  const conflicts = plan.some((f) => f.state === 'conflict');
+  const labels = {
+    new: green('+ new      '),
+    same: dim('= unchanged'),
+    conflict: yellow({ skip: '- kept     ', overwrite: '! overwrite' }[onConflict] || '! differs  '),
+  };
+  for (const f of plan) console.log(`  ${labels[f.state]} ${f.target}`);
+  console.log('');
+  if (dryRun) {
+    console.log('Dry run: nothing was written.\n');
+    return;
+  }
+
+  if (conflicts && !onConflict && process.stdin.isTTY) {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    const answer = (await rl.question('Some files already exist and differ. [k]eep yours, [o]verwrite them or [c]ancel? ')).trim().toLowerCase();
+    rl.close();
+    if (/^k(eep)?$/.test(answer)) onConflict = 'skip';
+    else if (/^o(verwrite)?$/.test(answer)) onConflict = 'overwrite';
+    else {
+      console.log('Cancelled. Nothing was written.\n');
+      return;
+    }
+  }
+  if (conflicts && !onConflict) {
+    throw new Error('Some files already exist and differ. Nothing was written. Use --skip-existing to keep yours, or --force to overwrite them.');
+  }
+  const written = applyInstall(plan, onConflict);
+  console.log(`${green('✔')} Wrote ${written.length} file${written.length === 1 ? '' : 's'}.`);
+  if (meta.dependencies.length) console.log(`Install its dependencies: ${cyan(`npm install ${meta.dependencies.join(' ')}`)}`);
+  console.log('');
 }
 
 /**
@@ -149,9 +230,7 @@ function addBlueprint(blueprintId, { root = process.cwd(), quiet = false } = {})
   }
 
   // Target output directory in user project
-  const targetDir = meta.pillar === 'Frontend React'
-    ? path.join(root, 'components', 'ui')
-    : path.join(root, 'blueprints', resolvedId);
+  const targetDir = path.join(root, 'blueprints', resolvedId);
 
   // Fail before writing anything: a placeholder file reported as success would hide a broken package.
   const codeBlocks = docContent ? extractCodeBlocks(docContent) : [];
@@ -172,19 +251,7 @@ function addBlueprint(blueprintId, { root = process.cwd(), quiet = false } = {})
   if (docContent) {
     if (codeBlocks.length > 0) {
       // 1. Write primary implementation file
-      // Find the block that best matches the defaultFilename extension, or take the first non-sql, non-yaml block
-      const ext = path.extname(meta.defaultFilename).replace('.', '');
-      let primaryBlock = codeBlocks.find((b) => {
-        if (ext === 'tsx' || ext === 'ts') return b.lang === 'tsx' || b.lang === 'typescript' || b.lang === 'ts';
-        if (ext === 'go') return b.lang === 'go' || b.lang === 'golang';
-        if (ext === 'py') return b.lang === 'python' || b.lang === 'py';
-        if (ext === 'java') return b.lang === 'java';
-        return false;
-      });
-
-      if (!primaryBlock) {
-        primaryBlock = codeBlocks.find((b) => b.lang !== 'sql' && b.lang !== 'yaml' && b.lang !== 'yml') || codeBlocks[0];
-      }
+      const primaryBlock = findPrimaryBlock(codeBlocks, meta.defaultFilename);
 
       // A titled primary block is written under its own path in step 5, not duplicated as defaultFilename.
       if (!primaryBlock.title) {
@@ -291,8 +358,30 @@ function addBlueprint(blueprintId, { root = process.cwd(), quiet = false } = {})
 }
 
 // Main CLI Entry
-function main() {
-  const args = process.argv.slice(2);
+async function add(target, flags) {
+  const unknown = flags.find((f) => !['--dry-run', '--skip-existing', '--force', '-y', '--yes'].includes(f));
+  if (unknown) throw new Error(`Unknown option ${unknown}. Nothing was written.`);
+  if (flags.includes('--force') && flags.includes('--skip-existing')) throw new Error('Use --force or --skip-existing, not both.');
+  const id = ALIASES[target] || target;
+  const files = projectFiles(id);
+  if (!files) {
+    if (flags.some((f) => f.startsWith('--') && f !== '--yes')) {
+      throw new Error(`${flags.join(' ')} works only with templates and UI components. Nothing was written.`);
+    }
+    addBlueprint(target);
+    return;
+  }
+  await addToProject(id, files, {
+    dryRun: flags.includes('--dry-run'),
+    onConflict: flags.includes('--force') ? 'overwrite' : flags.includes('--skip-existing') ? 'skip' : undefined,
+  });
+}
+
+async function main() {
+  const argv = process.argv.slice(2);
+  const isFlag = (a) => a.startsWith('-') && a !== '--help' && a !== '-h';
+  const flags = argv.filter(isFlag);
+  const args = argv.filter((a) => !isFlag(a));
   const command = args[0];
   const target = args[1];
 
@@ -301,14 +390,14 @@ function main() {
   } else if (command === 'list' || command === 'ls') {
     listBlueprints();
   } else if ((command === 'add' || command === 'init') && target) {
-    addBlueprint(target);
+    await add(target, flags);
   } else if ((command === 'add' || command === 'init') && !target) {
     console.log(`\x1b[31mError:\x1b[0m Please specify a blueprint ID.\nExample: ${cyan('npx software-blueprints add sys-rate-limiter')}\n`);
     listBlueprints();
     process.exitCode = 1;
   } else if (command === 'info' && target) {
     const resolvedId = ALIASES[target] || target;
-    const meta = BLUEPRINT_MAP[resolvedId];
+    const meta = TEMPLATE_MAP[resolvedId] || BLUEPRINT_MAP[resolvedId];
     if (meta) {
       printBannerImpl();
       console.log(`${bold('Blueprint:')}    ${meta.name}`);
@@ -321,8 +410,8 @@ function main() {
     }
   } else {
     // If user directly typed a blueprint id like `npx software-blueprints sys-rate-limiter`
-    if (BLUEPRINT_MAP[command] || ALIASES[command]) {
-      addBlueprint(command);
+    if (BLUEPRINT_MAP[command] || TEMPLATE_MAP[command] || ALIASES[command]) {
+      await add(command, flags);
     } else {
       printUsage();
     }
@@ -330,7 +419,10 @@ function main() {
 }
 
 if (require.main === module) {
-  main();
+  main().catch((err) => {
+    console.error(`\x1b[31mError:\x1b[0m ${err.message}\n`);
+    process.exitCode = 1;
+  });
 }
 
-module.exports = { addBlueprint, extractCodeBlocks, BLUEPRINT_MAP, ALIASES, CATALOG };
+module.exports = { addBlueprint, projectFiles, extractCodeBlocks, BLUEPRINT_MAP, ALIASES, CATALOG };

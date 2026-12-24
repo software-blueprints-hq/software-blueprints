@@ -32,6 +32,25 @@ To preserve architectural integrity and avoid Docusaurus build breakages, you **
 
 ---
 
+## 🧩 Adding an Everyday Template
+
+A template is a small set of files people copy into a project they already have, such as a `.gitignore` or a CI workflow. It is stored as real files, and its page and catalog entry are generated:
+
+```text
+templates/<id>/
+├── template.json    title, summary, tags, licence, review date and the list of files
+├── README.md        when to use it and what to change (the hand-written part of the page)
+├── files/           the files, exactly as they are installed
+└── test/test.js     proves the files work
+```
+
+1. Copy `templates/node-repo-files/` and change it. Store dotfiles without the dot (`files/gitignore`) and put the real name in `target`, because npm leaves some dotfiles out of packages.
+2. Write `test/test.js` so it uses the files for real, for example by building the Dockerfile. It runs in a new folder that the CLI has installed the template into.
+3. Copied something? Its licence must allow it. Set `license` and `source` (`name` and `url`), and keep any notice the licence requires.
+4. Run `node scripts/build-catalog.js --write`, then `npm run test:cli` and `npm run build`. Never edit `docs/templates/` or template entries in `catalog.json` by hand.
+
+---
+
 ## ➕ Adding a Page
 
 1. Create the page: `docs/<area>/<name>/overview.md` for a blueprint, or `docs/frontend/react/<name>.mdx` for a UI component.

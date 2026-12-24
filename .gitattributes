@@ -1,0 +1,2 @@
+# Template files are installed exactly as stored, so they must keep LF endings on every system.
+templates/** text=auto eol=lf

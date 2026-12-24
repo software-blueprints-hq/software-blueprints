@@ -34,7 +34,7 @@ export default function BlueprintVerificationBadge({ blueprintId }: { blueprintI
             : status.label}
         </div>
         <div className={styles.blueprintId}>
-          Blueprint ID: <code>{entry.id}</code>
+          ID: <code>{entry.id}</code>
         </div>
       </div>
 

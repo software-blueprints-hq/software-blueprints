@@ -5,7 +5,7 @@ import type { Verification } from '../verificationStatus';
 /** One entry of the master catalog (src/data/catalog.json) joined with its generated evidence. */
 export interface CatalogEntry {
   id: string;
-  kind: 'blueprint' | 'component' | 'tool' | 'case-study';
+  kind: 'blueprint' | 'component' | 'tool' | 'case-study' | 'template';
   title: string;
   /** Sidebar and list label. Required for entries with a doc. */
   shortTitle?: string;
@@ -33,6 +33,7 @@ const INDEX = catalogIndex as Record<string, Partial<CatalogEntry>>;
 export const CATALOG: CatalogEntry[] = (catalog.entries as CatalogEntry[]).map((e) => ({ ...e, ...INDEX[e.id] }));
 
 export const AREAS: { id: string; label: string }[] = [
+  { id: 'templates', label: 'Everyday Templates' },
   { id: 'backend', label: 'Backend & Services' },
   { id: 'data', label: 'Data & Databases' },
   { id: 'devops', label: 'DevOps & Delivery' },

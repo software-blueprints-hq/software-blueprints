@@ -1,120 +1,103 @@
 {
   "ui-buttons": {
     "files": [
-      "Buttons.tsx",
-      "README.md"
+      "components/ui/Buttons.tsx"
     ],
     "command": "npx software-blueprints add ui-buttons"
   },
   "ui-modals": {
     "files": [
-      "Modals.tsx",
-      "README.md"
+      "components/ui/Modals.tsx"
     ],
     "command": "npx software-blueprints add ui-modals"
   },
   "ui-dropdowns": {
     "files": [
-      "Dropdowns.tsx",
-      "README.md"
+      "components/ui/Dropdowns.tsx"
     ],
     "command": "npx software-blueprints add ui-dropdowns"
   },
   "ui-inputs": {
     "files": [
-      "Inputs.tsx",
-      "README.md"
+      "components/ui/Inputs.tsx"
     ],
     "command": "npx software-blueprints add ui-inputs"
   },
   "ui-tables": {
     "files": [
-      "Data.tsx",
-      "README.md"
+      "components/ui/Data.tsx"
     ],
     "command": "npx software-blueprints add ui-tables"
   },
   "ui-cards": {
     "files": [
-      "Cards.tsx",
-      "README.md"
+      "components/ui/Cards.tsx"
     ],
     "command": "npx software-blueprints add ui-cards"
   },
   "ui-alerts": {
     "files": [
-      "Alerts.tsx",
-      "README.md"
+      "components/ui/Alerts.tsx"
     ],
     "command": "npx software-blueprints add ui-alerts"
   },
   "ui-navbars": {
     "files": [
-      "Navbars.tsx",
-      "README.md"
+      "components/ui/Navbars.tsx"
     ],
     "command": "npx software-blueprints add ui-navbars"
   },
   "ui-stats": {
     "files": [
-      "Dashboards.tsx",
-      "README.md"
+      "components/ui/Dashboards.tsx"
     ],
     "command": "npx software-blueprints add ui-stats"
   },
   "ui-hero": {
     "files": [
-      "Hero.tsx",
-      "README.md"
+      "components/ui/Hero.tsx"
     ],
     "command": "npx software-blueprints add ui-hero"
   },
   "ui-forms": {
     "files": [
-      "Forms.tsx",
-      "README.md"
+      "components/ui/Forms.tsx"
     ],
     "command": "npx software-blueprints add ui-forms"
   },
   "ui-footers": {
     "files": [
-      "Footers.tsx",
-      "README.md"
+      "components/ui/Footers.tsx"
     ],
     "command": "npx software-blueprints add ui-footers"
   },
   "ui-tabs": {
     "files": [
-      "README.md",
-      "Tabs.tsx"
+      "components/ui/Tabs.tsx"
     ],
     "command": "npx software-blueprints add ui-tabs"
   },
   "ui-badges": {
     "files": [
-      "Badges.tsx",
-      "README.md"
+      "components/ui/Badges.tsx"
     ],
     "command": "npx software-blueprints add ui-badges"
   },
   "ui-accordions": {
     "files": [
-      "Accordions.tsx",
-      "README.md"
+      "components/ui/Accordions.tsx"
     ],
     "command": "npx software-blueprints add ui-accordions"
   },
   "ui-tooltips": {
     "files": [
-      "README.md",
-      "Tooltips.tsx"
+      "components/ui/Tooltips.tsx"
     ],
     "command": "npx software-blueprints add ui-tooltips"
   },
   "ui-pagination": {
     "files": [
-      "Pagination.tsx",
-      "README.md"
+      "components/ui/Pagination.tsx"
     ],
     "command": "npx software-blueprints add ui-pagination"
   },
@@ -1164,5 +1147,15 @@
       "tempo/tempo.yaml"
     ],
     "command": "npx software-blueprints add devops-observability"
+  },
+  "node-repo-files": {
+    "files": [
+      ".dockerignore",
+      ".editorconfig",
+      ".gitattributes",
+      ".github/pull_request_template.md",
+      ".gitignore"
+    ],
+    "command": "npx software-blueprints add node-repo-files"
   }
 }

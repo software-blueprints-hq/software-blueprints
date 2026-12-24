@@ -145,7 +145,7 @@ export default function VerificationMatrix(): JSX.Element {
                 {item.lastVerified ? `Last checked by hand: ${item.lastVerified}` : ''}
               </span>
               <Link to={item.url} className={styles.viewLink}>
-                View Blueprint →
+                View page →
               </Link>
             </div>
           </div>

@@ -3071,6 +3071,48 @@
           "service": "obs-verify"
         }
       }
+    },
+    {
+      "id": "node-repo-files",
+      "kind": "template",
+      "title": "Node.js Repository Files",
+      "shortTitle": "Node.js Repository Files",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/node-repo-files",
+      "summary": "The files a Node.js or TypeScript repository needs on day one: .gitignore, .dockerignore, .gitattributes, .editorconfig and a pull request template.",
+      "tags": [
+        "gitignore",
+        "dockerignore",
+        "gitattributes",
+        "editorconfig",
+        "pull-request-template",
+        "git",
+        "node",
+        "typescript",
+        "new-project"
+      ],
+      "stack": [
+        "Git",
+        "Docker",
+        "EditorConfig",
+        "GitHub"
+      ],
+      "doc": "docs/templates/node-repo-files.mdx",
+      "language": "JavaScript",
+      "aliases": [
+        "gitignore",
+        "dockerignore",
+        "gitattributes",
+        "editorconfig",
+        "pr-template"
+      ],
+      "verification": {
+        "runtime": "Git, Docker BuildKit",
+        "docker": "None to run",
+        "testSuite": "Real git and docker build commands check what is ignored, included and converted",
+        "ciSuite": true
+      }
     }
   ]
 }

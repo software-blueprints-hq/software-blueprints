@@ -1,0 +1,187 @@
+---
+# Generated from templates/node-repo-files/ by scripts/build-catalog.js. Edit the template, not this page.
+title: "Node.js Repository Files"
+description: "The files a Node.js or TypeScript repository needs on day one: .gitignore, .dockerignore, .gitattributes, .editorconfig and a pull request template."
+custom_edit_url: https://github.com/software-blueprints-hq/software-blueprints/tree/main/templates/node-repo-files
+---
+
+import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
+
+# Node.js Repository Files
+
+The files a Node.js or TypeScript repository needs on day one: .gitignore, .dockerignore, .gitattributes, .editorconfig and a pull request template.
+
+<BlueprintVerificationBadge blueprintId="node-repo-files" />
+
+## Add it to your project
+
+From your project folder, with this repository [cloned next to it](/docs/getting-started#2-copy-it-into-your-project):
+
+```bash
+node ../software-blueprints/bin/cli.js add node-repo-files --dry-run
+node ../software-blueprints/bin/cli.js add node-repo-files
+```
+
+The first command only shows what would change. The second writes the files, and asks before replacing any you already have.
+
+## When to use it
+
+Use it when you start a Node.js or TypeScript repository, or when an older one is missing some of these files.
+
+If you already have a `.gitignore`, install with `--skip-existing` and copy over the lines you want by hand.
+
+## What to change
+
+- **Build folders:** `/dist/`, `/build/` and `/coverage/` match only at the top of the repository, so a source folder such as `src/build/` stays in Git. In a monorepo, remove the first slash to match them in every package. Do the same in `.dockerignore` by adding `**/` in front.
+- **Pull request checks:** replace the test command with your own.
+
+## If the repository already has commits
+
+Ignore rules don't affect files that Git already tracks. Untrack them once:
+
+```bash
+git rm -r --cached node_modules .env
+```
+
+A secret that was ever committed stays in the history, so replace it with a new one as well.
+
+To convert files that were committed with Windows line endings:
+
+```bash
+git add --renormalize .
+```
+
+## Files
+
+### `.gitignore`
+
+Keeps dependencies, build output and secrets out of Git.
+
+```gitignore title=".gitignore"
+# Dependencies
+node_modules/
+
+# Build output, only at the top of the repository
+/dist/
+/build/
+/coverage/
+*.tsbuildinfo
+
+# Environment files hold secrets. Commit .env.example with empty values instead.
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Editor and system files. Shared VS Code settings are kept.
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+```
+
+### `.dockerignore`
+
+Keeps the same things, plus Git history, out of Docker images.
+
+```gitignore title=".dockerignore"
+# Unlike .gitignore, a plain name here matches only at the top of the build folder.
+# **/ makes it match at any depth.
+
+# Installed or built inside the image, so never copied from your machine
+**/node_modules
+dist
+build
+coverage
+
+# Secrets must not end up in an image layer
+**/.env
+**/.env.*
+!**/.env.example
+
+# Not needed to build the app
+.git
+.github
+.idea
+.vscode
+**/.DS_Store
+**/*.log
+Dockerfile*
+.dockerignore
+compose*.y*ml
+docker-compose*.y*ml
+```
+
+### `.gitattributes`
+
+Stores and checks out text with LF line endings on every system.
+
+```text title=".gitattributes"
+# Store and check out text files with LF, whatever each person's Git settings are.
+* text=auto eol=lf
+
+# Windows command files need CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# GitHub collapses this generated file in pull requests.
+package-lock.json linguist-generated=true
+```
+
+### `.editorconfig`
+
+Gives every editor the same indentation and line endings.
+
+```ini title=".editorconfig"
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Two spaces at the end of a line are a line break in Markdown.
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{bat,cmd}]
+end_of_line = crlf
+
+# Make requires tabs.
+[Makefile]
+indent_style = tab
+```
+
+### `.github/pull_request_template.md`
+
+GitHub fills in new pull requests with this text.
+
+````markdown title=".github/pull_request_template.md"
+## What changed
+
+<!-- One or two sentences. Link the issue: Closes #123 -->
+
+## Why
+
+## How to check it
+
+```bash
+npm test
+```
+
+## Before merging
+
+- [ ] Tests cover the change
+- [ ] Docs are updated, or no update is needed
+- [ ] No secrets or personal data in the diff
+````
+
+## Source and testing
+
+The [test](https://github.com/software-blueprints-hq/software-blueprints/blob/main/templates/node-repo-files/test/test.js) runs on every push, in a folder the command above has installed into. Files last reviewed on 2026-12-24. Licence: MIT.

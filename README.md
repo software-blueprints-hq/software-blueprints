@@ -29,7 +29,7 @@ Run `node scripts/build-catalog.js` for the current totals. A score measures com
 
 ## ⚡ CLI Scaffolder
 
-The CLI is not published to npm yet, so run it from a clone. It writes into the folder you run it from, under `blueprints/<id>/`:
+The CLI is not published to npm yet, so run it from a clone. It writes into the folder you run it from: blueprints go under `blueprints/<id>/`, UI components under `components/ui/`, and everyday templates into the project root. It asks before replacing a file you already have in those last two.
 
 ```bash
 git clone https://github.com/software-blueprints-hq/software-blueprints.git
@@ -41,6 +41,10 @@ node ../software-blueprints/bin/cli.js list
 node ../software-blueprints/bin/cli.js add backend-rest-api
 node ../software-blueprints/bin/cli.js add sys-circuit-breaker
 node ../software-blueprints/bin/cli.js add ui-modals
+
+# Preview an everyday template, then add it
+node ../software-blueprints/bin/cli.js add node-repo-files --dry-run
+node ../software-blueprints/bin/cli.js add node-repo-files
 ```
 
 ---

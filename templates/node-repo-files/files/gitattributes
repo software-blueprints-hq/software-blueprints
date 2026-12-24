@@ -1,0 +1,9 @@
+# Store and check out text files with LF, whatever each person's Git settings are.
+* text=auto eol=lf
+
+# Windows command files need CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# GitHub collapses this generated file in pull requests.
+package-lock.json linguist-generated=true
