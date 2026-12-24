@@ -1,0 +1,20 @@
+{
+  "title": "GitHub CI for Node.js",
+  "shortTitle": "GitHub CI for Node.js",
+  "summary": "A small GitHub Actions workflow that installs, lints, builds and tests a Node.js project on every pull request, plus weekly dependency updates.",
+  "language": "YAML",
+  "tags": ["github-actions", "ci", "workflow", "lint", "test", "cache", "dependabot", "node", "typescript", "npm"],
+  "stack": ["GitHub Actions", "Dependabot", "Node.js 26 LTS"],
+  "aliases": ["github-actions-node", "node-ci", "dependabot"],
+  "license": "MIT",
+  "reviewed": "2026-12-24",
+  "files": [
+    { "source": "github/workflows/ci.yml", "target": ".github/workflows/ci.yml", "lang": "yaml", "about": "Runs on every pull request and every push to `main`." },
+    { "source": "github/dependabot.yml", "target": ".github/dependabot.yml", "lang": "yaml", "about": "Opens weekly pull requests that update npm packages and the pinned actions." }
+  ],
+  "verification": {
+    "runtime": "actionlint, Node.js",
+    "docker": "None to run",
+    "testSuite": "actionlint checks the workflow, and its commands run on projects that should pass and fail"
+  }
+}

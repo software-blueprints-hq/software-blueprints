@@ -1,0 +1,129 @@
+---
+# Generated from templates/node-dockerfile/ by scripts/build-catalog.js. Edit the template, not this page.
+title: "Node.js Dockerfile"
+description: "A multi-stage Dockerfile on a slim base image for a Node.js or TypeScript service. It runs without admin rights, has a health check and stops cleanly."
+custom_edit_url: https://github.com/software-blueprints-hq/software-blueprints/tree/main/templates/node-dockerfile
+---
+
+import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
+
+# Node.js Dockerfile
+
+A multi-stage Dockerfile on a slim base image for a Node.js or TypeScript service. It runs without admin rights, has a health check and stops cleanly.
+
+<BlueprintVerificationBadge blueprintId="node-dockerfile" />
+
+## Add it to your project
+
+From your project folder, with this repository [cloned next to it](/docs/getting-started#2-copy-it-into-your-project):
+
+```bash
+node ../software-blueprints/bin/cli.js add node-dockerfile --dry-run
+node ../software-blueprints/bin/cli.js add node-dockerfile
+```
+
+The first command only shows what would change. The second writes the files, and asks before replacing any you already have.
+
+## When to use it
+
+Use it for a web service or worker written in JavaScript or TypeScript that uses npm.
+
+Don't use it as it is for Next.js, which has its own output format, or for a monorepo, where the build needs files from several packages.
+
+## What your project needs
+
+- A `package-lock.json`. `npm ci` stops without one.
+- At least one runtime dependency. Without any, delete the `node_modules` copy line.
+- A server that listens on the `PORT` variable and answers `GET /health` with status 200.
+- A `SIGTERM` handler, so that stopping the container finishes open requests:
+
+```js
+process.on('SIGTERM', () => server.close(() => process.exit(0)));
+```
+
+## What to change
+
+- **Output folder and start file:** the Dockerfile expects a `build` script that writes `dist/server.js`. If you have no build step, change both `dist` paths to your source folder, such as `src`.
+- **No web server:** for a worker, delete the `EXPOSE` and `HEALTHCHECK` lines.
+- **Kubernetes:** it ignores `HEALTHCHECK`, so set its own probes. See [Health Checks & Graceful Shutdown](/docs/devops/graceful-shutdown/overview).
+
+## Build and run it
+
+```bash
+docker build -t my-app .
+docker run --rm -p 3000:3000 my-app
+```
+
+Pass secrets when the container starts, for example with `--env-file .env`. Never copy them into the image.
+
+## Files
+
+### `Dockerfile`
+
+Builds the app in one stage and copies only the result into the final image.
+
+```docker title="Dockerfile"
+# One place to change the Node.js version
+FROM node:26.15.1-trixie-slim AS base
+WORKDIR /app
+
+# Build stage: install everything, compile, then remove development packages
+FROM base AS build
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci
+COPY . .
+RUN npm run build --if-present && npm prune --omit=dev
+
+# Final image: only what the app needs to run
+FROM base
+ENV NODE_ENV=production PORT=3000
+COPY --from=build /app/package.json ./
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+
+# The node user comes with the image and has no admin rights
+USER node
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --start-interval=1s \
+  CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.PORT}/health`).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+
+# Start node directly, not through npm, so it receives the stop signal
+CMD ["node", "dist/server.js"]
+```
+
+### `.dockerignore`
+
+Keeps secrets, Git history and local packages out of the build. It is the same file as in Node.js Repository Files.
+
+```gitignore title=".dockerignore"
+# Unlike .gitignore, a plain name here matches only at the top of the build folder.
+# **/ makes it match at any depth.
+
+# Installed or built inside the image, so never copied from your machine
+**/node_modules
+dist
+build
+coverage
+
+# Secrets must not end up in an image layer
+**/.env
+**/.env.*
+!**/.env.example
+
+# Not needed to build the app
+.git
+.github
+.idea
+.vscode
+**/.DS_Store
+**/*.log
+Dockerfile*
+.dockerignore
+compose*.y*ml
+docker-compose*.y*ml
+```
+
+## Source and testing
+
+The [test](https://github.com/software-blueprints-hq/software-blueprints/blob/main/templates/node-dockerfile/test/test.js) runs on every push, in a folder the command above has installed into. Files last reviewed on 2026-12-24. Licence: MIT.

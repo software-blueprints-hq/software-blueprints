@@ -17,6 +17,14 @@ interface PillarCard {
 
 const PILLARS: PillarCard[] = [
   {
+    id: 'templates',
+    area: 'templates',
+    title: 'Everyday Templates',
+    icon: '📄',
+    description: 'Small, tested files to copy straight into a project you already have. Each one is tested on every push.',
+    highlights: ['Dockerfile', 'GitHub Actions CI', '.gitignore', 'Dependabot', 'Pull Request Template'],
+  },
+  {
     id: 'ai-agents',
     area: 'ai-agents',
     title: 'AI Agents & Autonomous Loops',
@@ -100,6 +108,7 @@ const PILLARS: PillarCard[] = [
 
 const CATEGORIES = [
   { key: 'all', label: 'All Areas' },
+  { key: 'templates', label: '📄 Templates' },
   { key: 'ai-agents', label: '🤖 AI Agents' },
   { key: 'rag', label: '🧠 RAG Systems' },
   { key: 'ml', label: '🔬 ML & Deep Learning' },
@@ -115,12 +124,14 @@ const CATEGORIES = [
 // Every number on this page is computed from the catalog. Do not type counts in by hand.
 const BLUEPRINTS = CATALOG.filter((e) => e.kind === 'blueprint');
 const COMPONENTS = CATALOG.filter((e) => e.kind === 'component');
+const TEMPLATES = CATALOG.filter((e) => e.kind === 'template');
+const BLUEPRINT_AREAS = new Set(BLUEPRINTS.map((e) => e.area)).size;
 const FLAGSHIPS = BLUEPRINTS.filter((e) => e.tier === 'Flagship');
 const CI_TESTED = BLUEPRINTS.filter((e) => e.verification?.ciSuite);
 
 function countLabel(area: string): string {
   const entries = CATALOG.filter((e) => e.area === area);
-  const noun = entries[0]?.kind === 'component' ? 'Component' : 'Blueprint';
+  const noun = { component: 'Component', template: 'Template' }[entries[0]?.kind as string] ?? 'Blueprint';
   return `${entries.length} ${noun}${entries.length === 1 ? '' : 's'}`;
 }
 
@@ -187,7 +198,7 @@ export default function Home(): JSX.Element {
             <div className={styles.statCard}>
               <div className={styles.statNumber}>{BLUEPRINTS.length}</div>
               <div className={styles.statLabel}>Blueprints</div>
-              <p className={styles.statSub}>Across {PILLARS.length - 1} areas, plus {COMPONENTS.length} React components.</p>
+              <p className={styles.statSub}>Across {BLUEPRINT_AREAS} areas, plus {TEMPLATES.length} everyday templates and {COMPONENTS.length} React components.</p>
             </div>
             <div className={styles.statCard}>
               <div className={styles.statNumber}>{FLAGSHIPS.length}</div>

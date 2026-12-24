@@ -3073,6 +3073,84 @@
       }
     },
     {
+      "id": "node-ci-workflow",
+      "kind": "template",
+      "title": "GitHub CI for Node.js",
+      "shortTitle": "GitHub CI for Node.js",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/node-ci-workflow",
+      "summary": "A small GitHub Actions workflow that installs, lints, builds and tests a Node.js project on every pull request, plus weekly dependency updates.",
+      "tags": [
+        "github-actions",
+        "ci",
+        "workflow",
+        "lint",
+        "test",
+        "cache",
+        "dependabot",
+        "node",
+        "typescript",
+        "npm"
+      ],
+      "stack": [
+        "GitHub Actions",
+        "Dependabot",
+        "Node.js 26 LTS"
+      ],
+      "doc": "docs/templates/node-ci-workflow.mdx",
+      "language": "YAML",
+      "aliases": [
+        "github-actions-node",
+        "node-ci",
+        "dependabot"
+      ],
+      "verification": {
+        "runtime": "actionlint, Node.js",
+        "docker": "None to run",
+        "testSuite": "actionlint checks the workflow, and its commands run on projects that should pass and fail",
+        "ciSuite": true
+      }
+    },
+    {
+      "id": "node-dockerfile",
+      "kind": "template",
+      "title": "Node.js Dockerfile",
+      "shortTitle": "Node.js Dockerfile",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/node-dockerfile",
+      "summary": "A multi-stage Dockerfile on a slim base image for a Node.js or TypeScript service. It runs without admin rights, has a health check and stops cleanly.",
+      "tags": [
+        "dockerfile",
+        "docker",
+        "container",
+        "multi-stage",
+        "non-root",
+        "healthcheck",
+        "node",
+        "typescript",
+        "npm"
+      ],
+      "stack": [
+        "Node.js 26 LTS",
+        "Docker",
+        "Debian slim"
+      ],
+      "doc": "docs/templates/node-dockerfile.mdx",
+      "language": "JavaScript",
+      "aliases": [
+        "dockerfile",
+        "docker-node"
+      ],
+      "verification": {
+        "runtime": "Docker BuildKit, Node.js 26",
+        "docker": "One container",
+        "testSuite": "Builds a sample app, starts it, and checks its health, user, contents and clean stop",
+        "ciSuite": true
+      }
+    },
+    {
       "id": "node-repo-files",
       "kind": "template",
       "title": "Node.js Repository Files",

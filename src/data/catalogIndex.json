@@ -1148,6 +1148,20 @@
     ],
     "command": "npx software-blueprints add devops-observability"
   },
+  "node-ci-workflow": {
+    "files": [
+      ".github/dependabot.yml",
+      ".github/workflows/ci.yml"
+    ],
+    "command": "npx software-blueprints add node-ci-workflow"
+  },
+  "node-dockerfile": {
+    "files": [
+      ".dockerignore",
+      "Dockerfile"
+    ],
+    "command": "npx software-blueprints add node-dockerfile"
+  },
   "node-repo-files": {
     "files": [
       ".dockerignore",

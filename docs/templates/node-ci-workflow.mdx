@@ -1,0 +1,117 @@
+---
+# Generated from templates/node-ci-workflow/ by scripts/build-catalog.js. Edit the template, not this page.
+title: "GitHub CI for Node.js"
+description: "A small GitHub Actions workflow that installs, lints, builds and tests a Node.js project on every pull request, plus weekly dependency updates."
+custom_edit_url: https://github.com/software-blueprints-hq/software-blueprints/tree/main/templates/node-ci-workflow
+---
+
+import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
+
+# GitHub CI for Node.js
+
+A small GitHub Actions workflow that installs, lints, builds and tests a Node.js project on every pull request, plus weekly dependency updates.
+
+<BlueprintVerificationBadge blueprintId="node-ci-workflow" />
+
+## Add it to your project
+
+From your project folder, with this repository [cloned next to it](/docs/getting-started#2-copy-it-into-your-project):
+
+```bash
+node ../software-blueprints/bin/cli.js add node-ci-workflow --dry-run
+node ../software-blueprints/bin/cli.js add node-ci-workflow
+```
+
+The first command only shows what would change. The second writes the files, and asks before replacing any you already have.
+
+## When to use it
+
+Use it for a Node.js or TypeScript project on GitHub that uses npm and has a `package-lock.json`.
+
+If you also need image builds, security scans and deployments, see the [CI/CD Pipeline](/docs/devops/cicd-pipeline/overview) blueprint.
+
+## What to change
+
+- **Scripts:** the workflow runs `lint` and `build` only if your `package.json` has them. It always runs `test`, and fails if that script is missing.
+- **Branch:** change `main` if your default branch has another name.
+- **Node.js version:** use the version you run in production. A library should test several versions with a matrix.
+- **Dockerfile:** if you have one, add a third block to `dependabot.yml` with `package-ecosystem: docker` to keep its base image current.
+
+## Require it before merging
+
+The workflow only reports a result. To block a merge when it fails, open **Settings → Rules → Rulesets** on GitHub, add a rule for `main`, and require the `test` status check.
+
+## Files
+
+### `.github/workflows/ci.yml`
+
+Runs on every pull request and every push to `main`.
+
+```yaml title=".github/workflows/ci.yml"
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The job can read the code and nothing else.
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the run it replaces.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Actions are pinned to a commit, because a version tag can be moved. Dependabot updates them.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run lint --if-present
+      - run: npm run build --if-present
+      - run: npm test
+```
+
+### `.github/dependabot.yml`
+
+Opens weekly pull requests that update npm packages and the pinned actions.
+
+```yaml title=".github/dependabot.yml"
+version: 2
+updates:
+  # Keeps the pinned actions in the workflows current
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # One pull request for small npm updates; major versions come separately
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week, so a broken or malicious release can be found first
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+```
+
+## Source and testing
+
+The [test](https://github.com/software-blueprints-hq/software-blueprints/blob/main/templates/node-ci-workflow/test/test.js) runs on every push, in a folder the command above has installed into. Files last reviewed on 2026-12-24. Licence: MIT.
