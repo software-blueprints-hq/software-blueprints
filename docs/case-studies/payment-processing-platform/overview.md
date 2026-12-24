@@ -1,14 +1,14 @@
 ---
 sidebar_position: 1
-title: "Case Study: Resilient Global Payment Processing Platform"
+title: "Resilient Global Payment Processing Platform"
 description: "End-to-end production architecture: Integrating API Gateways, Distributed Rate Limiters, Idempotent Ledgers, Outbox CDC, and Kafka DLQ for Stripe/Adyen-scale financial processing."
 ---
 
 import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
-# Case Study: Resilient Global Payment Processing Platform
+# Resilient Global Payment Processing Platform
 
-:::note[Reference design]
+:::note[Reference design, not a tested blueprint]
 
 This page describes how several blueprints fit together. The combined system has not been built or load-tested in this repository, so treat its throughput and latency figures as design targets.
 
@@ -16,7 +16,7 @@ This page describes how several blueprints fit together. The combined system has
 
 In financial engineering, processing digital payments across global borders is one of the most demanding systems problems in computer science. When millions of customers attempt checkouts simultaneously, the platform must guarantee **zero double-charges**, **mathematically conserved balance sheets**, **sub-200ms P99 responsiveness**, and **graceful survival when upstream acquiring banks fail**.
 
-This case study synthesizes five core Software Blueprints into a unified payment platform design:
+This design combines five core Software Blueprints into a unified payment platform design:
 1. **Cloud-Native API Gateway** (Edge TLS 1.3, cryptographic JWT validation)
 2. **Two-Tier Distributed Rate Limiter** (Redis sliding-window + local LRU negative cache)
 3. **Idempotent Double-Entry Ledger** (PostgreSQL 16, deterministic lock ordering, immutability)

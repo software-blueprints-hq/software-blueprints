@@ -80,7 +80,7 @@ export const ARCHITECTURAL_COMPARISONS: ArchitecturalComparison[] = [
       { dimension: 'Replayability', optionA: 'Limited by available RAM', optionB: 'Long-term immutable event log' },
     ],
     verdict: 'Use Redis Streams for fast internal microservice messaging and task fleets. Use Kafka for enterprise event backbones, audit logs, and analytics pipelines.',
-    relatedBlueprintIds: ['backend-go-fiber', 'sys-outbox-cdc'],
+    relatedBlueprintIds: ['sys-outbox-cdc'],
   },
   {
     id: 'outbox-vs-2pc',
@@ -112,7 +112,7 @@ export const ARCHITECTURAL_COMPARISONS: ArchitecturalComparison[] = [
       { dimension: 'Compile Times', optionA: 'Instant (< 2 seconds)', optionB: 'Longer (Monomorphization, macro expansion)' },
     ],
     verdict: 'Choose Go for standard B2B SaaS microservices and rapid team iteration. Choose Rust for core hot-path proxies, financial matching engines, and edge gateways.',
-    relatedBlueprintIds: ['backend-go-fiber', 'backend-rust-axum'],
+    relatedBlueprintIds: ['backend-go-clean-ddd', 'backend-rust-axum'],
   },
   {
     id: 'vector-vs-hybrid',
@@ -256,7 +256,7 @@ export const ARCHITECTURAL_COMPARISONS: ArchitecturalComparison[] = [
       { dimension: 'Concurrency Model', optionA: 'Goroutines (M:N preemptive scheduler)', optionB: 'Asyncio event loop (single-threaded cooperations)' },
     ],
     verdict: 'Use FastAPI for AI/LLM-adjacent apps and rapid Python prototyping. Use Go for high-throughput edge proxies, telemetry ingestion, and core transactional services.',
-    relatedBlueprintIds: ['backend-go-fiber', 'backend-python-fastapi-async'],
+    relatedBlueprintIds: ['backend-go-clean-ddd', 'backend-python-fastapi-async'],
   },
   {
     id: 'grpc-vs-rest',
@@ -363,9 +363,9 @@ export const ARCHITECTURAL_EXPLANATIONS: ConceptExplanation[] = [
 
   // --- Backend Blueprints ---
   {
-    keywords: ['golang', 'go microservices', 'go fiber', 'goroutine', 'fasthttp'],
-    explanation: 'Go Fiber leverages fasthttp for zero-allocation routing, paired with Redis Streams consumer groups for resilient at-least-once asynchronous message delivery and isolated PostgreSQL database-per-service.',
-    targetBlueprintId: 'backend-go-fiber',
+    keywords: ['golang', 'go microservices', 'goroutine'],
+    explanation: 'For a Go service, start with the clean architecture blueprint: business rules in plain Go, with the database and HTTP layers around them.',
+    targetBlueprintId: 'backend-go-clean-ddd',
   },
   {
     keywords: ['clean architecture', 'go ddd', 'domain driven design', 'hexagonal', 'ports and adapters', 'go architecture'],
@@ -375,7 +375,7 @@ export const ARCHITECTURAL_EXPLANATIONS: ConceptExplanation[] = [
   {
     keywords: ['worker pool', 'go worker pool', 'goroutine pool', 'backpressure', 'bounded channel', 'concurrency pool'],
     explanation: 'Spawning unmetered goroutines causes OOM under traffic surges. Bounded worker pools utilize fixed worker fleets over buffered channels with non-blocking backpressure rejection (HTTP 429) and panic isolation to protect host memory.',
-    targetBlueprintId: 'backend-go-worker-pool',
+    targetBlueprintId: 'devops-graceful-shutdown',
   },
   {
     keywords: ['fastapi', 'asyncpg', 'python async', 'uvloop', 'pydantic v2', 'async microservice'],
@@ -472,7 +472,7 @@ export const ARCHITECTURAL_EXPLANATIONS: ConceptExplanation[] = [
   {
     keywords: ['rag eval', 'rag triad', 'faithfulness', 'context relevance', 'answer relevance', 'mrr', 'hit rate'],
     explanation: 'Evaluating RAG requires isolating retrieval from generation using the RAG Triad: Context Relevance (query vs retrieved chunks), Groundedness/Faithfulness (chunks vs generated answer), and Answer Relevance (query vs answer), benchmarked via HitRate@K and Mean Reciprocal Rank (MRR).',
-    targetBlueprintId: 'rag-evals',
+    targetBlueprintId: 'llm-evals',
   },
   {
     keywords: ['multimodal rag', 'vision rag', 'colpali', 'pdf parsing', 'chart parsing', 'infographics'],
@@ -507,7 +507,7 @@ export const ARCHITECTURAL_EXPLANATIONS: ConceptExplanation[] = [
   {
     keywords: ['red teaming', 'jailbreak', 'llm benchmarks', 'mmlu', 'gsm8k', 'humaneval', 'safety evaluation'],
     explanation: 'Production LLMs require empirical validation against reasoning benchmarks (MMLU for knowledge, GSM8K for math, HumanEval for code) to detect catastrophic forgetting, paired with automated adversarial jailbreak probes to verify refusal safety compliance.',
-    targetBlueprintId: 'ml-redteam',
+    targetBlueprintId: 'llm-evals',
   },
   {
     keywords: ['multi agent', 'supervisor', 'langgraph', 'subagent', 'agent team', 'hierarchical'],
@@ -522,7 +522,7 @@ export const ARCHITECTURAL_EXPLANATIONS: ConceptExplanation[] = [
   {
     keywords: ['human in the loop', 'hitl', 'approval gate', 'interrupt', 'checkpoint', 'resume state'],
     explanation: 'Autonomous agents must not execute high-impact mutations (refunding money, deleting accounts) without oversight. Human-in-the-Loop architectures pause state graphs before destructive actions (`interrupt_before`), persist checkpoints to PostgreSQL, and resume upon human approval.',
-    targetBlueprintId: 'agent-hitl',
+    targetBlueprintId: 'agent-supervisor',
   },
   {
     keywords: ['agent memory', 'episodic memory', 'sliding window', 'semantic memory', 'session store'],
@@ -537,12 +537,12 @@ export const ARCHITECTURAL_EXPLANATIONS: ConceptExplanation[] = [
   {
     keywords: ['agent evals', 'trajectory evaluation', 'llm judge', 'golden dataset', 'agent testing'],
     explanation: 'Testing agents requires checking both answer quality and trajectory correctness. Production CI harnesses run deterministic assertions (step budgets, forbidden tools) alongside LLM-as-a-Judge rubrics over golden test datasets.',
-    targetBlueprintId: 'agent-evals',
+    targetBlueprintId: 'llm-evals',
   },
   {
     keywords: ['streaming agent', 'sse', 'server sent events', 'real time agent', 'tool status cards'],
     explanation: 'Agents can take 10-30 seconds to reason and call tools. Server-Sent Events (SSE) stream incremental tokens alongside typed tool status events (`tool_start`, `tool_end`), rendering collapsible visual progress cards on the frontend.',
-    targetBlueprintId: 'agent-streaming-ui',
+    targetBlueprintId: 'agent-rag-harness',
   },
   {
     keywords: ['prompt injection', 'guardrails', 'tool rbac', 'pii masking', 'secret leak'],
@@ -572,7 +572,7 @@ export const ARCHITECTURAL_EXPLANATIONS: ConceptExplanation[] = [
   {
     keywords: ['websockets', 'crdt', 'yjs', 'realtime', 'collaboration', 'presence', 'multiplayer'],
     explanation: 'Multiplayer editing requires strong eventual consistency without centralized lock bottlenecks. Yjs CRDTs allow peer-to-peer and offline editing that merges automatically over WebSockets and Redis pub/sub backplanes.',
-    targetBlueprintId: 'fullstack-websockets',
+    targetBlueprintId: 'case-collaborative-editor',
   },
   {
     keywords: ['ephemeral preview', 'database branching', 'neon', 'supabase', 'playwright', 'cicd'],
@@ -580,9 +580,9 @@ export const ARCHITECTURAL_EXPLANATIONS: ConceptExplanation[] = [
     targetBlueprintId: 'devops-cicd-pipeline',
   },
   {
-    keywords: ['go fiber', 'redis streams', 'event driven', 'microservices', 'fasthttp'],
-    explanation: 'Go Fiber leverages `fasthttp` for ultra-low memory allocations, paired with Redis Streams consumer groups for resilient at-least-once asynchronous message delivery and isolated PostgreSQL database-per-service.',
-    targetBlueprintId: 'backend-go-fiber',
+    keywords: ['redis streams', 'event driven', 'consumer group'],
+    explanation: 'Write the event to an outbox table in the same transaction as the business change. A relay then publishes it to Redis Streams or Kafka. Consumers acknowledge an event after handling it, so events can arrive twice but are not lost.',
+    targetBlueprintId: 'sys-outbox-cdc',
   },
   {
     keywords: ['django', 'celery', 'drf', 'pgbouncer', 'gunicorn'],
@@ -715,10 +715,10 @@ export const ARCHITECTURAL_EXPLANATIONS: ConceptExplanation[] = [
     explanation: 'Software Blueprints adheres to a rigorous 12-section technical standard: 1. Overview, 2. Architecture & Lifecycle, 3. Technology Decisions & Tradeoffs, 4. Database Design & DDL, 5. Production Implementation, 6. Scalability & Sizing, 7. Failure Engineering, 8. Security & Auth, 9. Observability & SLOs, 10. Deployment & CI/CD, 11. Testing & Load Verification, 12. Engineering Decisions (ADRs).',
     targetBlueprintId: 'sys-rate-limiter',
   },
-  // --- Case Studies Explanations ---
+  // --- Reference designs ---
   {
-    keywords: ['case study', 'case studies', 'production case studies', 'system design case study'],
-    explanation: 'Our Production Case Studies synthesize multiple standalone blueprints into end-to-end architectures: 1. Global Payment Processing Platform (Gateway + 50k RPS Rate Limiting + ACID Ledger + Outbox CDC), 2. Multi-Tenant GenAI Agent Platform (FastAPI + pgvector RRF + vLLM + RLS), and 3. Event-Driven E-Commerce Platform (Flash-sale Redis reservation + Go Clean Architecture + Kafka + Sharded Postgres).',
+    keywords: ['reference design', 'reference designs', 'case study', 'case studies', 'production case studies', 'system design case study'],
+    explanation: 'The reference designs show how several blueprints fit together. The combined systems have not been built or load-tested here: 1. Global Payment Processing Platform (Gateway + 50k RPS Rate Limiting + ACID Ledger + Outbox CDC), 2. Multi-Tenant GenAI Agent Platform (FastAPI + pgvector RRF + vLLM + RLS), and 3. Event-Driven E-Commerce Platform (Flash-sale Redis reservation + Go Clean Architecture + Kafka + Sharded Postgres).',
     targetBlueprintId: 'case-study-payments',
   },
   {

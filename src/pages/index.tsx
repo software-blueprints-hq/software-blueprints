@@ -61,8 +61,8 @@ const PILLARS: PillarCard[] = [
     area: 'backend',
     title: 'Backend & Distributed Services',
     icon: '⚙️',
-    description: 'Polyglot high-throughput microservices: Go Fiber with Redis Streams, Django Celery, Spring Boot 3 Virtual Threads, Rust Axum, and gRPC HTTP/2.',
-    highlights: ['Go Fiber & Redis Streams', 'Django 5 & Celery', 'Spring Boot Virtual Threads', 'Rust Axum', 'gRPC Proto3'],
+    description: 'Polyglot high-throughput microservices: Go clean architecture, Django Celery, Spring Boot 3 Virtual Threads, Rust Axum, and gRPC HTTP/2.',
+    highlights: ['Go Clean Architecture', 'Django 5 & Celery', 'Spring Boot Virtual Threads', 'Rust Axum', 'gRPC Proto3'],
   },
   {
     id: 'data',
@@ -93,8 +93,8 @@ const PILLARS: PillarCard[] = [
     area: 'full-stack',
     title: 'Full-Stack Web Architectures',
     icon: '⚡',
-    description: 'Web applications: Next.js 15 RSC + Drizzle ORM, PostgreSQL RLS multi-tenancy, Stripe webhook ledgers, and realtime CRDTs.',
-    highlights: ['Next.js 15 & Drizzle', 'Multi-Tenant Postgres RLS', 'Stripe Webhook Ledger', 'Yjs CRDTs'],
+    description: 'Web applications: Next.js 15 RSC + Drizzle ORM, PostgreSQL RLS multi-tenancy, and Stripe webhook ledgers.',
+    highlights: ['Next.js 15 & Drizzle', 'Multi-Tenant Postgres RLS', 'Stripe Webhook Ledger'],
   },
   {
     id: 'frontend',

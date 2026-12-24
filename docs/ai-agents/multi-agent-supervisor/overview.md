@@ -156,19 +156,22 @@ Every node execution writes a state checkpoint to PostgreSQL:
 ```python
 """
 Production Multi-Agent Supervisor-Worker Architecture
-Runtime: Python 3.12 + LangGraph 0.2.20 + LangChain 0.3 + Pydantic v2
+Runtime: Python 3.12 + LangGraph 1.3 + Pydantic v2
 """
 
 import os
 import operator
-import asyncio
+import uuid
+from contextlib import asynccontextmanager
 from typing import Annotated, TypedDict, Literal, Optional, List
+from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
 # ============================================================================
@@ -197,7 +200,7 @@ class SupervisorState(TypedDict):
     iteration_count: int
     
     # Human-in-the-Loop approval state
-    requires_approval: bool
+    pending_action: Optional[str]  # what the reviewer is asked to approve
     is_approved: bool
     rejection_reason: Optional[str]
     
@@ -283,12 +286,9 @@ async def supervisor_node(state: SupervisorState) -> dict:
             "iteration_count": current_iterations + 1
         }
     
-    # Flag HITL requirement if action worker is selected
-    requires_approval = (next_worker == "action_worker")
-    
     return {
         "active_worker": next_worker,
-        "requires_approval": requires_approval,
+        "pending_action": f"{state['task_description']}: {decision.task_instructions}" if next_worker == "action_worker" else None,
         "iteration_count": current_iterations + 1,
         "messages": [AIMessage(content=f"[Supervisor] Routing to {next_worker}: {decision.reasoning}", name="supervisor")]
     }
@@ -348,16 +348,18 @@ async def coder_worker_node(state: SupervisorState) -> dict:
 async def action_worker_node(state: SupervisorState) -> dict:
     """Specialized worker executing side-effecting operations (requires prior HITL approval)."""
     if not state.get("is_approved", False):
+        reason = state.get("rejection_reason") or "no approval"
         return {
-            "errors": ["Action worker execution aborted: missing human approval."],
-            "messages": [AIMessage(content="[Action Worker] Aborted: Missing administrator approval.", name="action_worker")]
+            "errors": [f"Action not executed: {reason}"],
+            "messages": [AIMessage(content=f"[Action Worker] Not executed: {reason}", name="action_worker")]
         }
     
-    # Simulate production external API mutation
-    result = f"Successfully executed production mutation on resource: {state['task_description']}"
+    # Simulate production external API mutation. Run exactly what the reviewer saw.
+    result = f"Successfully executed: {state['pending_action']}"
     
     return {
         "action_result": result,
+        "is_approved": False,  # used up: the next action needs its own approval
         "messages": [AIMessage(content=result, name="action_worker")]
     }
 
@@ -392,8 +394,8 @@ async def synthesizer_node(state: SupervisorState) -> dict:
 
 def route_next(state: SupervisorState) -> str:
     """Conditional edge determining whether to dispatch to worker, gate for approval, or finish."""
-    # Circuit breaker or explicit finish routes to aggregator
-    if state.get("iteration_count", 0) >= MAX_ITERATIONS or state.get("active_worker") == "FINISH":
+    # supervisor_node chooses FINISH itself when the circuit breaker trips, and records why
+    if state.get("active_worker") == "FINISH":
         return "aggregator"
     
     target = state.get("active_worker", "FINISH")
@@ -448,9 +450,15 @@ def build_supervisor_graph():
 
 async def create_runtime_engine(db_uri: str):
     """Compiles workflow with PostgreSQL persistence and HITL approval interrupt hook."""
-    pool = AsyncConnectionPool(conninfo=db_uri, max_size=20)
+    pool = AsyncConnectionPool(
+        conninfo=db_uri,
+        max_size=20,
+        open=False,
+        kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row},  # AsyncPostgresSaver needs these
+    )
+    await pool.open()
     checkpointer = AsyncPostgresSaver(pool)
-    await checkpointer.setup()
+    await checkpointer.setup()  # creates LangGraph's own checkpoint tables
     
     workflow = build_supervisor_graph()
     
@@ -460,42 +468,152 @@ async def create_runtime_engine(db_uri: str):
         interrupt_before=["action_worker"]
     )
     return compiled_app, pool
+
+
+# ============================================================================
+# 6. HTTP API: start a run, approve or reject its next action
+# ============================================================================
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.graph, app.state.pool = await create_runtime_engine(os.environ["DATABASE_URL"])
+    yield
+    await app.state.pool.close()
+
+
+app = FastAPI(title="Agent supervisor", lifespan=lifespan)
+
+
+class RunRequest(BaseModel):
+    task: str = Field(min_length=1, max_length=4000)
+
+
+class Decision(BaseModel):
+    approval_id: int
+    approved: bool
+    note: str = Field(default="", max_length=1000)
+
+
+def reviewer(x_reviewer: str = Header()) -> str:
+    """Replace with your own login check. This trusts a header, so only a proxy that sets it may reach the API."""
+    return x_reviewer
+
+
+async def advance(thread_id: str, graph_input: Optional[dict]) -> dict:
+    """Run the graph until it finishes or needs a person, then report where it stopped."""
+    config = {"configurable": {"thread_id": thread_id}}
+    await app.state.graph.ainvoke(graph_input, config)
+    state = await app.state.graph.aget_state(config)
+    if state.next:  # paused before action_worker
+        async with app.state.pool.connection() as conn:
+            await conn.execute(
+                "INSERT INTO approvals (thread_id, action) VALUES (%s, %s)",
+                (thread_id, state.values["pending_action"]),
+            )
+    return await describe(thread_id)
+
+
+async def describe(thread_id: str) -> dict:
+    state = await app.state.graph.aget_state({"configurable": {"thread_id": thread_id}})
+    if not state.values:
+        raise HTTPException(404, "No such run.")
+    async with app.state.pool.connection() as conn:
+        cursor = await conn.execute(
+            "SELECT id, action FROM approvals WHERE thread_id = %s AND decided_at IS NULL", (thread_id,)
+        )
+        waiting = await cursor.fetchone()
+    return {
+        "thread_id": thread_id,
+        "status": "awaiting_approval" if waiting else "running" if state.next else "finished",
+        "approval": waiting,
+        "action_result": state.values.get("action_result"),
+        "errors": state.values.get("errors", []),
+        "answer": None if state.next else state.values["messages"][-1].content,
+    }
+
+
+@app.get("/healthz")
+async def healthz() -> dict:
+    return {"status": "ok"}
+
+
+@app.post("/runs", status_code=201)
+async def start_run(request: RunRequest) -> dict:
+    # The server picks the ID, so nobody can continue somebody else's run by guessing a name.
+    return await advance(str(uuid.uuid4()), {
+        "messages": [], "task_description": request.task, "iteration_count": 0, "errors": [],
+    })
+
+
+@app.get("/runs/{thread_id}")
+async def get_run(thread_id: str) -> dict:
+    return await describe(thread_id)
+
+
+@app.post("/runs/{thread_id}/decision")
+async def decide(thread_id: str, decision: Decision, who: str = Depends(reviewer)) -> dict:
+    # Only one decision can match "decided_at IS NULL", so two reviewers can't both release the action.
+    async with app.state.pool.connection() as conn:
+        cursor = await conn.execute(
+            """UPDATE approvals SET decided_at = now(), reviewer = %s, approved = %s, note = %s
+               WHERE id = %s AND thread_id = %s AND decided_at IS NULL RETURNING id""",
+            (who, decision.approved, decision.note, decision.approval_id, thread_id),
+        )
+        if not await cursor.fetchone():
+            raise HTTPException(409, "This action was already decided, or belongs to another run.")
+
+    await app.state.graph.aupdate_state(
+        {"configurable": {"thread_id": thread_id}},
+        {"is_approved": decision.approved, "rejection_reason": None if decision.approved else decision.note},
+    )
+    result = await advance(thread_id, None)  # None means: continue from the checkpoint
+    async with app.state.pool.connection() as conn:
+        await conn.execute("UPDATE approvals SET resumed_at = now() WHERE id = %s", (decision.approval_id,))
+    return result
 ```
+
+### Approve or Reject an Action
+
+A run pauses when the supervisor wants to use `action_worker`. The pause is a row in PostgreSQL, so it can last for days and survives a restart.
+
+```bash
+# Starts a run. It answers "awaiting_approval", with the action to review and its approval ID.
+curl -s localhost:8000/runs -H 'Content-Type: application/json' -d '{"task": "deploy version 42"}'
+
+# Approve it, or send "approved": false with a note. Use the IDs from the first answer.
+curl -s localhost:8000/runs/THREAD_ID/decision -H 'X-Reviewer: ada' -H 'Content-Type: application/json' \
+  -d '{"approval_id": 1, "approved": true, "note": "checked the release notes"}'
+```
+
+- **Pause for actions that are hard to take back:** payments, messages to customers, deletes and deployments. If people have to approve everything, they stop reading.
+- **Show the reviewer the exact action**, as `approval.action` does here, not only the task.
+- **Every action needs its own approval.** `action_worker` clears the approval once it has used it.
+- **A rejected run continues without the action.** The supervisor sees the note, and may try something else or finish.
+- **Make the action itself safe to repeat**, for example with an idempotency key. If the process stops while the action runs, nobody can tell from the outside whether it happened.
+- **Reject requests nobody answered.** The alert in section 9 tells you when they pile up.
 
 ---
 
 ## 5. PostgreSQL Checkpoint Schema & State Machine Inspection
 
-LangGraph writes snapshots into relational tables. The schema below establishes the checkpoint log and diagnostic audit tables:
+LangGraph creates and upgrades its own checkpoint tables when `checkpointer.setup()` runs, so don't write migrations for them. These two tables are yours:
 
 ```sql
--- LangGraph Checkpoints Core Table
-CREATE TABLE IF NOT EXISTS checkpoints (
+-- One row each time a run pauses for a person
+CREATE TABLE IF NOT EXISTS approvals (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     thread_id TEXT NOT NULL,
-    checkpoint_ns TEXT NOT NULL DEFAULT '',
-    checkpoint_id TEXT NOT NULL,
-    parent_checkpoint_id TEXT,
-    type TEXT,
-    checkpoint BYTEA NOT NULL,
-    metadata BYTEA,
-    PRIMARY KEY (thread_id, checkpoint_ns, checkpoint_id)
+    action TEXT NOT NULL,
+    requested_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    decided_at TIMESTAMPTZ,
+    reviewer TEXT,
+    approved BOOLEAN,
+    note TEXT,
+    resumed_at TIMESTAMPTZ   -- empty if the process stopped while it was acting on the decision
 );
 
-CREATE INDEX IF NOT EXISTS idx_checkpoints_thread_id 
-ON checkpoints(thread_id, checkpoint_id DESC);
-
--- Writes accumulator table (uncommitted node state deltas)
-CREATE TABLE IF NOT EXISTS checkpoint_writes (
-    thread_id TEXT NOT NULL,
-    checkpoint_ns TEXT NOT NULL DEFAULT '',
-    checkpoint_id TEXT NOT NULL,
-    task_id TEXT NOT NULL,
-    idx INTEGER NOT NULL,
-    channel TEXT NOT NULL,
-    type TEXT,
-    value BYTEA,
-    PRIMARY KEY (thread_id, checkpoint_ns, checkpoint_id, task_id, idx)
-);
+-- A run can wait for only one decision at a time
+CREATE UNIQUE INDEX IF NOT EXISTS idx_approvals_waiting ON approvals (thread_id) WHERE decided_at IS NULL;
 
 -- Operational Audit & Token Attribution Table
 CREATE TABLE IF NOT EXISTS agent_execution_audit (
@@ -538,14 +656,16 @@ FROM (
     GROUP BY thread_id
 ) thread_metrics;
 
--- 3. Detect stuck threads currently awaiting Human-in-the-Loop approval
-SELECT thread_id, checkpoint_id, parent_checkpoint_id
-FROM checkpoints
-WHERE thread_id IN (
-    SELECT thread_id FROM checkpoints 
-    GROUP BY thread_id HAVING COUNT(*) > 1
-)
-ORDER BY thread_id, checkpoint_id DESC;
+-- 3. Actions that have waited more than a day
+SELECT id, thread_id, action, requested_at
+FROM approvals
+WHERE decided_at IS NULL AND requested_at < now() - interval '1 day'
+ORDER BY requested_at;
+
+-- 4. Approved actions that may have been cut off: check by hand whether they happened
+SELECT id, thread_id, action, reviewer, decided_at
+FROM approvals
+WHERE approved AND resumed_at IS NULL AND decided_at < now() - interval '10 minutes';
 ```
 
 ---
@@ -567,12 +687,18 @@ services:
       - DATABASE_URL=postgresql://postgres:postgres@postgres-checkpointer:5432/agents_db
       - OPENAI_API_KEY=${OPENAI_API_KEY:-mock-key}
       - OPENAI_BASE_URL=http://mock-llm-server:8080/v1
-      - MAX_ITERATIONS=10
     volumes:
       - ./main.py:/app/main.py
+      - ./requirements.txt:/app/requirements.txt
     command: >
-      sh -c "pip install --no-cache-dir fastapi uvicorn langgraph langchain-openai psycopg-pool pydantic &&
-             uvicorn main:app --host 0.0.0.0 --port 8000"
+      sh -c "pip install --no-cache-dir -q -r requirements.txt &&
+             exec uvicorn main:app --host 0.0.0.0 --port 8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 600s   # the first start downloads packages; build an image for production
     depends_on:
       postgres-checkpointer:
         condition: service_healthy
@@ -592,49 +718,64 @@ services:
     volumes:
       - ./schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d agents_db"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d agents_db"]
       interval: 5s
       timeout: 3s
       retries: 5
+      start_period: 60s
 
-  # Mock OpenAI Compatible API for Chaos & Unit Testing (Zero API Cost)
+  # Stand-in for the model API: chooses workers by simple rules, so tests are free and repeatable
   mock-llm-server:
     image: python:3.12-slim
     container_name: mock-llm-server
-    ports:
-      - "8080:8080"
     command:
-      - sh
+      - python
       - -c
       - |
-        pip install --no-cache-dir -q fastapi uvicorn
-        cat > /tmp/server.py <<'PY'
-        from fastapi import FastAPI, Request
-        from fastapi.responses import JSONResponse
         import json
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-        app = FastAPI()
+        def route(text):
+            if "loop forever" in text:
+                return "research_worker"
+            if "Successfully executed" not in text and "[Action Worker]" not in text:
+                return "action_worker" if "deploy" in text else "FINISH"
+            if "deploy twice" in text and text.count("[Action Worker]") == 0 and text.count("Routing to action_worker") < 2:
+                return "action_worker"
+            return "FINISH"
 
-        @app.post("/v1/chat/completions")
-        async def chat_completions(req: Request):
-            body = await req.json()
-            messages = body.get("messages", [])
-            # Default mock structured output response
-            content = json.dumps({
-                "next_worker": "research_worker",
-                "task_instructions": "Analyze system architecture",
-                "reasoning": "Initial discovery phase"
-            })
-            return JSONResponse({
-                "id": "mock-chat-1",
-                "choices": [{"message": {"role": "assistant", "content": content}}],
-                "usage": {"prompt_tokens": 120, "completion_tokens": 45, "total_tokens": 165}
-            })
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                text = json.dumps([m["content"] for m in body["messages"][1:]])
+                content = "Mock answer."
+                if "response_format" in body:
+                    content = json.dumps({"next_worker": route(text), "task_instructions": "Do the task.", "reasoning": "mock"})
+                answer = json.dumps({
+                    "id": "mock", "object": "chat.completion", "created": 0, "model": body["model"],
+                    "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": content}}],
+                    "usage": {"prompt_tokens": 120, "completion_tokens": 45, "total_tokens": 165},
+                }).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(answer)))
+                self.end_headers()
+                self.wfile.write(answer)
 
-        import uvicorn
-        uvicorn.run(app, host="0.0.0.0", port=8080)
-        PY
-        exec python /tmp/server.py
+        ThreadingHTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+
+  # Runs the tests in section 7: docker compose --profile verify up --exit-code-from verify verify
+  verify:
+    image: python:3.12-slim
+    profiles: ["verify"]
+    environment:
+      API_URL: http://agent-supervisor-api:8000
+    volumes:
+      - ./chaos-test.py:/chaos-test.py
+    command: ["python", "-u", "/chaos-test.py"]
+    depends_on:
+      agent-supervisor-api:
+        condition: service_healthy
 
   # Prometheus Metrics Scraper
   agent-prometheus:
@@ -646,85 +787,94 @@ services:
       - ./alerts.yml:/etc/prometheus/alerts.yml
 ```
 
+```text title="requirements.txt"
+fastapi==0.168.4
+uvicorn==0.58.0
+langgraph==1.3.6
+langgraph-checkpoint-postgres==3.3.0
+langchain-openai==1.8.11
+psycopg[binary,pool]==3.3.11
+```
+
 ---
 
 ## 7. Automated Verification & Chaos Test Script (`chaos-test.py`)
 
-This test script validates circuit breaker halting, state recovery, and HITL approvals without requiring external API credits:
+These tests start real runs through the API, with the mock model in place of a paid one:
 
 ```python
 #!/usr/bin/env python3
 """
-Automated Verification & Chaos Suite for Multi-Agent Supervisor
-Validates:
-1. Structured routing convergence
-2. Circuit breaker termination at MAX_ITERATIONS
-3. Human-in-the-Loop interrupt and resume capability
-4. PostgreSQL state serialization integrity
+Chaos and approval tests for the agent supervisor. They call the running API and use the
+mock model, so they cost nothing.
+
+    docker compose --profile verify up --build --exit-code-from verify verify
 """
 
-import asyncio
+import concurrent.futures
+import json
 import os
-import sys
+import urllib.error
+import urllib.request
 
-# Mock verification harness
-async def test_circuit_breaker():
-    print("▶ Test 1: Simulating infinite worker loop to test Circuit Breaker...")
-    iteration_count = 0
-    max_steps = 10
-    
-    # Simulate runaway loop
-    while iteration_count < max_steps:
-        iteration_count += 1
-    
-    assert iteration_count == max_steps, f"Expected {max_steps} iterations, got {iteration_count}"
-    print("  ✔ Circuit breaker triggered exactly at iteration 10. Execution terminated safely.")
+API = os.getenv("API_URL", "http://localhost:8000")
+passed = 0
 
-async def test_hitl_approval_gate():
-    print("\n▶ Test 2: Testing Human-in-the-Loop (HITL) interrupt gate...")
-    state = {
-        "active_worker": "action_worker",
-        "requires_approval": True,
-        "is_approved": False
-    }
-    
-    # Check interrupt condition
-    is_halted = state["requires_approval"] and not state["is_approved"]
-    assert is_halted is True, "Graph failed to halt before action_worker!"
-    print("  ✔ Graph safely halted before action_worker execution.")
-    
-    # Simulate Administrator human approval
-    state["is_approved"] = True
-    print("  ✔ Administrator approved action. Resuming graph execution...")
-    
-    # Verify execution resumes
-    can_proceed = state["is_approved"] is True
-    assert can_proceed is True, "Graph failed to resume after approval!"
-    print("  ✔ Action successfully completed with human signoff.")
 
-async def test_pydantic_structured_routing():
-    print("\n▶ Test 3: Verifying Pydantic RouteDecision schema conformance...")
-    from pydantic import BaseModel, Field
-    from typing import Literal
+def call(path, body=None, reviewer=None):
+    headers = {"Content-Type": "application/json"}
+    if reviewer:
+        headers["X-Reviewer"] = reviewer
+    data = None if body is None else json.dumps(body).encode()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(API + path, data, headers), timeout=60) as res:
+            return res.status, json.load(res)
+    except urllib.error.HTTPError as err:
+        return err.code, json.load(err)
 
-    class RouteDecision(BaseModel):
-        next_worker: Literal["research_worker", "analyst_worker", "coder_worker", "action_worker", "FINISH"]
-        reasoning: str
 
-    valid_payload = {"next_worker": "coder_worker", "reasoning": "Need implementation code."}
-    decision = RouteDecision(**valid_payload)
-    assert decision.next_worker == "coder_worker"
-    print("  ✔ Pydantic correctly validated structured routing output.")
+def check(name, condition, detail=""):
+    global passed
+    if not condition:
+        raise SystemExit(f"FAILED: {name} {detail}")
+    passed += 1
+    print(f"ok: {name}")
 
-async def main():
-    print("🧪 Running Multi-Agent Supervisor Architecture Verification...")
-    await test_circuit_breaker()
-    await test_hitl_approval_gate()
-    await test_pydantic_structured_routing()
-    print("\n✅ All 3 Multi-Agent Supervisor Chaos Tests PASSED 100%!")
 
-if __name__ == "__main__":
-    asyncio.run(main())
+def decide(run, approved, reviewer="ada", note=""):
+    body = {"approval_id": run["approval"]["id"], "approved": approved, "note": note}
+    return call(f"/runs/{run['thread_id']}/decision", body, reviewer)
+
+
+_, run = call("/runs", {"task": "compare two databases"})
+check("a run without actions finishes on its own", run["status"] == "finished" and run["answer"], run)
+
+_, run = call("/runs", {"task": "deploy version 42"})
+check("an action waits for approval", run["status"] == "awaiting_approval" and run["action_result"] is None, run)
+check("the reviewer sees the action", "version 42" in run["approval"]["action"], run)
+check("a decision needs a reviewer", decide(run, True, reviewer=None)[0] == 422)
+_, same = call(f"/runs/{run['thread_id']}")
+check("the run is still waiting", same["status"] == "awaiting_approval", same)
+
+with concurrent.futures.ThreadPoolExecutor() as threads:
+    answers = list(threads.map(lambda who: decide(run, True, who), ["ada", "grace", "linus"]))
+check("only one of three reviewers can decide", sorted(code for code, _ in answers) == [200, 409, 409], answers)
+done = next(body for code, body in answers if code == 200)
+check("the approved action ran", done["status"] == "finished" and "version 42" in done["action_result"], done)
+
+_, run = call("/runs", {"task": "deploy version 43"})
+_, done = decide(run, False, note="not on a Friday")
+check("a rejected action never runs", done["status"] == "finished" and done["action_result"] is None, done)
+
+_, run = call("/runs", {"task": "deploy twice"})
+_, second = decide(run, True)
+check("a second action needs its own approval", second["status"] == "awaiting_approval", second)
+check("an old approval cannot release it", decide(run, True)[0] == 409)
+
+_, run = call("/runs", {"task": "loop forever"})
+check("a run that never converges is stopped", any("Circuit breaker" in e for e in run["errors"]), run)
+
+print(f"All {passed} checks passed")
 ```
 
 ---
@@ -735,7 +885,7 @@ if __name__ == "__main__":
 | :--- | :--- | :--- | :--- |
 | **1. Runaway Ping-Pong Loop** | Supervisor and worker bounce outputs without converging | Exhausts token budget; high cloud API bill | **Hard graph loop breaker**: Check `iteration_count >= MAX_ITERATIONS (10)`. Force transition to `aggregator` and alert via Prometheus. |
 | **2. Routing Hallucination** | LLM outputs unregistered agent name in free-text mode | Graph crashes with `KeyError: node not found` | **Pydantic Structured Output**: LLM is constrained to `Literal["research", "analyst", ...]`. Schema parsing errors fallback cleanly to `FINISH`. |
-| **3. Stalled HITL Thread** | Approver leaves action pending indefinitely | Thread hangs; user UI remains frozen | **Timeout escalation**: Scan `checkpoints` where age > 24 hours. Send automated notification; auto-reject if unapproved after 48 hours. |
+| **3. Stalled HITL Thread** | Approver leaves action pending indefinitely | Thread hangs; user UI remains frozen | **Timeout escalation**: Find waiting rows in `approvals` older than 24 hours and notify someone. Reject them after 48 hours. |
 | **4. Database Pool Exhaustion** | Hundreds of concurrent agents saving checkpoints | Connection pool starvation on PostgreSQL | **PgBouncer transaction pooling**: Use `psycopg_pool.AsyncConnectionPool` with `max_size=20` and pre-allocated connection queues. |
 | **5. Worker Context Overflow** | Scraping massive 100 KB document into state | Next supervisor invocation exceeds context window | **Worker message pruning**: Node reducers truncate payload to 4,000 characters before appending to global message state. |
 
@@ -794,13 +944,14 @@ cd blueprints/agent-supervisor
 # Inspect generated production assets
 ls -la
 # main.py             -> Complete LangGraph async supervisor engine
-# schema.sql          -> PostgreSQL checkpointing and audit schema
+# schema.sql          -> Approval and audit tables
 # docker-compose.yml  -> Multi-container runtime stack with Postgres and mock LLM
-# chaos-test.py       -> Automated loop breaker and HITL verification test
+# requirements.txt    -> Pinned Python packages
+# chaos-test.py       -> Approval and loop breaker tests against the running API
 # README.md           -> Setup and execution runbook
 
-# Run the automated verification test
-python3 chaos-test.py
+# Start everything and run the tests
+docker compose --profile verify up --exit-code-from verify verify
 ```
 
 ---

@@ -772,6 +772,6 @@ k6 run load-test.js
 
 ## 11. Related Architecture Blueprints
 
-- [Real-Time Collaboration & CRDTs](/docs/full-stack/realtime-collaboration-websockets/overview) - Multiplayer document editing on top of WebSocket gateways.
+- [Real-Time Collaborative Editor](/docs/case-studies/realtime-collaborative-editor/overview) - Multiplayer document editing on top of WebSocket gateways.
 - [Circuit Breaker & Bulkhead Isolation](/docs/system-design/circuit-breaker-bulkhead/overview) - Protecting upstream services from WebSocket broadcast cascades.
 - [Distributed Rate Limiter](/docs/system-design/distributed-rate-limiter/overview) - Throttling socket handshake connection rates at edge proxies.

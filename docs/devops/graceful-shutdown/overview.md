@@ -114,6 +114,7 @@ readiness detection time       =  periodSeconds x failureThreshold
 blueprints/devops-graceful-shutdown/
 ├── main.go               # probes, dependency checks, drain sequence, `-probe` mode
 ├── main_test.go          # 9 tests driving the real server over HTTP
+├── workerpool/           # bounded background jobs that finish before exit, with 5 tests
 ├── go.mod                # standard library only
 ├── Dockerfile            # static binary on distroless, exec-form ENTRYPOINT
 ├── docker-compose.yml    # app + Postgres dependency, health check via `/app -probe`
@@ -475,6 +476,122 @@ module github.com/software-blueprints/health-graceful-shutdown
 go 1.23
 ```
 
+### Finish background work too
+
+`http.Server.Shutdown` waits for requests, not for goroutines they started. A handler that runs `go sendEmail(order)` and returns loses that email on every deploy. It also has no limit, so a traffic spike can start enough goroutines to use up the memory or the database connections.
+
+This pool fixes both. A fixed number of workers take jobs from a queue of fixed size, and `Shutdown` stops new jobs and waits for the accepted ones.
+
+```go title="workerpool/pool.go"
+// Package workerpool runs background jobs with a fixed number of goroutines and a bounded queue.
+package workerpool
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"runtime/debug"
+	"sync"
+	"time"
+)
+
+var (
+	ErrQueueFull = errors.New("worker pool: queue is full") // answer 503, or do the work inside the request
+	ErrStopped   = errors.New("worker pool: shutting down")
+)
+
+// Job must return soon after ctx is cancelled.
+type Job func(ctx context.Context) error
+
+type Pool struct {
+	log     *slog.Logger
+	timeout time.Duration
+	jobs    chan Job
+	workers sync.WaitGroup
+	ctx     context.Context
+	cancel  context.CancelFunc
+
+	mu      sync.RWMutex // guards stopped, and closing jobs while Submit is sending
+	stopped bool
+}
+
+// New starts the workers. timeout limits each job.
+func New(workers, queue int, timeout time.Duration, log *slog.Logger) *Pool {
+	ctx, cancel := context.WithCancel(context.Background())
+	p := &Pool{log: log, timeout: timeout, jobs: make(chan Job, queue), ctx: ctx, cancel: cancel}
+	for range workers {
+		p.workers.Add(1)
+		go func() {
+			defer p.workers.Done()
+			for job := range p.jobs {
+				p.run(job)
+			}
+		}()
+	}
+	return p
+}
+
+// Submit never blocks: it reports ErrQueueFull instead of letting work pile up.
+func (p *Pool) Submit(job Job) error {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	if p.stopped {
+		return ErrStopped
+	}
+	select {
+	case p.jobs <- job:
+		return nil
+	default:
+		return ErrQueueFull
+	}
+}
+
+func (p *Pool) run(job Job) {
+	defer func() { // a panic in one job must not stop the whole service
+		if r := recover(); r != nil {
+			p.log.Error("job panicked", "panic", r, "stack", string(debug.Stack()))
+		}
+	}()
+	ctx, cancel := context.WithTimeout(p.ctx, p.timeout)
+	defer cancel()
+	if err := job(ctx); err != nil {
+		p.log.Error("job failed", "err", err)
+	}
+}
+
+// Shutdown refuses new jobs and waits for the accepted ones. If ctx ends first, it cancels
+// the jobs still running and returns ctx's error.
+func (p *Pool) Shutdown(ctx context.Context) error {
+	p.mu.Lock()
+	if !p.stopped {
+		p.stopped = true
+		close(p.jobs) // workers finish what is queued, then exit
+	}
+	p.mu.Unlock()
+
+	defer p.cancel()
+	done := make(chan struct{})
+	go func() { p.workers.Wait(); close(done) }()
+	select {
+	case <-done:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+```
+
+Create the pool in `main`, then shut it down in step 4 of `Run`, after the HTTP server has stopped. No handler can submit a job by then:
+
+```go
+	// 4. Finish background jobs with the time that is left of SHUTDOWN_TIMEOUT.
+	if err := a.Jobs.Shutdown(sctx); err != nil {
+		return fmt.Errorf("background jobs were cut off: %w", err)
+	}
+```
+
+Queued jobs live in memory, so a crash still loses them. For work that must happen, use the [Background Job Queue](/docs/backend/background-job-queue/overview).
+
 ---
 
 ## 7. Container Image & Compose Stack
@@ -833,6 +950,112 @@ func TestCheckResultsAreCached(t *testing.T) {
 }
 ```
 
+```go title="workerpool/pool_test.go"
+package workerpool
+
+import (
+	"context"
+	"errors"
+	"io"
+	"log/slog"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+var quiet = slog.New(slog.NewTextHandler(io.Discard, nil))
+
+func TestShutdownFinishesAcceptedJobs(t *testing.T) {
+	p := New(2, 50, time.Second, quiet)
+	var done atomic.Int32
+	for range 50 {
+		if err := p.Submit(func(context.Context) error { time.Sleep(time.Millisecond); done.Add(1); return nil }); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := p.Shutdown(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if done.Load() != 50 {
+		t.Fatalf("%d of 50 jobs finished", done.Load())
+	}
+	if err := p.Submit(func(context.Context) error { return nil }); !errors.Is(err, ErrStopped) {
+		t.Fatalf("Submit after Shutdown = %v, want ErrStopped", err)
+	}
+}
+
+func TestFullQueueIsReported(t *testing.T) {
+	p := New(1, 1, time.Minute, quiet)
+	started, release := make(chan struct{}), make(chan struct{})
+	_ = p.Submit(func(context.Context) error { close(started); <-release; return nil })
+	<-started // the only worker is busy, so the next job fills the queue
+	noop := func(context.Context) error { return nil }
+	if err := p.Submit(noop); err != nil {
+		t.Fatal(err)
+	}
+	if err := p.Submit(noop); !errors.Is(err, ErrQueueFull) {
+		t.Fatalf("got %v, want ErrQueueFull", err)
+	}
+	close(release)
+	_ = p.Shutdown(context.Background())
+}
+
+func TestPanicDoesNotStopTheWorker(t *testing.T) {
+	p := New(1, 2, time.Second, quiet)
+	var ran atomic.Bool
+	_ = p.Submit(func(context.Context) error { panic("bug") })
+	_ = p.Submit(func(context.Context) error { ran.Store(true); return nil })
+	if err := p.Shutdown(context.Background()); err != nil || !ran.Load() {
+		t.Fatalf("the job after the panic did not run (%v)", err)
+	}
+}
+
+func TestShutdownDeadlineCancelsRunningJobs(t *testing.T) {
+	p := New(1, 1, time.Minute, quiet)
+	started, cancelled := make(chan struct{}), make(chan struct{})
+	_ = p.Submit(func(ctx context.Context) error { close(started); <-ctx.Done(); close(cancelled); return ctx.Err() })
+	<-started
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
+	if err := p.Shutdown(ctx); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("got %v, want DeadlineExceeded", err)
+	}
+	select {
+	case <-cancelled:
+	case <-time.After(time.Second):
+		t.Fatal("the running job was not cancelled")
+	}
+}
+
+// Jobs that arrive during shutdown must be refused, not crash the process.
+func TestSubmitDuringShutdown(t *testing.T) {
+	for range 200 {
+		p := New(4, 8, time.Second, quiet)
+		var accepted, ran atomic.Int32
+		var wg sync.WaitGroup
+		for range 8 {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for range 20 {
+					if p.Submit(func(context.Context) error { ran.Add(1); return nil }) == nil {
+						accepted.Add(1)
+					}
+				}
+			}()
+		}
+		if err := p.Shutdown(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+		wg.Wait()
+		if accepted.Load() != ran.Load() {
+			t.Fatalf("accepted %d jobs but ran %d", accepted.Load(), ran.Load())
+		}
+	}
+}
+```
+
 Verified with `go vet ./... && go test -race -count=3 ./...` (Go 1.23):
 
 ```text
@@ -941,4 +1164,5 @@ docker stop app                                # watch: draining -> shutdown com
 - [x] **Binary is PID 1** (exec-form entrypoint), with a built-in `-probe` mode for shell-less images.
 - [x] **No capacity loss on rollout**: `maxUnavailable: 0` and a PodDisruptionBudget.
 - [ ] **Measure endpoint propagation** on your cluster and set `PRE_STOP_DELAY` to match.
+- [ ] **Finish background jobs** with a bounded pool, not bare `go` statements in handlers.
 - [ ] **Close your own resources** (DB pools, consumers, tracers) in step 4 of `Run`.

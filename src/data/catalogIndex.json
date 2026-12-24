@@ -101,24 +101,6 @@
     ],
     "command": "npx software-blueprints add ui-pagination"
   },
-  "backend-go-fiber": {
-    "tier": "Stub",
-    "score": 2,
-    "missing": [
-      "adr",
-      "sizing",
-      "compose",
-      "failureModes",
-      "alerts",
-      "verification"
-    ],
-    "files": [
-      "README.md",
-      "main.go",
-      "schema.sql"
-    ],
-    "command": "npx software-blueprints add backend-go-fiber"
-  },
   "backend-django": {
     "tier": "Stub",
     "score": 0,
@@ -221,23 +203,6 @@
       "schema.sql"
     ],
     "command": "npx software-blueprints add backend-go-clean-ddd"
-  },
-  "backend-go-worker-pool": {
-    "tier": "Stub",
-    "score": 2,
-    "missing": [
-      "adr",
-      "sizing",
-      "schema",
-      "compose",
-      "alerts",
-      "verification"
-    ],
-    "files": [
-      "README.md",
-      "main.go"
-    ],
-    "command": "npx software-blueprints add backend-go-worker-pool"
   },
   "backend-python-fastapi-async": {
     "tier": "Stub",
@@ -388,23 +353,6 @@
     ],
     "command": "npx software-blueprints add fullstack-stripe"
   },
-  "fullstack-websockets": {
-    "tier": "Stub",
-    "score": 2,
-    "missing": [
-      "sizing",
-      "schema",
-      "compose",
-      "failureModes",
-      "alerts",
-      "verification"
-    ],
-    "files": [
-      "README.md",
-      "index.ts"
-    ],
-    "command": "npx software-blueprints add fullstack-websockets"
-  },
   "agent-rag-harness": {
     "tier": "Flagship",
     "score": 8,
@@ -438,6 +386,7 @@
       "chaos-test.py",
       "docker-compose.yml",
       "main.py",
+      "requirements.txt",
       "schema.sql"
     ],
     "command": "npx software-blueprints add agent-supervisor"
@@ -455,24 +404,6 @@
       "schema.sql"
     ],
     "command": "npx software-blueprints add agent-react-loop"
-  },
-  "agent-hitl": {
-    "tier": "Stub",
-    "score": 1,
-    "missing": [
-      "adr",
-      "sizing",
-      "schema",
-      "compose",
-      "failureModes",
-      "alerts",
-      "verification"
-    ],
-    "files": [
-      "README.md",
-      "index.ts"
-    ],
-    "command": "npx software-blueprints add agent-hitl"
   },
   "agent-memory": {
     "tier": "Flagship",
@@ -508,41 +439,22 @@
     ],
     "command": "npx software-blueprints add agent-observability"
   },
-  "agent-evals": {
-    "tier": "Stub",
-    "score": 1,
+  "llm-evals": {
+    "tier": "Partial",
+    "score": 5,
     "missing": [
-      "adr",
-      "sizing",
       "schema",
       "compose",
-      "failureModes",
-      "alerts",
-      "verification"
+      "alerts"
     ],
     "files": [
       "README.md",
-      "index.ts"
+      "cases.jsonl",
+      "evals.py",
+      "example_app.py",
+      "test_evals.py"
     ],
-    "command": "npx software-blueprints add agent-evals"
-  },
-  "agent-streaming-ui": {
-    "tier": "Stub",
-    "score": 1,
-    "missing": [
-      "adr",
-      "sizing",
-      "schema",
-      "compose",
-      "failureModes",
-      "alerts",
-      "verification"
-    ],
-    "files": [
-      "Component.tsx",
-      "README.md"
-    ],
-    "command": "npx software-blueprints add agent-streaming-ui"
+    "command": "npx software-blueprints add llm-evals"
   },
   "agent-security": {
     "tier": "Stub",
@@ -629,24 +541,6 @@
       "index.ts"
     ],
     "command": "npx software-blueprints add rag-corrective"
-  },
-  "rag-evals": {
-    "tier": "Stub",
-    "score": 1,
-    "missing": [
-      "adr",
-      "sizing",
-      "schema",
-      "compose",
-      "failureModes",
-      "alerts",
-      "verification"
-    ],
-    "files": [
-      "README.md",
-      "index.ts"
-    ],
-    "command": "npx software-blueprints add rag-evals"
   },
   "rag-multimodal": {
     "tier": "Stub",
@@ -754,25 +648,6 @@
     ],
     "command": "npx software-blueprints add ml-embeddings"
   },
-  "ml-redteam": {
-    "tier": "Stub",
-    "score": 1,
-    "missing": [
-      "adr",
-      "sizing",
-      "schema",
-      "compose",
-      "failureModes",
-      "alerts",
-      "verification"
-    ],
-    "files": [
-      "README.md",
-      "chaos-test.sh",
-      "index.ts"
-    ],
-    "command": "npx software-blueprints add ml-redteam"
-  },
   "sys-rate-limiter": {
     "tier": "Flagship",
     "score": 8,
@@ -809,7 +684,10 @@
       "README.md",
       "chaos-test.sh",
       "docker-compose.yml",
-      "index.ts",
+      "go.mod",
+      "internal/outbox/publisher.go",
+      "internal/outbox/redis_streams.go",
+      "internal/outbox/redis_streams_test.go",
       "schema.sql"
     ],
     "command": "npx software-blueprints add sys-outbox-cdc"
@@ -936,43 +814,9 @@
   "tool-benchmarks": {},
   "tool-verification": {},
   "tool-docker": {},
-  "case-study-payments": {
-    "tier": "Stub",
-    "score": 2,
-    "missing": [
-      "adr",
-      "schema",
-      "code",
-      "compose",
-      "alerts",
-      "verification"
-    ]
-  },
-  "case-study-ai-agents": {
-    "tier": "Stub",
-    "score": 2,
-    "missing": [
-      "adr",
-      "schema",
-      "code",
-      "compose",
-      "alerts",
-      "verification"
-    ]
-  },
-  "case-study-ecommerce": {
-    "tier": "Stub",
-    "score": 1,
-    "missing": [
-      "adr",
-      "sizing",
-      "schema",
-      "code",
-      "compose",
-      "alerts",
-      "verification"
-    ]
-  },
+  "case-study-payments": {},
+  "case-study-ai-agents": {},
+  "case-study-ecommerce": {},
   "case-collaborative-editor": {
     "tier": "Flagship",
     "score": 7,
@@ -985,6 +829,11 @@
       "load-test.js",
       "main.go",
       "nginx.conf",
+      "node-server/client.js",
+      "node-server/collab.test.js",
+      "node-server/main.js",
+      "node-server/package.json",
+      "node-server/server.js",
       "schema.sql"
     ],
     "command": "npx software-blueprints add case-collaborative-editor"
@@ -1033,7 +882,9 @@
       "go.mod",
       "k8s/deployment.yaml",
       "main.go",
-      "main_test.go"
+      "main_test.go",
+      "workerpool/pool.go",
+      "workerpool/pool_test.go"
     ],
     "command": "npx software-blueprints add devops-graceful-shutdown"
   },

@@ -9,6 +9,8 @@
  *
  * Tier: Flagship = 7-8 criteria, Partial = 4-6, Stub = 0-3.
  *
+ * Reference designs (kind "design" in the catalog) have no code of their own, so they get no tier.
+ *
  * Usage:  node scripts/catalog-tiers.js          # print the table
  *         require('./catalog-tiers').computeTiers()
  */
@@ -49,16 +51,19 @@ function tierFor(score) {
 }
 
 function computeTiers() {
+  const { entries } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'catalog.json'), 'utf8'));
+  const designs = new Set(entries.filter((e) => e.kind === 'design').map((e) => e.doc));
   const results = [];
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, e.name);
       if (e.isDirectory()) walk(full);
       else if (/^overview\.mdx?$/.test(e.name)) {
+        const doc = path.relative(path.resolve(__dirname, '..'), full).split(path.sep).join('/');
+        if (designs.has(doc)) continue;
         const text = fs.readFileSync(full, 'utf8');
         const f = fences(text);
         const met = Object.entries(CRITERIA).filter(([, test]) => test(text, f)).map(([k]) => k);
-        const doc = path.relative(path.resolve(__dirname, '..'), full).split(path.sep).join('/');
         results.push({ doc, score: met.length, tier: tierFor(met.length), met });
       }
     }

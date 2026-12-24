@@ -21,6 +21,7 @@ const KNOWN_ISSUES = {};
 // Self-contained verification suites that run with the Python standard library only.
 const RUNNABLE_SUITES = {
   'agent-memory': ['chaos-test.py'],
+  'llm-evals': ['test_evals.py'],
   'backend-job-queue': ['chaos-test.py'],
   'data-zero-downtime-migrations': ['chaos-test.py'],
   'security-webhook-signatures': ['chaos-test.py'],
@@ -96,7 +97,7 @@ function validateCatalog(docsDir) {
   const problems = [];
   const root = path.resolve(__dirname, '..');
   const { entries } = JSON.parse(fs.readFileSync(path.join(root, 'src', 'data', 'catalog.json'), 'utf8'));
-  const KINDS = ['blueprint', 'component', 'tool', 'case-study', 'template', 'reference'];
+  const KINDS = ['blueprint', 'component', 'tool', 'case-study', 'design', 'template', 'reference'];
   const ids = new Set();
   const names = new Map();
   for (const e of entries) {
@@ -122,7 +123,7 @@ function validateCatalog(docsDir) {
     if (Boolean(e.verification && e.verification.ciSuite) !== runsInCi) {
       problems.push(`${where}: verification.ciSuite must be ${runsInCi} to match RUNNABLE_SUITES`);
     }
-    if ((e.kind === 'blueprint' || e.kind === 'case-study') && !(e.stack && e.stack.length)) {
+    if (['blueprint', 'case-study', 'design'].includes(e.kind) && !(e.stack && e.stack.length)) {
       problems.push(`${where}: blueprints need a "stack"`);
     }
   }
@@ -360,6 +361,7 @@ const TEST_BLUEPRINTS = [
   'agent-supervisor',
   'agent-react-loop',
   'agent-memory',
+  'llm-evals',
   'backend-job-queue',
   'data-zero-downtime-migrations',
   'devops-graceful-shutdown',
@@ -377,6 +379,7 @@ const TEST_BLUEPRINTS = [
   'sys-saga-orchestrator',
   'sys-cqrs',
   'sys-websocket-gateway',
+  'sys-outbox-cdc',
   'case-collaborative-editor'
 ];
 

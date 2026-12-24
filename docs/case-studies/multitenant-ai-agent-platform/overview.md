@@ -1,14 +1,14 @@
 ---
 sidebar_position: 1
-title: "Case Study: Multi-Tenant GenAI Agent & Streaming RAG Platform"
+title: "Multi-Tenant GenAI Agent & Streaming RAG Platform"
 description: "End-to-end production architecture: Next.js 15, FastAPI Async, PostgreSQL pgvector RRF hybrid search, vLLM GPU inference cluster, and kernel-level tenant isolation."
 ---
 
 import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
-# Case Study: Multi-Tenant GenAI Agent & Streaming RAG Platform
+# Multi-Tenant GenAI Agent & Streaming RAG Platform
 
-:::note[Reference design]
+:::note[Reference design, not a tested blueprint]
 
 This page describes how several blueprints fit together. The combined system has not been built or load-tested in this repository, so treat its throughput and latency figures as design targets.
 
@@ -19,7 +19,7 @@ Deploying enterprise GenAI applications and multi-step autonomous agents to prod
 2. **Cross-Tenant Knowledge Leakage**: When multiple enterprise tenants store proprietary documents within the same vector database, querying dense embeddings without kernel-level database isolation introduces massive security vulnerabilities.
 3. **Runaway GPU Costs & Token Burn**: Inefficient Server-Sent Events (SSE) streaming implementations continue burning expensive GPU tokens long after a user navigates away or closes their browser tab.
 
-This case study synthesizes five Software Blueprints into an enterprise-grade AI agent platform:
+This design combines five Software Blueprints into an enterprise-grade AI agent platform:
 1. **AI Agent & Production RAG Streaming Harness** (FastAPI async generator, client disconnect cancellation)
 2. **Multi-Tenant B2B SaaS Architecture** (PostgreSQL Row-Level Security, PgBouncer transaction pooling)
 3. **Hybrid Search & Reranking Architecture** (pgvector HNSW + BM25 + Reciprocal Rank Fusion)

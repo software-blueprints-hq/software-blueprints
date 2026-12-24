@@ -1,14 +1,14 @@
 ---
 sidebar_position: 1
-title: "Case Study: Ultra-Scale Event-Driven E-Commerce Platform"
+title: "Ultra-Scale Event-Driven E-Commerce Platform"
 description: "End-to-end production architecture: Flash-sale inventory reservation, Go 1.23 Clean Architecture, Apache Kafka event sourcing, and sharded PostgreSQL order pipelines."
 ---
 
 import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
-# Case Study: Ultra-Scale Event-Driven E-Commerce Platform
+# Ultra-Scale Event-Driven E-Commerce Platform
 
-:::note[Reference design]
+:::note[Reference design, not a tested blueprint]
 
 This page describes how several blueprints fit together. The combined system has not been built or load-tested in this repository, so treat its throughput and latency figures as design targets.
 
@@ -19,7 +19,7 @@ During flash sales and holiday shopping events (Black Friday, Cyber Monday), e-c
 2. **Database Collapse under Lock Contention**: Naively executing `SELECT ... FOR UPDATE` on a single inventory row across 100,000 threads causes PostgreSQL connection pool exhaustion, extreme latch contention, and cascading downtime.
 3. **Head-of-Line Blocking**: Slow downstream payment gateways or shipping address validators stall synchronous API workers.
 
-This case study synthesizes five Software Blueprints into an ultra-high-throughput e-commerce infrastructure:
+This design combines five Software Blueprints into an ultra-high-throughput e-commerce infrastructure:
 1. **Go Clean Architecture & Domain-Driven Design (DDD)** (Hexagonal ports and adapters, pure domain aggregates)
 2. **Spring Boot & Kafka Resilient Consumer with DLQ** (Non-blocking progressive retry topics)
 3. **CQRS & Event Sourcing Architecture** (Append-only immutable event store, eventual consistency read models)

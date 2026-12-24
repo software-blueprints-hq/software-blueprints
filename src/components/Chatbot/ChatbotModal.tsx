@@ -368,8 +368,8 @@ export default function ChatbotModal({ isOpen, onClose }: ChatbotModalProps) {
               <button
                 type="button"
                 className={styles.chipBtn}
-                onClick={() => handleQuickChip('Show me the production case studies')}>
-                🏗️ Case Studies
+                onClick={() => handleQuickChip('Show me the reference designs')}>
+                🏗️ Reference Designs
               </button>
               <button
                 type="button"

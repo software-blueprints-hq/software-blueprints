@@ -5,7 +5,7 @@ import type { Verification } from '../verificationStatus';
 /** One entry of the master catalog (src/data/catalog.json) joined with its generated evidence. */
 export interface CatalogEntry {
   id: string;
-  kind: 'blueprint' | 'component' | 'tool' | 'case-study' | 'template' | 'reference';
+  kind: 'blueprint' | 'component' | 'tool' | 'case-study' | 'design' | 'template' | 'reference';
   title: string;
   /** Sidebar and list label. Required for entries with a doc. */
   shortTitle?: string;
@@ -43,7 +43,7 @@ export const AREAS: { id: string; label: string }[] = [
   { id: 'ai-agents', label: 'AI Agents' },
   { id: 'rag', label: 'RAG Systems' },
   { id: 'ml', label: 'ML & Inference' },
-  { id: 'case-studies', label: 'Case Studies' },
+  { id: 'case-studies', label: 'Reference Designs' },
   { id: 'frontend', label: 'UI Components' },
 ];
 

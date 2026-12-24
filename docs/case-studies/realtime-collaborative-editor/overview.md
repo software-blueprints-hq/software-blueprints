@@ -1,13 +1,13 @@
 ---
 sidebar_position: 4
-title: "Case Study: Real-Time Collaborative Document Engine"
+title: "Real-Time Collaborative Document Engine"
 description: "End-to-end production architecture: Next.js 15, Yjs CRDTs, Go 1.23 WebSocket Gateway, Redis 7.2 Pub/Sub backplane, and PostgreSQL state vector snapshot compaction."
 ---
 
 import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
 import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
-# Case Study: Real-Time Collaborative Document Engine
+# Real-Time Collaborative Document Engine
 
 <BlueprintVerificationBadge blueprintId="case-collaborative-editor" />
 
@@ -17,9 +17,9 @@ Building enterprise collaborative workspaces like Google Docs, Figma, Notion, or
 3. **Decoupled Durability vs. Ephemeral Presence**: Typing keystrokes must be durably persisted to disk with zero-loss ACID guarantees, while cursor movements, selection ranges, and presence indicators must achieve sub-50ms peer-to-peer latency without writing a single byte to the database.
 4. **Dual-Write Consistency & Compaction Races**: Merging thousands of streaming binary deltas from Redis Pub/Sub into PostgreSQL while concurrent users continue typing requires deterministic state vector serialization without blocking real-time collaboration.
 
-This case study synthesizes five Software Blueprints into an end-to-end production collaborative document engine:
+This design combines five Software Blueprints into an end-to-end production collaborative document engine:
 1. **WebSocket Gateway Architecture & Connection Lifecycle** (Go 1.23 hub, Redis 7.2 Pub/Sub, heartbeat reaping)
-2. **Real-Time Collaboration & CRDTs** (Yjs Yata model, state vector diffing, awareness protocol)
+2. **CRDT document sync** (Yjs Yata model, state vector diffing, awareness protocol)
 3. **Multi-Tenant B2B SaaS Architecture** (PostgreSQL Row-Level Security, workspace tenant isolation)
 4. **Distributed Caching & Single-Flight** (Redis L2 room cache, dogpile stampede suppression)
 5. **Observability & Distributed Tracing** (Prometheus sync latency histograms, Grafana dashboards)
@@ -663,7 +663,328 @@ To achieve imperceptible collaborative latency, the end-to-end propagation budge
 
 ---
 
-## 09. Production Hardening Checklist
+## 09. A Smaller Version in Node.js
+
+If your team works in JavaScript and expects tens of editors rather than thousands, one Node.js process per server with [Yjs](https://github.com/yjs/yjs) is enough to start with. Redis connects the servers when you run more than one.
+
+[Hocuspocus](https://github.com/ueberdosis/hocuspocus) and [y-websocket](https://github.com/yjs/y-websocket) are maintained packages that do this and add live cursors. Use one of those in production. The code below shows what happens underneath:
+
+- Each side sends a **state vector**, a summary of what it already has. The other replies with only the missing changes.
+- Yjs merges changes in any order and ignores repeats, so messages can arrive late or twice.
+- Documents live in memory. Save them before you rely on this, for example with the tables in [section 04](#04-postgresql-delta-storage--snapshot-compaction-engine).
+- Check who the user is, and which document they may open, before you accept the connection. `authorize` is where that goes.
+
+```json title="node-server/package.json"
+{
+  "name": "collab-server",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node main.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "redis": "6.4.0",
+    "ws": "8.23.4",
+    "yjs": "13.6.33"
+  }
+}
+```
+
+```javascript title="node-server/server.js"
+import { createServer } from 'node:http';
+import { createClient } from 'redis';
+import { WebSocketServer } from 'ws';
+import * as Y from 'yjs';
+
+// The first byte of every message says what follows.
+export const STATE_VECTOR = 0; // "this is what I have": reply with the changes I am missing
+export const UPDATE = 1;
+export const message = (type, body) => Buffer.concat([Buffer.from([type]), body]);
+
+const FROM_REDIS = Symbol('from Redis');
+
+/** Start one server. `authorize(req, room)` must return true to let a connection in. */
+export async function startServer({ port = 0, redisUrl, authorize }) {
+  const pub = createClient({ url: redisUrl });
+  const sub = pub.duplicate();
+  for (const client of [pub, sub]) client.on('error', (err) => console.error('redis:', err.message));
+  await Promise.all([pub.connect(), sub.connect()]);
+
+  const rooms = new Map(); // room name -> promise of { doc, sockets }
+
+  function openRoom(name) {
+    if (!rooms.has(name)) rooms.set(name, createRoom(name));
+    return rooms.get(name);
+  }
+
+  async function createRoom(name) {
+    const doc = new Y.Doc();
+    const sockets = new Set();
+    const channel = `doc:${name}`;
+    const publish = (data) => pub.publish(channel, data).catch((err) => console.error('publish:', err.message));
+
+    doc.on('update', (update, origin) => {
+      const data = message(UPDATE, update);
+      for (const ws of sockets) if (ws !== origin) ws.send(data);
+      if (origin !== FROM_REDIS) publish(data); // tell the other servers
+    });
+    await sub.subscribe(channel, (data) => receive(doc, data, FROM_REDIS, publish), true);
+    publish(message(STATE_VECTOR, Y.encodeStateVector(doc))); // catch up with the other servers
+    return { doc, sockets };
+  }
+
+  const http = createServer((req, res) => res.writeHead(404).end());
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 1024 * 1024 });
+
+  http.on('upgrade', async (req, socket, head) => {
+    socket.on('error', () => socket.destroy());
+    try {
+      const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname.slice(1));
+      if (!name || !(await authorize(req, name))) {
+        socket.end('HTTP/1.1 403 Forbidden\r\n\r\n');
+        return;
+      }
+      const room = await openRoom(name);
+      wss.handleUpgrade(req, socket, head, (ws) => join(ws, room));
+    } catch (err) {
+      console.error('upgrade:', err.message);
+      socket.destroy();
+    }
+  });
+
+  function join(ws, { doc, sockets }) {
+    sockets.add(ws);
+    ws.alive = true;
+    ws.on('pong', () => { ws.alive = true; });
+    ws.on('error', () => ws.terminate());
+    ws.on('close', () => sockets.delete(ws));
+    ws.on('message', (data) => {
+      try {
+        receive(doc, data, ws, (reply) => ws.send(reply));
+      } catch {
+        ws.close(1003, 'invalid message');
+      }
+    });
+    ws.send(message(STATE_VECTOR, Y.encodeStateVector(doc)));
+  }
+
+  // Phones and laptops vanish without closing the connection.
+  const heartbeat = setInterval(() => {
+    for (const ws of wss.clients) {
+      if (!ws.alive) ws.terminate();
+      ws.alive = false;
+      ws.ping();
+    }
+  }, 30_000);
+
+  await new Promise((resolve) => http.listen(port, resolve));
+  return {
+    port: http.address().port,
+    async close() {
+      clearInterval(heartbeat);
+      for (const ws of wss.clients) ws.terminate();
+      await new Promise((resolve) => http.close(resolve));
+      await Promise.all([pub.close(), sub.close()]);
+    },
+  };
+}
+
+/** Apply one message to the document. Used by the server and the browser client. */
+export function receive(doc, data, origin, reply) {
+  const type = data[0];
+  const body = new Uint8Array(data.subarray(1));
+  if (type === STATE_VECTOR) reply(message(UPDATE, Y.encodeStateAsUpdate(doc, body)));
+  else if (type === UPDATE) Y.applyUpdate(doc, body, origin);
+  else throw new Error(`unknown message type ${type}`);
+}
+```
+
+```javascript title="node-server/main.js"
+import { startServer } from './server.js';
+
+const server = await startServer({
+  port: Number(process.env.PORT ?? 1234),
+  redisUrl: process.env.REDIS_URL ?? 'redis://localhost:6379',
+  // Replace this with your own check. As written, it lets nobody in unless you opt in.
+  authorize: async () => process.env.ALLOW_ANYONE === 'yes',
+});
+console.log(`listening on port ${server.port}`);
+```
+
+```javascript title="node-server/client.js"
+// Runs in the browser. It has no server code, so it repeats the two message types.
+import * as Y from 'yjs';
+
+const STATE_VECTOR = 0;
+const UPDATE = 1;
+
+/** Keep `doc` in sync with the server, reconnecting when the connection drops. Returns a stop function. */
+export function connect(url, doc) {
+  let ws;
+  let timer;
+  let delay = 500;
+  let stopped = false;
+
+  const send = (type, body) => {
+    if (ws.readyState !== WebSocket.OPEN) return; // offline edits are sent after reconnecting
+    const data = new Uint8Array(body.length + 1);
+    data[0] = type;
+    data.set(body, 1);
+    ws.send(data);
+  };
+
+  function open() {
+    ws = new WebSocket(url);
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = () => {
+      delay = 500;
+      send(STATE_VECTOR, Y.encodeStateVector(doc));
+    };
+    ws.onmessage = (event) => {
+      const data = new Uint8Array(event.data);
+      if (data[0] === STATE_VECTOR) send(UPDATE, Y.encodeStateAsUpdate(doc, data.slice(1)));
+      else Y.applyUpdate(doc, data.slice(1), 'server');
+    };
+    ws.onclose = () => {
+      if (stopped) return;
+      timer = setTimeout(open, delay * (0.5 + Math.random())); // spread out, so a restart isn't a stampede
+      delay = Math.min(delay * 2, 30_000);
+    };
+  }
+
+  const onUpdate = (update, origin) => { if (origin !== 'server') send(UPDATE, update); };
+  doc.on('update', onUpdate);
+  open();
+  return () => {
+    stopped = true;
+    clearTimeout(timer);
+    doc.off('update', onUpdate);
+    ws.close();
+  };
+}
+
+/**
+ * Put the value of a plain <textarea> into a Y.Text by changing only the part that differs.
+ * Deleting everything and inserting it again would wipe out what others typed meanwhile.
+ */
+export function setText(ytext, next) {
+  const now = ytext.toString();
+  let start = 0;
+  while (start < now.length && start < next.length && now[start] === next[start]) start++;
+  let end = 0;
+  while (end < now.length - start && end < next.length - start
+    && now[now.length - 1 - end] === next[next.length - 1 - end]) end++;
+  ytext.doc.transact(() => {
+    ytext.delete(start, now.length - end - start);
+    ytext.insert(start, next.slice(start, next.length - end));
+  });
+}
+```
+
+For a rich text editor, use its Yjs binding instead of `setText`. [Yjs lists them](https://docs.yjs.dev/ecosystem/editor-bindings) for ProseMirror, Tiptap, CodeMirror and others.
+
+```javascript title="node-server/collab.test.js"
+// Needs Redis: REDIS_URL=redis://localhost:6379 npm test
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import * as Y from 'yjs';
+import { connect, setText } from './client.js';
+import { startServer } from './server.js';
+
+const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379';
+const authorize = async (req, room) => room !== 'private';
+let servers;
+before(async () => { servers = await Promise.all([1, 2].map(() => startServer({ redisUrl, authorize }))); });
+after(() => Promise.all(servers.map((s) => s.close())));
+
+const room = () => `test-${Math.random()}`;
+const url = (server, name) => `ws://localhost:${server.port}/${name}`;
+function join(t, server, name, doc = new Y.Doc()) {
+  t.after(connect(url(server, name), doc));
+  return doc.getText('body');
+}
+async function until(check, what) {
+  for (let i = 0; i < 200; i++) {
+    if (check()) return;
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  assert.fail(`timed out waiting for ${what}`);
+}
+
+test('editors on different servers see each other', async (t) => {
+  const name = room();
+  const a = join(t, servers[0], name);
+  const b = join(t, servers[1], name);
+  a.insert(0, 'hello');
+  await until(() => b.toString() === 'hello', 'the edit to arrive');
+  b.insert(5, ' world');
+  await until(() => a.toString() === 'hello world', 'the reply to arrive');
+});
+
+test('a server that opens the document later catches up', async (t) => {
+  const name = room();
+  const a = join(t, servers[0], name);
+  const early = join(t, servers[0], name);
+  a.insert(0, 'written earlier');
+  await until(() => early.toString() === 'written earlier', 'the first server');
+  const late = join(t, servers[1], name);
+  await until(() => late.toString() === 'written earlier', 'the second server to catch up');
+});
+
+test('offline edits merge after reconnecting', async (t) => {
+  const name = room();
+  const a = join(t, servers[0], name);
+  const doc = new Y.Doc();
+  const disconnect = connect(url(servers[1], name), doc);
+  const b = doc.getText('body');
+  a.insert(0, 'middle');
+  await until(() => b.toString() === 'middle', 'the first sync');
+  disconnect();
+  a.insert(0, 'start ');
+  b.insert(6, ' end');
+  join(t, servers[1], name, doc);
+  await until(() => a.toString() === 'start middle end' && b.toString() === a.toString(), 'the merge');
+});
+
+test('setText keeps what others typed', () => {
+  const [docA, docB] = [new Y.Doc(), new Y.Doc()];
+  const [a, b] = [docA.getText('body'), docB.getText('body')];
+  a.insert(0, 'one two');
+  Y.applyUpdate(docB, Y.encodeStateAsUpdate(docA));
+  setText(a, 'one two three');
+  setText(b, 'zero one two');
+  Y.applyUpdate(docB, Y.encodeStateAsUpdate(docA));
+  assert.equal(b.toString(), 'zero one two three');
+  for (const next of ['', 'aaa', 'aa', 'aaaa', 'baab']) {
+    setText(a, next);
+    assert.equal(a.toString(), next);
+  }
+});
+
+test('refuses rooms the user may not open, and survives bad messages', async (t) => {
+  const refused = new WebSocket(url(servers[0], 'private'));
+  await new Promise((resolve, reject) => { refused.onerror = resolve; refused.onopen = () => reject(new Error('was let in')); });
+
+  const name = room();
+  const bad = new WebSocket(url(servers[0], name));
+  bad.binaryType = 'arraybuffer';
+  await new Promise((resolve) => { bad.onopen = resolve; });
+  const closed = new Promise((resolve) => { bad.onclose = (e) => resolve(e.code); });
+  bad.send(new Uint8Array([1, 255, 255, 255]));
+  assert.equal(await closed, 1003);
+
+  const a = join(t, servers[0], name);
+  const b = join(t, servers[0], name);
+  a.insert(0, 'still works');
+  await until(() => b.toString() === 'still works', 'the server to keep working');
+});
+```
+
+---
+
+## 10. Production Hardening Checklist
 
 <ReadinessChecklist initialPresetId="all" />
 

@@ -297,6 +297,7 @@ $$;
 import os
 import json
 import asyncio
+import logging
 from typing import AsyncGenerator, List, Dict, Any
 from contextlib import asynccontextmanager
 
@@ -360,6 +361,10 @@ async def execute_hybrid_retrieval(
     )
     return [dict(r) for r in rows]
 
+def sse(event: Dict[str, Any]) -> str:
+    """Encode one Server-Sent Event. The blank line at the end is what completes it."""
+    return f"data: {json.dumps(event)}\n\n"
+
 async def agent_event_generator(
     request: Request,
     messages: List[Message],
@@ -373,7 +378,9 @@ async def agent_event_generator(
     openai_key = os.getenv("OPENAI_API_KEY")
 
     async with httpx.AsyncClient() as http_client:
-        # Step 1: Hybrid Retrieval
+        # Step 1: Hybrid Retrieval, reported to the page while it runs
+        step = {"id": "retrieval", "name": "Searching documents"}
+        yield sse({"type": "tool_start", **step})
         try:
             query_embedding = await get_embedding(user_query, http_client)
             
@@ -384,9 +391,12 @@ async def agent_event_generator(
                     retrieved_chunks = await execute_hybrid_retrieval(
                         conn, user_query, query_embedding, tenant_id, top_k=3
                     )
-        except Exception as e:
-            yield f"data: {json.dumps({'type': 'error', 'message': 'Retrieval failed'})}\n\n"
+        except Exception:
+            logging.exception("retrieval failed")  # details stay in the log, not in the browser
+            yield sse({"type": "tool_end", **step, "ok": False})
+            yield sse({"type": "error", "message": "Retrieval failed"})
             return
+        yield sse({"type": "tool_end", **step, "ok": True, "detail": f"{len(retrieved_chunks)} passages found"})
 
         # Step 2: Build System Prompt with Context
         context_str = "\n\n---\n\n".join([c["content"] for c in retrieved_chunks])
@@ -433,8 +443,7 @@ async def agent_event_generator(
                         chunk = json.loads(data_str)
                         delta = chunk["choices"][0]["delta"].get("content", "")
                         if delta:
-                            payload = json.dumps({"type": "token", "delta": delta})
-                            yield f"data: {payload}\n\n"
+                            yield sse({"type": "token", "delta": delta})
                     except json.JSONDecodeError:
                         continue
 
@@ -462,6 +471,23 @@ async def stream_agent_chat(
     )
 ```
 
+### Show Progress While the Agent Works
+
+An agent can spend many seconds in a tool before it writes a word. The service sends typed events, so the page can show what is happening:
+
+| Event | Fields | The page |
+| :--- | :--- | :--- |
+| `tool_start` | `id`, `name` | Adds a step with a "working" mark |
+| `tool_end` | `id`, `name`, `ok`, `detail` | Marks that step as done or failed |
+| `token` | `delta` | Adds the text to the answer |
+| `error` | `message` | Shows the message |
+| `[DONE]` | none | Ends the stream |
+
+- **Send the same pair of events around every tool you add.** Keep `detail` short and safe to show, because users can read it. Never send raw tool output or error messages.
+- **Pieces of an event can arrive separately.** The page keeps a buffer and reads an event only after its blank line has arrived.
+- **For tools that run longer than about 15 seconds**, send the comment `": ping\n\n"` now and then, so proxies don't close a silent connection. The page ignores comments.
+- **The Stop button closes the connection**, which also stops the model call on the server.
+
 ### Next.js 15 Edge Route Handler (`frontend/app/api/chat/route.ts`)
 
 ```typescript title="frontend/app/api/chat/route.ts"
@@ -484,6 +510,7 @@ export async function POST(req: NextRequest) {
         "X-Tenant-ID": tenantId,
       },
       body: JSON.stringify({ messages, temperature: 0.2 }),
+      signal: req.signal, // when the browser disconnects, disconnect from the agent too
     });
 
     if (!agentResponse.ok || !agentResponse.body) {
@@ -603,21 +630,29 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 ```tsx title="frontend/app/page.tsx"
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+
+type Step = { id: string; name: string; ok?: boolean; detail?: string };
 
 export default function ChatPage() {
   const [prompt, setPrompt] = useState("");
   const [answer, setAnswer] = useState("");
+  const [steps, setSteps] = useState<Step[]>([]);
   const [busy, setBusy] = useState(false);
+  const request = useRef<AbortController | null>(null);
 
   async function ask() {
+    const controller = new AbortController();
+    request.current = controller;
     setBusy(true);
     setAnswer("");
+    setSteps([]);
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: [{ role: "user", content: prompt }] }),
+        signal: controller.signal,
       });
       if (!res.ok || !res.body) {
         setAnswer(`Request failed: ${res.status}`);
@@ -633,13 +668,18 @@ export default function ChatPage() {
         const events = buffer.split("\n\n");
         buffer = events.pop() ?? "";
         for (const event of events) {
-          const data = event.replace(/^data: /, "");
+          if (!event.startsWith("data: ")) continue; // a comment such as ": ping"
+          const data = event.slice(6);
           if (data === "[DONE]") return;
           const msg = JSON.parse(data);
           if (msg.type === "token") setAnswer((a) => a + msg.delta);
           if (msg.type === "error") setAnswer(`Error: ${msg.message}`);
+          if (msg.type === "tool_start") setSteps((all) => [...all, msg]);
+          if (msg.type === "tool_end") setSteps((all) => all.map((s) => (s.id === msg.id ? { ...s, ...msg } : s)));
         }
       }
+    } catch {
+      if (!controller.signal.aborted) setAnswer((a) => `${a}\n\nThe connection was lost. Please try again.`);
     } finally {
       setBusy(false);
     }
@@ -652,6 +692,14 @@ export default function ChatPage() {
       <button onClick={ask} disabled={busy || !prompt.trim()}>
         {busy ? "Streaming..." : "Ask"}
       </button>
+      {busy && <button onClick={() => request.current?.abort()}>Stop</button>}
+      <ul aria-live="polite">
+        {steps.map((s) => (
+          <li key={s.id}>
+            {s.name}: {s.ok === undefined ? "working…" : s.ok ? s.detail ?? "done" : "failed"}
+          </li>
+        ))}
+      </ul>
       <pre style={{ whiteSpace: "pre-wrap" }}>{answer}</pre>
     </main>
   );

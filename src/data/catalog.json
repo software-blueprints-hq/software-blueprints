@@ -496,39 +496,6 @@
       "language": "TypeScript"
     },
     {
-      "id": "backend-go-fiber",
-      "kind": "blueprint",
-      "title": "Go Fiber & Redis Streams Microservices",
-      "shortTitle": "Go Fiber & Redis Streams",
-      "area": "backend",
-      "pillar": "Backend & Services",
-      "url": "/docs/backend/golang-microservices/overview",
-      "summary": "High-throughput event-driven microservices with Redis Streams consumer groups and Outbox.",
-      "tags": [
-        "go",
-        "golang",
-        "fiber",
-        "redis",
-        "streams",
-        "event-driven",
-        "microservices"
-      ],
-      "stack": [
-        "Go (Fiber v3)",
-        "Redis Streams",
-        "PostgreSQL (Outbox Pattern)"
-      ],
-      "doc": "docs/backend/golang-microservices/overview.md",
-      "scaffold": {
-        "defaultFilename": "main.go",
-        "dependencies": []
-      },
-      "language": "Go",
-      "aliases": [
-        "go"
-      ]
-    },
-    {
       "id": "backend-django",
       "kind": "blueprint",
       "title": "Django 5 Enterprise Architecture",
@@ -726,40 +693,6 @@
         "docker": "Distroless Static Binary (< 25MB)",
         "testSuite": "Mock-Free Unit Tests + Testcontainers"
       }
-    },
-    {
-      "id": "backend-go-worker-pool",
-      "kind": "blueprint",
-      "title": "Go High-Concurrency Bounded Worker Pool",
-      "shortTitle": "Go Worker Pool",
-      "area": "backend",
-      "pillar": "Backend & Services",
-      "url": "/docs/backend/golang-worker-pool/overview",
-      "summary": "Generic typed worker fleet, bounded channel backpressure rejection, panic isolation, and graceful SIGTERM drain.",
-      "tags": [
-        "go",
-        "golang",
-        "worker-pool",
-        "concurrency",
-        "generics",
-        "channels",
-        "backpressure",
-        "goroutines"
-      ],
-      "stack": [
-        "Go Generics",
-        "Bounded Channels",
-        "Backpressure & Panic Guard"
-      ],
-      "doc": "docs/backend/golang-worker-pool/overview.md",
-      "scaffold": {
-        "defaultFilename": "main.go",
-        "dependencies": []
-      },
-      "language": "Go",
-      "aliases": [
-        "worker-pool"
-      ]
     },
     {
       "id": "backend-python-fastapi-async",
@@ -1088,38 +1021,6 @@
       ]
     },
     {
-      "id": "fullstack-websockets",
-      "kind": "blueprint",
-      "title": "Real-Time Collaboration & CRDTs",
-      "shortTitle": "Real-Time Collaboration (CRDTs)",
-      "area": "full-stack",
-      "pillar": "Full-Stack",
-      "url": "/docs/full-stack/realtime-collaboration-websockets/overview",
-      "summary": "Multiplayer sync using Yjs CRDTs, WebSockets, live cursor presence, and Redis backplanes.",
-      "tags": [
-        "websockets",
-        "websocket",
-        "crdt",
-        "yjs",
-        "realtime",
-        "collaboration",
-        "presence",
-        "multiplayer"
-      ],
-      "stack": [
-        "Yjs CRDTs",
-        "WebSockets",
-        "Redis Pub/Sub Backplane",
-        "Presence Awareness"
-      ],
-      "doc": "docs/full-stack/realtime-collaboration-websockets/overview.md",
-      "scaffold": {
-        "defaultFilename": "index.ts",
-        "dependencies": []
-      },
-      "language": "TypeScript"
-    },
-    {
       "id": "agent-rag-harness",
       "kind": "blueprint",
       "title": "Agent & RAG Streaming Harness",
@@ -1135,7 +1036,10 @@
         "fastapi",
         "streaming",
         "pgvector",
-        "vercel-ai-sdk"
+        "vercel-ai-sdk",
+        "sse",
+        "streaming-ui",
+        "tool-events"
       ],
       "stack": [
         "Next.js",
@@ -1153,7 +1057,10 @@
         "runtime": "FastAPI Async + pgvector 0.7.4 + Next.js 15",
         "docker": "PostgreSQL 16 pgvector",
         "testSuite": "pytest-asyncio + SSE Disconnect Cancellation"
-      }
+      },
+      "aliases": [
+        "agent-streaming-ui"
+      ]
     },
     {
       "id": "agent-supervisor",
@@ -1172,7 +1079,9 @@
         "ai-team",
         "subagent",
         "hitl",
-        "checkpointing"
+        "checkpointing",
+        "human-in-the-loop",
+        "approval"
       ],
       "stack": [
         "LangGraph",
@@ -1189,12 +1098,18 @@
       "cliName": "Multi-Agent Supervisor Pattern",
       "aliases": [
         "supervisor",
-        "agent"
+        "agent",
+        "agent-hitl",
+        "hitl"
       ],
       "verification": {
-        "runtime": "Python 3.12 + LangGraph 0.2.20 + PostgreSQL 16",
-        "docker": "FastAPI Agent + Postgres Checkpointer",
-        "testSuite": "LangGraph Cycle Breaker + HITL Approval Gate"
+        "runtime": "Python 3.12 + LangGraph 1.3 + PostgreSQL 16",
+        "docker": "FastAPI Agent + Postgres Checkpointer + Mock Model",
+        "testSuite": "Approve, reject, double-decision and loop tests against the running API",
+        "compose": {
+          "profile": "verify",
+          "service": "verify"
+        }
       }
     },
     {
@@ -1239,37 +1154,6 @@
         "docker": "FastAPI Agent + Mock Tools",
         "testSuite": "Timeout Watchdogs + Schema Self-Correction"
       }
-    },
-    {
-      "id": "agent-hitl",
-      "kind": "blueprint",
-      "title": "Human-in-the-Loop Approval State",
-      "shortTitle": "Human-in-the-Loop Approvals",
-      "area": "ai-agents",
-      "pillar": "AI Agents",
-      "url": "/docs/ai-agents/human-in-the-loop/overview",
-      "summary": "Checkpointed state graphs with interrupt_before, approval gateways, and resume endpoints.",
-      "tags": [
-        "human-in-the-loop",
-        "hitl",
-        "approval",
-        "checkpoints",
-        "interrupt"
-      ],
-      "stack": [
-        "State Graphs",
-        "Interrupt Checkpoints",
-        "Approval Gateways"
-      ],
-      "doc": "docs/ai-agents/human-in-the-loop/overview.md",
-      "scaffold": {
-        "defaultFilename": "index.ts",
-        "dependencies": []
-      },
-      "language": "TypeScript",
-      "aliases": [
-        "hitl"
-      ]
     },
     {
       "id": "agent-memory",
@@ -1372,63 +1256,52 @@
       ]
     },
     {
-      "id": "agent-evals",
+      "id": "llm-evals",
       "kind": "blueprint",
-      "title": "Agent Evaluation & Testing Framework",
-      "shortTitle": "Agent Evaluation",
+      "title": "LLM Evaluation",
+      "shortTitle": "LLM Evaluation",
       "area": "ai-agents",
       "pillar": "AI Agents",
-      "url": "/docs/ai-agents/agent-evals/overview",
-      "summary": "Golden datasets, trajectory assertion checks, LLM-as-a-Judge rubrics, and CI regression gates.",
+      "url": "/docs/ai-agents/llm-evaluation/overview",
+      "summary": "Test prompts, RAG systems and agents before each release: fixed test cases, checks in plain code, a model as judge, attack prompts and a pass/fail gate for CI.",
       "tags": [
         "evals",
-        "eval",
+        "evaluation",
         "testing",
-        "benchmarking",
         "llm-judge",
-        "trajectory",
+        "golden-dataset",
+        "rag-evaluation",
+        "mrr",
+        "agent-testing",
+        "red-teaming",
+        "jailbreak",
+        "prompt-injection",
+        "benchmarks",
         "regression"
       ],
       "stack": [
-        "Golden Datasets",
-        "Trajectory Asserts",
-        "LLM-as-a-Judge"
+        "Python standard library",
+        "JSONL test cases",
+        "LLM-as-a-judge"
       ],
-      "doc": "docs/ai-agents/agent-evals/overview.md",
+      "doc": "docs/ai-agents/llm-evaluation/overview.md",
       "scaffold": {
-        "defaultFilename": "index.ts",
+        "defaultFilename": "evals.py",
         "dependencies": []
       },
-      "language": "TypeScript"
-    },
-    {
-      "id": "agent-streaming-ui",
-      "kind": "blueprint",
-      "title": "Real-Time Streaming Agent UI & Protocol",
-      "shortTitle": "Streaming Agent UI",
-      "area": "ai-agents",
-      "pillar": "AI Agents",
-      "url": "/docs/ai-agents/streaming-agent-ui/overview",
-      "summary": "Server-Sent Events (SSE) protocol, tool execution status cards, and React client hooks.",
-      "tags": [
-        "streaming-ui",
-        "sse",
-        "server-sent-events",
-        "tool-cards",
-        "react-hook",
-        "streaming"
+      "language": "Python",
+      "aliases": [
+        "agent-evals",
+        "rag-evals",
+        "ml-redteam"
       ],
-      "stack": [
-        "Server-Sent Events (SSE)",
-        "Tool Status Cards",
-        "React Hook"
-      ],
-      "doc": "docs/ai-agents/streaming-agent-ui/overview.md",
-      "scaffold": {
-        "defaultFilename": "Component.tsx",
-        "dependencies": []
-      },
-      "language": "TypeScript"
+      "verification": {
+        "runtime": "Python 3.10+",
+        "docker": "None needed",
+        "testSuite": "11 tests: leaks, dangerous tools, wrong documents, crashes and broken judges must fail the gate",
+        "lastVerified": "December 2026",
+        "ciSuite": true
+      }
     },
     {
       "id": "agent-security",
@@ -1580,35 +1453,6 @@
         "Hallucination Check"
       ],
       "doc": "docs/rag-systems/corrective-rag/overview.md",
-      "scaffold": {
-        "defaultFilename": "index.ts",
-        "dependencies": []
-      },
-      "language": "TypeScript"
-    },
-    {
-      "id": "rag-evals",
-      "kind": "blueprint",
-      "title": "RAG Evaluation & Benchmarking",
-      "shortTitle": "RAG Evaluation",
-      "area": "rag",
-      "pillar": "RAG Systems",
-      "url": "/docs/rag-systems/rag-evaluation/overview",
-      "summary": "The RAG Triad (Context Relevance, Faithfulness, Answer Relevance), HitRate@K, and MRR metrics.",
-      "tags": [
-        "rag-evals",
-        "rag-triad",
-        "faithfulness",
-        "context-relevance",
-        "mrr",
-        "hit-rate",
-        "evaluation"
-      ],
-      "stack": [
-        "RAG Triad (Context Relevance, Faithfulness, Answer Relevance)",
-        "MRR"
-      ],
-      "doc": "docs/rag-systems/rag-evaluation/overview.md",
       "scaffold": {
         "defaultFilename": "index.ts",
         "dependencies": []
@@ -1808,39 +1652,6 @@
       "language": "TypeScript"
     },
     {
-      "id": "ml-redteam",
-      "kind": "blueprint",
-      "title": "Model Evaluation, Benchmarking & Red-Teaming",
-      "shortTitle": "Model Evaluation & Red-Teaming",
-      "area": "ml",
-      "pillar": "ML & Deep Learning",
-      "url": "/docs/ml-deeplearning/model-eval-redteaming/overview",
-      "summary": "Standardized benchmarks (MMLU, GSM8K, HumanEval), lm-eval automation, and adversarial jailbreak probes.",
-      "tags": [
-        "benchmarks",
-        "benchmark",
-        "mmlu",
-        "gsm8k",
-        "humaneval",
-        "redteaming",
-        "safety",
-        "jailbreak"
-      ],
-      "stack": [
-        "MMLU",
-        "GSM8K",
-        "HumanEval",
-        "lm-eval",
-        "Adversarial Probes"
-      ],
-      "doc": "docs/ml-deeplearning/model-eval-redteaming/overview.md",
-      "scaffold": {
-        "defaultFilename": "index.ts",
-        "dependencies": []
-      },
-      "language": "TypeScript"
-    },
-    {
       "id": "sys-rate-limiter",
       "kind": "blueprint",
       "title": "Distributed Rate Limiter & Token Bucket",
@@ -1938,21 +1749,27 @@
         "dual-write",
         "wal",
         "events",
-        "skip-locked"
+        "skip-locked",
+        "redis-streams",
+        "event-driven",
+        "go"
       ],
       "stack": [
         "PostgreSQL Local ACID Outbox",
         "Debezium WAL",
-        "SKIP LOCKED"
+        "SKIP LOCKED",
+        "Redis Streams"
       ],
       "doc": "docs/system-design/transactional-outbox-cdc/overview.md",
       "scaffold": {
-        "defaultFilename": "index.ts",
+        "defaultFilename": "publisher.go",
         "dependencies": []
       },
-      "language": "TypeScript",
+      "language": "Go",
       "aliases": [
-        "outbox"
+        "outbox",
+        "backend-go-fiber",
+        "go"
       ],
       "verification": {
         "runtime": "PostgreSQL 16 WAL + Kafka 3.7 + Go 1.23",
@@ -2418,11 +2235,11 @@
     },
     {
       "id": "case-study-payments",
-      "kind": "case-study",
-      "title": "Case Study: Resilient Global Payment Processing Platform",
+      "kind": "design",
+      "title": "Resilient Global Payment Processing Platform",
       "shortTitle": "Payment Platform",
       "area": "case-studies",
-      "pillar": "Case Studies",
+      "pillar": "Reference Designs",
       "url": "/docs/case-studies/payment-processing-platform/overview",
       "summary": "End-to-end payment platform: API Gateway, 50k RPS Rate Limiting, Idempotent ACID Ledger, Outbox CDC, and Kafka DLQ for Stripe/Adyen scale.",
       "tags": [
@@ -2436,7 +2253,8 @@
         "cdc",
         "kafka",
         "rate-limit",
-        "banking"
+        "banking",
+        "reference-design"
       ],
       "stack": [
         "Idempotent Ledger",
@@ -2447,11 +2265,11 @@
     },
     {
       "id": "case-study-ai-agents",
-      "kind": "case-study",
-      "title": "Case Study: Multi-Tenant GenAI Agent & Streaming RAG Platform",
+      "kind": "design",
+      "title": "Multi-Tenant GenAI Agent & Streaming RAG Platform",
       "shortTitle": "AI Agent Platform",
       "area": "case-studies",
-      "pillar": "Case Studies",
+      "pillar": "Reference Designs",
       "url": "/docs/case-studies/multitenant-ai-agent-platform/overview",
       "summary": "Production AI platform: Next.js 15, FastAPI async generator, pgvector RRF hybrid search, vLLM GPU inference cluster, and kernel RLS.",
       "tags": [
@@ -2465,7 +2283,8 @@
         "nextjs",
         "multi-tenant",
         "streaming",
-        "tokens"
+        "tokens",
+        "reference-design"
       ],
       "stack": [
         "Multi-Tenant RLS",
@@ -2476,11 +2295,11 @@
     },
     {
       "id": "case-study-ecommerce",
-      "kind": "case-study",
-      "title": "Case Study: Ultra-Scale Event-Driven E-Commerce Platform",
+      "kind": "design",
+      "title": "Ultra-Scale Event-Driven E-Commerce Platform",
       "shortTitle": "E-Commerce Platform",
       "area": "case-studies",
-      "pillar": "Case Studies",
+      "pillar": "Reference Designs",
       "url": "/docs/case-studies/scalable-ecommerce-engine/overview",
       "summary": "Flash-sale infrastructure: 100k RPS inventory reservation in Redis, Go 1.23 Clean Architecture, Kafka KRaft, and sharded PostgreSQL order ring.",
       "tags": [
@@ -2493,7 +2312,8 @@
         "sharding",
         "kafka",
         "order",
-        "clean-architecture"
+        "clean-architecture",
+        "reference-design"
       ],
       "stack": [
         "Caching",
@@ -2506,10 +2326,10 @@
     {
       "id": "case-collaborative-editor",
       "kind": "case-study",
-      "title": "Case Study: Real-Time Collaborative Document Engine",
+      "title": "Real-Time Collaborative Document Engine",
       "shortTitle": "Collaborative Editor",
       "area": "case-studies",
-      "pillar": "Case Studies",
+      "pillar": "Reference Designs",
       "url": "/docs/case-studies/realtime-collaborative-editor/overview",
       "summary": "Real-time collaborative workspace: Next.js 15, Yjs CRDTs, Go 1.23 WebSocket Gateway, Redis 7.2 Pub/Sub backplane, and PostgreSQL state vector snapshot compaction.",
       "tags": [
@@ -2522,7 +2342,11 @@
         "redis-pubsub",
         "google-docs",
         "prosemirror",
-        "compaction"
+        "compaction",
+        "node",
+        "websockets",
+        "realtime",
+        "reference-design"
       ],
       "stack": [
         "Yjs CRDTs",
@@ -2542,7 +2366,8 @@
         "collaborative-editor",
         "yjs-editor",
         "realtime-editor",
-        "case-study-collaborative-editor"
+        "case-study-collaborative-editor",
+        "fullstack-websockets"
       ],
       "verification": {
         "runtime": "Next.js 15 + Yjs 13.6 + Go 1.23 + Redis 7.2 + Postgres 16",
@@ -2673,7 +2498,10 @@
         "kubernetes",
         "deploy",
         "go",
-        "distroless"
+        "distroless",
+        "worker-pool",
+        "goroutines",
+        "backpressure"
       ],
       "stack": [
         "Go 1.23 net/http",
@@ -2692,12 +2520,14 @@
         "health-checks",
         "probes",
         "readiness",
-        "sigterm"
+        "sigterm",
+        "backend-go-worker-pool",
+        "worker-pool"
       ],
       "verification": {
         "runtime": "Go 1.23 + distroless + Kubernetes",
         "docker": "App + Postgres Dependency; drains in 5 s, exit 0",
-        "testSuite": "9 Go tests over real HTTP, race-clean; kubeconform valid",
+        "testSuite": "14 Go tests: probes and draining over real HTTP, and the worker pool; race-clean; kubeconform valid",
         "lastVerified": "December 2026",
         "ciSuite": true
       }
