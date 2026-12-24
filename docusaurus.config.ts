@@ -1,6 +1,7 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import redirects from './redirects';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
@@ -39,19 +40,27 @@ const config: Config = {
     mermaid: true,
   },
 
-  themes: ['@docusaurus/theme-live-codeblock', '@docusaurus/theme-mermaid'],
-
-  plugins: [
+  themes: [
+    '@docusaurus/theme-live-codeblock',
+    '@docusaurus/theme-mermaid',
     [
-      '@docusaurus/plugin-client-redirects',
+      '@easyops-cn/docusaurus-search-local',
       {
-        // Stubs folded into flagships keep working at their old URLs.
-        redirects: [
-          { from: '/docs/full-stack/auth-session-management/overview', to: '/docs/security/oidc-sessions/overview' },
-          { from: '/docs/full-stack/cicd-preview-deployments/overview', to: '/docs/devops/cicd-pipeline/overview' },
-        ],
+        // Search runs in the browser over an index built with the site; no server or account needed.
+        hashed: true,
+        docsRouteBasePath: '/docs',
+        indexBlog: false,
+        // Source code is most of the text on these pages. Leaving it out keeps the download small.
+        ignoreCssSelectors: ['pre'],
+        searchBarShortcutHint: true,
+        searchBarPosition: 'right',
+        searchResultLimits: 8,
       },
     ],
+  ],
+
+  plugins: [
+    ['@docusaurus/plugin-client-redirects', {redirects}],
   ],
 
   clientModules: ['./src/clientModules/d3-polyfill.ts'],
@@ -89,58 +98,34 @@ const config: Config = {
       },
       items: [
         {
-          type: 'docSidebar',
-          sidebarId: 'tutorialSidebar',
-          position: 'left',
+          to: '/catalog',
           label: 'Blueprints',
+          position: 'left',
+          activeBaseRegex: '^/catalog|^/docs/(?!frontend/|category/|docker-quickstarts)',
         },
         {
-          to: '/calculators',
-          label: 'Calculators 🧮',
+          type: 'docSidebar',
+          sidebarId: 'components',
+          label: 'UI Components',
           position: 'left',
         },
         {
-          to: '/explorer',
-          label: 'System Explorer ⚡',
+          type: 'dropdown',
+          label: 'Tools',
           position: 'left',
+          items: [
+            {to: '/calculators', label: 'Capacity calculators'},
+            {to: '/explorer', label: 'Failure explorer'},
+            {to: '/readiness', label: 'Readiness checklist'},
+            {to: '/benchmarks', label: 'Benchmarks'},
+            {to: '/docs/docker-quickstarts', label: 'Docker Compose stacks'},
+          ],
         },
-        {
-          to: '/readiness',
-          label: 'Readiness Audit ✅',
-          position: 'left',
-        },
-        {
-          to: '/benchmarks',
-          label: 'Benchmarks 📊',
-          position: 'left',
-        },
-        {
-          to: '/docs/case-studies/payment-processing-platform/overview',
-          label: 'Case Studies 🏗️',
-          position: 'left',
-        },
-        {
-          to: '/verification',
-          label: 'Verification 🛡️',
-          position: 'left',
-        },
-        {
-          to: '/docs/docker-quickstarts',
-          label: 'Docker Stacks 🐳',
-          position: 'left',
-        },
-        {
-          to: '/docs/roadmap',
-          label: 'Roadmap',
-          position: 'left',
-        },
-        {
-          type: 'search',
-          position: 'right',
-        },
+        {type: 'search', position: 'right'},
+        {type: 'custom-ask', position: 'right'},
         {
           href: 'https://github.com/software-blueprints-hq/software-blueprints',
-          label: 'GitHub ⭐',
+          label: 'GitHub',
           position: 'right',
         },
       ],
@@ -149,33 +134,21 @@ const config: Config = {
       style: 'dark',
       links: [
         {
-          title: 'Docs',
+          title: 'Blueprints',
           items: [
-            {
-              label: 'Getting Started',
-              to: '/docs/getting-started',
-            },
-            {
-              label: 'Project Roadmap',
-              to: '/docs/roadmap',
-            },
+            {label: 'Getting started', to: '/docs/getting-started'},
+            {label: 'Catalog', to: '/catalog'},
+            {label: 'Verification status', to: '/verification'},
           ],
         },
         {
-          title: 'Community',
+          title: 'Project',
           items: [
+            {label: 'GitHub repository', href: 'https://github.com/software-blueprints-hq/software-blueprints'},
+            {label: 'Report an issue', href: 'https://github.com/software-blueprints-hq/software-blueprints/issues'},
             {
-              label: 'GitHub Issues',
-              href: 'https://github.com/software-blueprints-hq/software-blueprints/issues',
-            },
-          ],
-        },
-        {
-          title: 'More',
-          items: [
-            {
-              label: 'GitHub Repository',
-              href: 'https://github.com/software-blueprints-hq/software-blueprints',
+              label: 'Contributing',
+              href: 'https://github.com/software-blueprints-hq/software-blueprints/blob/main/CONTRIBUTING.md',
             },
           ],
         },

@@ -1,8 +1,0 @@
-{
-  "label": "React UI Components",
-  "position": 1,
-  "link": {
-    "type": "generated-index",
-    "description": "React component library built with accessibility in mind (semantic markup, keyboard support, visible focus) and no unnecessary dependencies. It has not had a formal WCAG audit."
-  }
-}

@@ -12,7 +12,6 @@ interface PillarCard {
   title: string;
   icon: string;
   description: string;
-  link: string;
   highlights: string[];
 }
 
@@ -23,7 +22,6 @@ const PILLARS: PillarCard[] = [
     title: 'AI Agents & Autonomous Loops',
     icon: '🤖',
     description: 'Multi-step reasoning engines, LangGraph supervisor routing, ReAct loops, agent memory, and human-in-the-loop checkpoints.',
-    link: '/docs/ai-agents/agent-rag-harness/overview',
     highlights: ['Supervisor Pattern', 'ReAct Tool Loop', '3-Tier Memory', 'OpenTelemetry Tracing', 'Guardrails & RBAC'],
   },
   {
@@ -32,7 +30,6 @@ const PILLARS: PillarCard[] = [
     title: 'RAG Systems & Vector Search',
     icon: '🧠',
     description: 'Enterprise retrieval combining dense pgvector HNSW and sparse BM25, Reciprocal Rank Fusion, Neo4j GraphRAG, and ColPali vision.',
-    link: '/docs/rag-systems/hybrid-search-reranking/overview',
     highlights: ['pgvector HNSW + BM25', 'Semantic Chunking', 'GraphRAG (Neo4j)', 'Corrective RAG (CRAG)', 'Vision ColPali'],
   },
   {
@@ -41,7 +38,6 @@ const PILLARS: PillarCard[] = [
     title: 'ML, Inference & Fine-Tuning',
     icon: '🔬',
     description: 'High-throughput LLM serving clusters with vLLM PagedAttention, 4-bit QLoRA adapters, DPO alignment, and AWQ/FP8 compression.',
-    link: '/docs/ml-deeplearning/vllm-inference-serving/overview',
     highlights: ['vLLM Continuous Batching', '4-bit QLoRA', 'Direct Preference Opt (DPO)', 'AWQ & FP8', 'Matryoshka MRL'],
   },
   {
@@ -50,7 +46,6 @@ const PILLARS: PillarCard[] = [
     title: 'System Design & Distributed Patterns',
     icon: '🛡️',
     description: 'Resilient architectures for ultra-high availability: atomic Redis sliding windows, double-entry ledgers, transactional outbox CDC, and distributed locks.',
-    link: '/docs/system-design/distributed-rate-limiter/overview',
     highlights: ['Sliding Window Counter', 'Double-Entry Ledger', 'Outbox CDC (Debezium)', 'Redis Redlock', 'CQRS & Event Store'],
   },
   {
@@ -59,7 +54,6 @@ const PILLARS: PillarCard[] = [
     title: 'Backend & Distributed Services',
     icon: '⚙️',
     description: 'Polyglot high-throughput microservices: Go Fiber with Redis Streams, Django Celery, Spring Boot 3 Virtual Threads, Rust Axum, and gRPC HTTP/2.',
-    link: '/docs/backend/golang-microservices/overview',
     highlights: ['Go Fiber & Redis Streams', 'Django 5 & Celery', 'Spring Boot Virtual Threads', 'Rust Axum', 'gRPC Proto3'],
   },
   {
@@ -68,7 +62,6 @@ const PILLARS: PillarCard[] = [
     title: 'Data & Databases',
     icon: '🗄️',
     description: 'PostgreSQL in production: schema changes without downtime, and finding and fixing slow queries with measured before and after plans.',
-    link: '/docs/data/zero-downtime-migrations/overview',
     highlights: ['Expand & Contract Migrations', 'Batched Backfills', 'EXPLAIN Analysis', 'Index Design'],
   },
   {
@@ -77,7 +70,6 @@ const PILLARS: PillarCard[] = [
     title: 'DevOps & Delivery',
     icon: '🚢',
     description: 'Getting services into production and keeping them visible: CI/CD pipelines, graceful shutdown, and an OpenTelemetry stack.',
-    link: '/docs/devops/cicd-pipeline/overview',
     highlights: ['GitHub Actions Pipeline', 'Preview Environments', 'Graceful Shutdown', 'Metrics, Logs & Traces'],
   },
   {
@@ -86,7 +78,6 @@ const PILLARS: PillarCard[] = [
     title: 'Security & Identity',
     icon: '🔐',
     description: 'OIDC login with refresh-token rotation, and signed webhooks with replay protection.',
-    link: '/docs/security/oidc-sessions/overview',
     highlights: ['OIDC + PKCE', 'Refresh Token Rotation', 'Webhook Signatures', 'Replay Protection'],
   },
   {
@@ -95,7 +86,6 @@ const PILLARS: PillarCard[] = [
     title: 'Full-Stack Web Architectures',
     icon: '⚡',
     description: 'Web applications: Next.js 15 RSC + Drizzle ORM, PostgreSQL RLS multi-tenancy, Stripe webhook ledgers, and realtime CRDTs.',
-    link: '/docs/full-stack/nextjs-drizzle-postgres/overview',
     highlights: ['Next.js 15 & Drizzle', 'Multi-Tenant Postgres RLS', 'Stripe Webhook Ledger', 'Yjs CRDTs'],
   },
   {
@@ -104,7 +94,6 @@ const PILLARS: PillarCard[] = [
     title: 'Frontend & UI Design Systems',
     icon: '🎨',
     description: 'React UI components built with accessibility in mind, with keyboard support, visible focus states, and live code previews.',
-    link: '/docs/frontend/react/buttons',
     highlights: ['Accessible Modals & Drawers', 'Sortable Tables', 'Tabs & Segmented Controls', 'Live Badges', 'Accordions & Tooltips'],
   },
 ];
@@ -183,7 +172,6 @@ export default function Home(): JSX.Element {
               className={styles.aiCta}
               onClick={handleOpenAssistant}>
               <span>Ask the Assistant</span>
-              <span className={styles.kbdBadge}>⌘K</span>
             </button>
             <Link
               className={styles.secondaryCta}
@@ -242,7 +230,7 @@ export default function Home(): JSX.Element {
           {/* Bento Grid */}
           <div className={styles.pillarBentoGrid}>
             {filteredPillars.map((pillar) => (
-              <Link key={pillar.id} to={pillar.link} className={styles.bentoCard}>
+              <Link key={pillar.id} to={`/catalog?area=${pillar.area}`} className={styles.bentoCard}>
                 <div>
                   <div className={styles.cardTop}>
                     <span className={styles.cardIcon}>{pillar.icon}</span>
@@ -259,7 +247,7 @@ export default function Home(): JSX.Element {
                   </div>
                 </div>
                 <div className={styles.cardAction}>
-                  <span>Explore Blueprint</span>
+                  <span>Browse {countLabel(pillar.area).toLowerCase()}</span>
                   <span className={styles.arrowIcon}>→</span>
                 </div>
               </Link>

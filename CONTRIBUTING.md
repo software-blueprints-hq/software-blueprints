@@ -25,23 +25,35 @@ All documentation content lives inside the `docs/` folder, organized by area:
 ## ⛔ Strict Contribution Boundaries
 
 To preserve architectural integrity and avoid Docusaurus build breakages, you **MUST** adhere to these boundaries:
-1. **DO NOT modify `docusaurus.config.ts` or `sidebars.ts`.** Sidebar navigation is auto-generated based on `_category_.json` files and folder structures inside `docs/`.
+1. **DO NOT modify `docusaurus.config.ts` or `sidebars.ts`** to add a page. Both sidebars are built from `src/data/catalog.json`.
 2. **DO NOT modify core files in `src/` without authorization.** The `src/` directory is reserved for Docusaurus layouts and homepage components.
 3. **DO NOT commit surface-level or placeholder documentation.** Every blueprint must include working production code, architecture diagrams, and schemas.
 4. **DO NOT commit personal private emails.** Commits must use your GitHub noreply address.
 
 ---
 
+## ➕ Adding a Page
+
+1. Create the page: `docs/<area>/<name>/overview.md` for a blueprint, or `docs/frontend/react/<name>.mdx` for a UI component.
+2. Add an entry to `src/data/catalog.json`. Copy a similar one and give it a unique `id` and a `shortTitle` of at most 40 characters, which is its sidebar label.
+3. Run `node scripts/build-catalog.js --write` to refresh the generated index.
+4. Run `npm run test:cli` and `npm run build`. Both must pass.
+
+If you move or remove a page, add its old URL to `redirects.ts`.
+
+For UI components, put variants of one component on the same page under numbered `##` headings, each with Preview and Code tabs.
+
+---
+
 ## 📋 Architectural Blueprint Standards
 
-Every blueprint outside `docs/frontend/` **MUST** include:
-
 Claims about tests or performance need evidence in this repository. A verification badge takes only a `blueprintId`; its status comes from the catalog and the nightly results.
+
+Every blueprint outside `docs/frontend/` **MUST** include:
 
 1. **Front Matter:**
    ```markdown
    ---
-   sidebar_position: 1
    title: "Descriptive Architecture Title"
    description: "Concise summary of architecture, stack, and patterns."
    ---

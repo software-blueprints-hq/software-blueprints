@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Computes each blueprint's maturity tier from evidence in its own doc, so the roadmap
+ * Computes each blueprint's maturity tier from evidence in its own doc, so the catalog
  * can never claim more than the repo backs up.
  *
  * Eight criteria (the Level 3 standard from the catalog audit):

@@ -1,214 +1,174 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
+import { useHistory, useLocation } from '@docusaurus/router';
 import { verificationStatus } from '../components/verificationStatus';
-import { AREAS, CATALOG, CRITERIA_LABELS, CatalogEntry, TIER_STYLE, statusLabel } from '../components/Catalog/data';
+import { AREAS, CATALOG, CRITERIA_LABELS, CatalogEntry } from '../components/Catalog/data';
+import styles from './catalog.module.css';
 
-const ALL = 'all';
+// The site's own tools are in the navbar's Tools menu, not in this list.
+// Complete blueprints come first and UI components last; otherwise catalog order is kept.
+const rank = (e: CatalogEntry) => (e.kind === 'component' ? 2 : e.tier === 'Flagship' ? 0 : 1);
+const ENTRIES = CATALOG.filter((e) => e.kind !== 'tool').sort((a, b) => rank(a) - rank(b));
+const LANGUAGES = [...new Set(ENTRIES.map((e) => e.language).filter(Boolean) as string[])].sort();
+const KINDS = { blueprint: 'Blueprints', 'case-study': 'Case studies', component: 'UI components' };
+const TIERS = ['Flagship', 'Partial', 'Stub'].filter((t) => ENTRIES.some((e) => e.tier === t));
+const TESTS = { tested: 'Tests run in CI or nightly', unrecorded: 'No recorded test run' };
 
-const selectStyle: React.CSSProperties = {
-  padding: '8px 10px',
-  borderRadius: '8px',
-  border: '1px solid rgba(148, 163, 184, 0.35)',
-  background: 'var(--ifm-background-surface-color)',
-  color: 'inherit',
-  fontSize: '0.85rem',
-};
+const testState = (e: CatalogEntry) => (e.verification ? verificationStatus(e.id, e.verification).state : 'unrecorded');
+const isTested = (e: CatalogEntry) => testState(e) !== 'unrecorded';
+const TEST_LABEL = { passed: 'Nightly tests passed', failed: 'Nightly tests failing', ci: 'Tested in CI', unrecorded: '' };
 
-const chip: React.CSSProperties = {
-  display: 'inline-block',
-  padding: '2px 8px',
-  margin: '0 6px 6px 0',
-  borderRadius: '9999px',
-  fontSize: '0.75rem',
-  border: '1px solid rgba(148, 163, 184, 0.35)',
-};
+const FILTERS = ['q', 'area', 'kind', 'language', 'tier', 'tests'] as const;
+type Filters = Record<(typeof FILTERS)[number], string>;
+const EMPTY: Filters = { q: '', area: '', kind: '', language: '', tier: '', tests: '' };
+
+function matches(e: CatalogEntry, f: Filters): boolean {
+  if (f.area && e.area !== f.area) return false;
+  if (f.kind && e.kind !== f.kind) return false;
+  if (f.language && e.language !== f.language) return false;
+  if (f.tier && e.tier !== f.tier) return false;
+  if (f.tests && isTested(e) !== (f.tests === 'tested')) return false;
+  const text = [e.id, e.title, e.shortTitle, e.summary, ...e.tags, ...(e.stack || []), ...(e.files || []), ...(e.aliases || [])]
+    .join(' ')
+    .toLowerCase();
+  return f.q.toLowerCase().split(/\s+/).every((word) => text.includes(word));
+}
 
 function Details({ e }: { e: CatalogEntry }) {
   return (
-    <div style={{ padding: '1rem 1.25rem', background: 'rgba(148, 163, 184, 0.06)', borderRadius: '8px' }}>
-      <p style={{ marginBottom: '0.75rem' }}>{e.summary}</p>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
-        <div>
-          <strong>Stack</strong>
-          <div style={{ marginTop: '6px' }}>
-            {(e.stack || ['—']).map((s) => (
-              <span key={s} style={chip}>{s}</span>
-            ))}
-          </div>
-        </div>
-        {e.files && (
+    <div className={styles.details}>
+      <div className={styles.columns}>
+        {e.stack && (
           <div>
-            <strong>Scaffolded files</strong>
-            <pre style={{ marginTop: '6px', fontSize: '0.78rem', padding: '8px 10px' }}>
-              {`blueprints/${e.id}/\n` + e.files.map((f, i) => `${i === e.files!.length - 1 ? '└──' : '├──'} ${f}`).join('\n')}
-            </pre>
+            <strong>Stack</strong>
+            <ul>{e.stack.map((s) => <li key={s}>{s}</li>)}</ul>
           </div>
         )}
         {e.tier && (
           <div>
-            <strong>Production criteria ({e.score}/8)</strong>
-            <ul style={{ marginTop: '6px', paddingLeft: '1.1rem', fontSize: '0.85rem' }}>
+            <strong>Completeness: {e.score} of 8</strong>
+            <ul>
               {Object.entries(CRITERIA_LABELS).map(([key, label]) => (
-                <li key={key} style={{ listStyle: 'none', marginLeft: '-1.1rem' }}>
-                  {e.missing?.includes(key) ? '✗' : '✓'} {label}
-                </li>
+                <li key={key}>{e.missing?.includes(key) ? <s>{label}</s> : label}</li>
               ))}
             </ul>
           </div>
         )}
+        {e.files && (
+          <div>
+            <strong>Files you get</strong>
+            <pre>{e.files.join('\n')}</pre>
+          </div>
+        )}
       </div>
-      <div style={{ marginTop: '0.75rem', fontSize: '0.85rem' }}>
-        {e.command && (
-          <div>
-            <strong>Scaffold:</strong> <code>{e.command}</code>
-          </div>
-        )}
-        {e.aliases && e.aliases.length > 0 && (
-          <div>
-            <strong>Aliases:</strong> {e.aliases.map((a) => <code key={a} style={{ marginRight: 6 }}>{a}</code>)}
-          </div>
-        )}
-        {e.verification && (
-          <div>
-            <strong>Test status:</strong> {verificationStatus(e.id, e.verification).label}
-          </div>
-        )}
-        <div style={{ marginTop: '0.5rem' }}>
-          <Link to={e.url}>Open the full blueprint →</Link>
-        </div>
-      </div>
+      <div><strong>ID:</strong> <code>{e.id}</code></div>
+      {e.verification && <div><strong>Tests:</strong> {verificationStatus(e.id, e.verification).label}</div>}
     </div>
   );
 }
 
-export default function CatalogPage() {
-  const [query, setQuery] = useState('');
-  const [area, setArea] = useState(ALL);
-  const [kind, setKind] = useState(ALL);
-  const [language, setLanguage] = useState(ALL);
-  const [tier, setTier] = useState(ALL);
+function Select({ label, value, options, onChange }: {
+  label: string;
+  value: string;
+  options: [string, string][];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <select aria-label={label} className={styles.control} value={value} onChange={(ev) => onChange(ev.target.value)}>
+      <option value="">{label}</option>
+      {options.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
+    </select>
+  );
+}
+
+function Catalog() {
+  const history = useHistory();
+  const { search, pathname } = useLocation();
+  const [filters, setFilters] = useState<Filters>(EMPTY);
   const [open, setOpen] = useState<string | null>(null);
 
-  const languages = useMemo(
-    () => [...new Set(CATALOG.map((e) => e.language).filter(Boolean) as string[])].sort(),
-    []
-  );
+  // The address bar holds the filters, so a filtered list can be linked to. Read after hydration.
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    setFilters(Object.fromEntries(FILTERS.map((k) => [k, params.get(k) || ''])) as Filters);
+  }, [search]);
 
-  const rows = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return CATALOG.filter((e) => {
-      if (area !== ALL && e.area !== area) return false;
-      if (kind !== ALL && e.kind !== kind) return false;
-      if (language !== ALL && e.language !== language) return false;
-      if (tier !== ALL && e.tier !== tier) return false;
-      if (!q) return true;
-      const hay = [e.id, e.title, e.summary, ...(e.tags || []), ...(e.stack || []), ...(e.files || []), ...(e.aliases || [])]
-        .join(' ')
-        .toLowerCase();
-      return hay.includes(q);
-    });
-  }, [query, area, kind, language, tier]);
+  const update = (change: Partial<Filters>) => {
+    const next = { ...filters, ...change };
+    setFilters(next);
+    const params = new URLSearchParams(Object.entries(next).filter(([, v]) => v));
+    history.replace({ pathname, search: params.toString() });
+  };
 
-  const count = (t: string) => CATALOG.filter((e) => e.tier === t).length;
+  const rows = useMemo(() => ENTRIES.filter((e) => matches(e, filters)), [filters]);
+  const filtered = Object.values(filters).some(Boolean);
   const areaLabel = (id: string) => AREAS.find((a) => a.id === id)?.label || id;
 
   return (
-    <Layout
-      title="Master Catalog"
-      description="Every blueprint in one place: area, stack, language, production tier, missing criteria, scaffolded files and CLI command.">
-      <main style={{ padding: '3rem 1rem 5rem' }}>
-        <div className="container" style={{ maxWidth: '1200px' }}>
-          <Heading as="h1">Master Catalog</Heading>
-          <p style={{ maxWidth: '820px' }}>
-            Every blueprint, component and tool on the site, from one source of truth (
-            <code>src/data/catalog.json</code>). Tiers, missing criteria and file lists are computed from the docs
-            themselves by <code>scripts/build-catalog.js</code>, and CI fails if anything here goes stale.
-          </p>
-          <p style={{ fontSize: '0.9rem' }}>
-            <strong>{CATALOG.length}</strong> entries · {TIER_STYLE.Flagship.label} {count('Flagship')} ·{' '}
-            {TIER_STYLE.Partial.label} {count('Partial')} · {TIER_STYLE.Stub.label} {count('Stub')}
-          </p>
+    <main className={styles.page}>
+      <Heading as="h1">Blueprint catalog</Heading>
+      <p>
+        <strong>Flagship</strong> blueprints meet at least 7 of 8 completeness criteria. <strong>Stubs</strong> are
+        shorter outlines that meet 3 or fewer. Scores are computed from each page and measure completeness, not{' '}
+        <Link to="/verification">test results</Link>.
+      </p>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', margin: '1.25rem 0' }}>
-            <input
-              aria-label="Search the catalog"
-              placeholder="Search titles, stacks, files, tags…"
-              value={query}
-              onChange={(ev) => setQuery(ev.target.value)}
-              style={{ ...selectStyle, flex: '1 1 260px' }}
-            />
-            <select aria-label="Area" value={area} onChange={(ev) => setArea(ev.target.value)} style={selectStyle}>
-              <option value={ALL}>All areas</option>
-              {AREAS.filter((a) => CATALOG.some((e) => e.area === a.id)).map((a) => (
-                <option key={a.id} value={a.id}>{a.label}</option>
-              ))}
-            </select>
-            <select aria-label="Kind" value={kind} onChange={(ev) => setKind(ev.target.value)} style={selectStyle}>
-              <option value={ALL}>All kinds</option>
-              <option value="blueprint">Blueprints</option>
-              <option value="case-study">Case studies</option>
-              <option value="component">UI components</option>
-              <option value="tool">Site tools</option>
-            </select>
-            <select aria-label="Language" value={language} onChange={(ev) => setLanguage(ev.target.value)} style={selectStyle}>
-              <option value={ALL}>All languages</option>
-              {languages.map((l) => (
-                <option key={l} value={l}>{l}</option>
-              ))}
-            </select>
-            <select aria-label="Tier" value={tier} onChange={(ev) => setTier(ev.target.value)} style={selectStyle}>
-              <option value={ALL}>All tiers</option>
-              <option value="Flagship">Flagship</option>
-              <option value="Partial">Partial</option>
-              <option value="Stub">Stub</option>
-            </select>
-          </div>
+      <div className={styles.filters}>
+        <input
+          type="search"
+          aria-label="Filter the catalog"
+          placeholder="Filter by name, stack or file…"
+          className={`${styles.control} ${styles.search}`}
+          value={filters.q}
+          onChange={(ev) => update({ q: ev.target.value })}
+        />
+        <Select label="All areas" value={filters.area} options={AREAS.map((a) => [a.id, a.label])} onChange={(area) => update({ area })} />
+        <Select label="All kinds" value={filters.kind} options={Object.entries(KINDS)} onChange={(kind) => update({ kind })} />
+        <Select label="All languages" value={filters.language} options={LANGUAGES.map((l) => [l, l])} onChange={(language) => update({ language })} />
+        <Select label="Any completeness" value={filters.tier} options={TIERS.map((t) => [t, t])} onChange={(tier) => update({ tier })} />
+        <Select label="Any test status" value={filters.tests} options={Object.entries(TESTS)} onChange={(tests) => update({ tests })} />
+      </div>
 
-          <p style={{ fontSize: '0.85rem', color: 'var(--ifm-color-emphasis-600)' }}>
-            Showing {rows.length} of {CATALOG.length}. Select a row for its structure and details.
-          </p>
+      <p className={styles.summary} aria-live="polite">
+        {rows.length} of {ENTRIES.length} entries
+        {filtered && (
+          <> · <button type="button" className={styles.toggle} onClick={() => update(EMPTY)}>Clear filters</button></>
+        )}
+      </p>
 
-          <table style={{ width: '100%', display: 'table' }}>
-            <thead>
-              <tr>
-                <th>Blueprint</th>
-                <th>Area</th>
-                <th>Language</th>
-                <th>Status</th>
-                <th>Files</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((e) => (
-                <React.Fragment key={e.id}>
-                  <tr
-                    onClick={() => setOpen(open === e.id ? null : e.id)}
-                    style={{ cursor: 'pointer' }}
-                    aria-expanded={open === e.id}>
-                    <td>
-                      <strong>{e.title}</strong>
-                      <div style={{ fontSize: '0.75rem', opacity: 0.7 }}><code>{e.id}</code></div>
-                    </td>
-                    <td>{areaLabel(e.area)}</td>
-                    <td>{e.language || '—'}</td>
-                    <td style={{ whiteSpace: 'nowrap' }}>{statusLabel(e)}</td>
-                    <td>{e.files ? e.files.length : '—'}</td>
-                  </tr>
-                  {open === e.id && (
-                    <tr>
-                      <td colSpan={5}>
-                        <Details e={e} />
-                      </td>
-                    </tr>
-                  )}
-                </React.Fragment>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </main>
+      <ul className={styles.list}>
+        {rows.map((e) => (
+          <li key={e.id} className={styles.item}>
+            <div className={styles.head}>
+              <Link to={e.url} className={styles.title}>{e.shortTitle}</Link>
+              <span className={styles.meta}>
+                {[areaLabel(e.area), e.language, e.tier, TEST_LABEL[testState(e)]].filter(Boolean).join(' · ')}
+              </span>
+            </div>
+            <p className={styles.description}>{e.summary}</p>
+            <button
+              type="button"
+              className={styles.toggle}
+              aria-expanded={open === e.id}
+              aria-label={`${open === e.id ? 'Hide' : 'Show'} details for ${e.shortTitle}`}
+              onClick={() => setOpen(open === e.id ? null : e.id)}>
+              {open === e.id ? 'Hide details' : 'Show details'}
+            </button>
+            {open === e.id && <Details e={e} />}
+          </li>
+        ))}
+      </ul>
+      {rows.length === 0 && <p>Nothing matches these filters. Try removing one, or press Ctrl+K to search the full text.</p>}
+    </main>
+  );
+}
+
+export default function CatalogPage() {
+  return (
+    <Layout title="Blueprint catalog" description="Every blueprint, case study and UI component, filtered by area, language, completeness and test status.">
+      <Catalog />
     </Layout>
   );
 }

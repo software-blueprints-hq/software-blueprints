@@ -113,6 +113,7 @@ function validateCatalog(docsDir) {
       names.set(name, e.id);
     }
     if (e.doc) {
+      if (!e.shortTitle || e.shortTitle.length > 40) problems.push(`${where}: needs a shortTitle of at most 40 characters (its sidebar label)`);
       if (!fs.existsSync(path.join(root, e.doc))) problems.push(`${where}: doc ${e.doc} does not exist`);
       if (e.url !== '/' + e.doc.replace(/\.mdx?$/, '')) problems.push(`${where}: url ${e.url} does not match doc ${e.doc}`);
     }
@@ -125,10 +126,10 @@ function validateCatalog(docsDir) {
       problems.push(`${where}: blueprints need a "stack"`);
     }
   }
-  // Completeness: every blueprint doc in docs/ must be in the catalog
+  // Completeness: every blueprint and component doc in docs/ must be in the catalog
   const listed = new Set(entries.map((e) => e.doc).filter(Boolean));
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((x) =>
-    x.isDirectory() ? walk(path.join(d, x.name)) : /^overview\.mdx?$/.test(x.name) ? [path.join(d, x.name)] : []);
+    x.isDirectory() ? walk(path.join(d, x.name)) : /\.mdx?$/.test(x.name) && d !== docsDir ? [path.join(d, x.name)] : []);
   for (const doc of walk(docsDir)) {
     const rel = path.relative(root, doc).split(path.sep).join('/');
     if (!listed.has(rel)) problems.push(`${rel} is not in src/data/catalog.json`);

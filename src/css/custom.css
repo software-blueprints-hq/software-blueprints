@@ -439,9 +439,7 @@ tr:hover td {
   .theme-doc-breadcrumbs,
   .pagination-nav,
   .theme-doc-footer-edit-meta-row,
-  .floatingLauncher,
   .chatWindow,
-  [class*='floatingLauncher'],
   [class*='chatWindow'] {
     display: none !important;
   }
@@ -528,4 +526,10 @@ tr:hover td {
     color: #334155 !important;
     border-bottom: 1px solid #e2e8f0 !important;
   }
+}
+
+/* The highlighted search result is filled with the primary colour, so its text must contrast with it. */
+[data-theme='dark'] .navbar__search [class*='suggestion'][class*='cursor'] {
+  --search-local-hit-active-color: #04121a;
+  color: #04121a;
 }

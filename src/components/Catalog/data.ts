@@ -7,6 +7,8 @@ export interface CatalogEntry {
   id: string;
   kind: 'blueprint' | 'component' | 'tool' | 'case-study';
   title: string;
+  /** Sidebar and list label. Required for entries with a doc. */
+  shortTitle?: string;
   area: string;
   pillar: string;
   url: string;
@@ -41,8 +43,7 @@ export const AREAS: { id: string; label: string }[] = [
   { id: 'rag', label: 'RAG Systems' },
   { id: 'ml', label: 'ML & Inference' },
   { id: 'case-studies', label: 'Case Studies' },
-  { id: 'frontend', label: 'Frontend & UI' },
-  { id: 'tools', label: 'Site Tools' },
+  { id: 'frontend', label: 'UI Components' },
 ];
 
 export const CRITERIA_LABELS: Record<string, string> = {
@@ -55,15 +56,3 @@ export const CRITERIA_LABELS: Record<string, string> = {
   alerts: 'Alert rules',
   verification: 'Test script',
 };
-
-export const TIER_STYLE: Record<string, { label: string; color: string }> = {
-  Flagship: { label: '🟢 Flagship', color: '#10b981' },
-  Partial: { label: '🟡 Partial', color: '#f59e0b' },
-  Stub: { label: '⚪ Stub', color: '#94a3b8' },
-};
-
-export function statusLabel(e: CatalogEntry): string {
-  if (e.tier) return `${TIER_STYLE[e.tier].label} (${e.score}/8)`;
-  if (e.kind === 'tool') return '🛠️ Site Tool';
-  return '🧩 UI Component';
-}

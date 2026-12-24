@@ -1,183 +1,55 @@
 ---
-sidebar_position: 1
 title: "Getting Started"
+description: "How to pick a blueprint, copy it into your project and run it."
 ---
 
-# 🚀 Getting Started Guide
+# Getting Started
 
-Welcome to Software Blueprints! This repository is organized by area, one folder per area.
+Software Blueprints is a catalog of system designs with working code. Use it to see how something is built, or to copy a starting point into your own project.
 
-Whether you are implementing frontend components, distributed backend services, or autonomous AI agent loops, follow these established standards to structure your documentation.
+## 1. Pick a blueprint
 
----
+Open the [catalog](/catalog) and filter by area or language, or press **Ctrl+K** (**⌘K** on a Mac) to search the text of every page.
 
-## 🏛️ The Directory Structure
+Two labels tell you what to expect:
 
-Everything in this project lives inside the `docs/` folder. It is split by area:
+| Label | Meaning |
+|---|---|
+| **Flagship** | Meets at least 7 of 8 completeness criteria, such as a decision record, code, a Docker Compose stack and failure modes |
+| **Stub** | A shorter outline that meets 3 or fewer. Good for ideas, not a complete starting point |
 
-1. `frontend/` - UI component libraries & design systems (React, Tailwind, WCAG)
-2. `backend/` - Distributed services & microservices (Go, Redis Streams, Django)
-3. `full-stack/` - End-to-end web architectures (Next.js 15, Drizzle ORM, Postgres)
-4. `ai-agents/` - Autonomous loops, multi-agent supervisors, tool calling, memory, evals
-5. `rag-systems/` - Hybrid vector retrieval, semantic chunking, knowledge graphs
-6. `ml-deeplearning/` - High-throughput inference serving (vLLM), fine-tuning pipelines
-7. `system-design/` - Distributed systems patterns, rate limiters, payment ledgers
-8. `data/` - Database migrations and query tuning
-9. `devops/` - CI/CD, graceful shutdown, observability
-10. `security/` - Login, sessions, webhook signatures
-11. `case-studies/` - Reference designs that combine several blueprints
+Completeness is not the same as tested. The [verification status](/verification) page shows which blueprints have tests that run in CI and which have no recorded test run.
 
-Docusaurus **automatically generates the sidebar** based on this folder structure. You do not need to manually edit `sidebars.js`.
+## 2. Copy it into your project
 
----
+You need [Node.js](https://nodejs.org) 20 or later. The command-line tool is not on npm yet, so clone the repository next to your project:
 
-## 📁 How to Add a New Technology Category
-
-Let's say you want to add a new frontend library for **Vue.js**.
-
-**1. Create a Folder**
-Create a new folder inside the correct pillar:
-`docs/frontend/vue/`
-
-**2. Add a `_category_.json` File**
-To ensure the sidebar displays the name beautifully (with capital letters), create a `_category_.json` file inside your new folder:
-
-```json title="docs/frontend/vue/_category_.json"
-{
-  "label": "Vue UI Templates",
-  "position": 2
-}
-```
-*The `position` controls where it appears in the list (1 comes first).*
-
----
-
-## 📄 How to Add a New Component or Blueprint Page
-
-Once your category folder exists, you can add Markdown (`.md` or `.mdx`) files inside it. 
-
-### Step 1: Create the file
-Create your file, for example: `docs/frontend/vue/buttons.mdx`.
-
-### Step 2: Add the Frontmatter
-At the very top of your file, you MUST include this block (called Frontmatter) to tell Docusaurus the title and sidebar position of the page:
-
-```markdown
----
-sidebar_position: 1
-title: "Button Components"
----
+```bash
+git clone https://github.com/software-blueprints-hq/software-blueprints.git
 ```
 
-### Step 3: Write your Content (Standard Markdown)
-If you are writing a standard backend architecture blueprint, you can just write normal Markdown. You can even include Mermaid diagrams!
+Then, from your project folder, add a blueprint by its ID:
 
-<pre>
-```mermaid
-graph TD;
-    Client-->Server;
-    Server-->Database;
-```
-</pre>
-
-## 📑 Step 4: Grouping Multiple Variants (The 1, 2, 3 Method)
-When building UI components, you should put multiple variants of the same component (e.g., Solid Buttons, Outline Buttons) into the *same* file.
-
-To ensure Docusaurus automatically builds a beautiful "On this page" Table of Contents on the right side of the screen, you MUST use `##` (H2) headers with numbers for each variant. 
-
-For example, structure your file exactly like this:
-
-```mdx
----
-sidebar_position: 1
-title: "Button Components"
----
-
-# Button Components
-Brief description of the buttons...
-
-## 1. Solid Buttons (Standard)
-<Tabs>
-  {/* Tab Code Here */}
-</Tabs>
-
-## 2. Outline Buttons
-<Tabs>
-  {/* Tab Code Here */}
-</Tabs>
-
-## 3. Ghost / Text Buttons
-<Tabs>
-  {/* Tab Code Here */}
-</Tabs>
+```bash
+node ../software-blueprints/bin/cli.js add backend-rest-api
 ```
 
-By using the `## 1. Name` format, your components will be perfectly organized and easy to navigate!
+The files go into `blueprints/backend-rest-api/`. Each blueprint's ID is in its catalog details.
 
----
+## 3. Run it
 
-## 💻 Step 5: Adding Interactive UI Previews (MDX Tabs)
-For each variant under your `##` header, we require you to use the **Preview & Code Tabs** pattern.
+Most Flagships include a `docker-compose.yml`. With [Docker](https://docs.docker.com/get-docker/) running:
 
-Import the Tabs component right below your frontmatter, and structure your code like this:
+```bash
+cd blueprints/backend-rest-api
+docker compose up
+```
 
-````mdx
----
-sidebar_position: 2
-title: "Hero Sections"
----
+Each folder also has a `README.md` that lists its files and the commands to run them. Change the example passwords and limits before using any of it in production.
 
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
+## Where to go next
 
-# Hero Sections
-
-## 1. Dark Mode Hero
-
-<Tabs>
-  <TabItem value="preview" label="Preview" default>
-    {/* 1. Put the actual running visual component here */}
-    <div style={{ padding: '20px', background: '#111', color: 'white' }}>
-      <h1>Welcome to the Future.</h1>
-      <button>Get Started</button>
-    </div>
-  </TabItem>
-
-  <TabItem value="code" label="Code">
-    {/* 2. Put the code snippet here inside a markdown block */}
-    ```jsx
-    export default function Hero() {
-      return (
-        <div className="hero-dark">
-          <h1>Welcome to the Future.</h1>
-          <button>Get Started</button>
-        </div>
-      );
-    }
-    ```
-  </TabItem>
-</Tabs>
-````
-
----
-
-## ⛔ Strict Contribution Boundaries (Where NOT to touch)
-
-To prevent breaking the Docusaurus architecture or merge conflicts, **you must abide by these strict boundaries:**
-
-1. **DO NOT modify `docusaurus.config.ts` or `sidebars.ts`.** The navigation is entirely auto-generated based on the `docs/` folder structure. You do not need to touch configuration files.
-2. **DO NOT create files in the `src/` directory.** The `src/` directory is reserved for core Docusaurus overrides (like the Homepage UI or custom CSS). Component templates do not belong there.
-3. **ONLY create files inside `docs/frontend`, `docs/backend`, or `docs/full-stack`.** 
-4. **DO NOT create files at the root level.**
-
-If your Pull Request modifies files outside the `docs/` pillars without explicit permission from a Lead Maintainer, it will be automatically rejected.
-
----
-
-## 🚦 Final Checklist
-
-Before you open a Pull Request, always ask yourself:
-1. Did I put my file in the correct pillar (`frontend`, `backend`, `full-stack`)?
-2. Did I include the `---` Frontmatter with a `title` and `sidebar_position`?
-3. If it is a UI component, did I use `<Tabs>` for Preview and Code?
-4. **Did I follow the strict Enterprise Rules listed in `CONTRIBUTING.md`?**
+- **Planning capacity?** Try the [calculators](/calculators).
+- **Need a local database or queue?** See the [Docker Compose stacks](/docs/docker-quickstarts).
+- **Building a web interface?** Browse the [UI components](/docs/category/react-ui-components).
+- **Found a mistake, or want to add a blueprint?** Read the [contributing guide](https://github.com/software-blueprints-hq/software-blueprints/blob/main/CONTRIBUTING.md).
