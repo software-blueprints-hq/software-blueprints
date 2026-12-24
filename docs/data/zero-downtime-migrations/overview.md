@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # Zero-Downtime Schema Migrations
 
-<BlueprintVerificationBadge
-  blueprintId="data-zero-downtime-migrations"
-  lastVerifiedDate="December 2026"
-  runtimeVersion="Python 3.12 + asyncpg 0.30 + PostgreSQL 16"
-  dockerStatus="Postgres + one-shot migrate job: expand, backfill, validate, contract"
-  testSuite="Linter rules, planning, advisory lock, lock_timeout, backfill, contract gating (25/25 on Postgres)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="data-zero-downtime-migrations" />
 
 Schema changes are the most common cause of self-inflicted outages. The migration looks harmless in review and runs in milliseconds on a laptop, then takes production down:
 

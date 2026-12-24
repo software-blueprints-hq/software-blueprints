@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # CI/CD Pipeline Template
 
-<BlueprintVerificationBadge
-  blueprintId="devops-cicd-pipeline"
-  lastVerifiedDate="December 2026"
-  runtimeVersion="GitHub Actions + Python 3.12 policy linter + actionlint 1.7.7 + PostgreSQL 16"
-  dockerStatus="Linter, actionlint and DORA metrics stack; pipeline passes both linters"
-  testSuite="10 policy rules, false-positive checks, trigger parsing, DORA view math (27/27)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="devops-cicd-pipeline" />
 
 A CI/CD pipeline holds the keys to production: registry credentials, cloud access, and the right to ship code. Most pipelines are copied from a tutorial, and that's where the real incidents come from:
 

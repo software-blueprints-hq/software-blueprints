@@ -116,6 +116,11 @@ function validateCatalog(docsDir) {
       if (!fs.existsSync(path.join(root, e.doc))) problems.push(`${where}: doc ${e.doc} does not exist`);
       if (e.url !== '/' + e.doc.replace(/\.mdx?$/, '')) problems.push(`${where}: url ${e.url} does not match doc ${e.doc}`);
     }
+    // The site says "tests run in CI" for ciSuite entries, so it must match the suites this script runs.
+    const runsInCi = Boolean(RUNNABLE_SUITES[e.id]) && TEST_BLUEPRINTS.includes(e.id);
+    if (Boolean(e.verification && e.verification.ciSuite) !== runsInCi) {
+      problems.push(`${where}: verification.ciSuite must be ${runsInCi} to match RUNNABLE_SUITES`);
+    }
     if ((e.kind === 'blueprint' || e.kind === 'case-study') && !(e.stack && e.stack.length)) {
       problems.push(`${where}: blueprints need a "stack"`);
     }
@@ -127,6 +132,19 @@ function validateCatalog(docsDir) {
   for (const doc of walk(docsDir)) {
     const rel = path.relative(root, doc).split(path.sep).join('/');
     if (!listed.has(rel)) problems.push(`${rel} is not in src/data/catalog.json`);
+  }
+  // A page may only name its blueprint: status, stack and test text come from the catalog.
+  const pages = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((x) =>
+    x.isDirectory() ? pages(path.join(d, x.name)) : /\.mdx?$/.test(x.name) ? [path.join(d, x.name)] : []);
+  for (const page of pages(docsDir)) {
+    const rel = path.relative(root, page).split(path.sep).join('/');
+    for (const [tag] of fs.readFileSync(page, 'utf8').matchAll(/<BlueprintVerificationBadge[\s\S]*?\/>/g)) {
+      const id = (tag.match(/^<BlueprintVerificationBadge blueprintId="([^"]+)" \/>$/) || [])[1];
+      const entry = entries.find((e) => e.id === id);
+      if (!entry || entry.doc !== rel || !entry.verification) {
+        problems.push(`${rel}: verification badge must be just blueprintId, naming this page's own catalog entry`);
+      }
+    }
   }
   // Generated index must be current
   const { buildIndex, INDEX_JSON } = require('./build-catalog');
@@ -276,13 +294,36 @@ console.log('🧪 Starting Software Blueprints Automated CLI Verification Test..
 try {
   console.log('▶ Step 1: Testing "cli list" command...');
   const listOutput = execSync('node ./bin/cli.js list', { encoding: 'utf-8' });
-  if (!listOutput.includes('AVAILABLE PRODUCTION BLUEPRINTS') || !listOutput.includes('sys-rate-limiter')) {
+  if (!listOutput.includes('AVAILABLE BLUEPRINTS') || !listOutput.includes('sys-rate-limiter')) {
     throw new Error('CLI list output missing expected blueprints');
   }
   console.log('  ✔ "cli list" passed successfully.\n');
 } catch (err) {
   console.error('  ❌ "cli list" failed:', err.message);
   process.exit(1);
+}
+
+// 1b. A blueprint that cannot be scaffolded must fail loudly and write nothing
+{
+  const { addBlueprint, BLUEPRINT_MAP } = require('../bin/cli.js');
+  const meta = BLUEPRINT_MAP['sys-rate-limiter'];
+  const realDoc = meta.docPath;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-cli-missing-'));
+  let error = null;
+  try {
+    meta.docPath = 'docs/does-not-exist.md';
+    addBlueprint('sys-rate-limiter', { root, quiet: true });
+  } catch (err) {
+    error = err;
+  }
+  meta.docPath = realDoc;
+  const leftovers = fs.readdirSync(root);
+  fs.rmSync(root, { recursive: true, force: true });
+  if (!error || !/was not found/.test(error.message) || leftovers.length) {
+    console.error('  ❌ a missing source document must fail and write nothing');
+    process.exit(1);
+  }
+  console.log('  ✔ a missing source document fails without writing files.\n');
 }
 
 // 2. Test scaffolding into an isolated temporary directory
@@ -383,5 +424,5 @@ try {
   }
 }
 
-console.log('\n✅ Automated Blueprint CLI Verification PASSED 100%!\n');
+console.log('\n✅ Automated Blueprint CLI Verification passed.\n');
 process.exit(0);

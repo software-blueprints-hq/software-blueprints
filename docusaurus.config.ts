@@ -22,8 +22,8 @@ const config: Config = {
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
-  organizationName: 'open-source', // Usually your GitHub org/user name.
-  projectName: 'software-blueprints', // Usually your repo name.
+  organizationName: 'software-blueprints-hq',
+  projectName: 'software-blueprints',
 
   onBrokenLinks: 'throw',
 
@@ -62,10 +62,7 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
-          // Please change this to your repo.
-          // Remove this to remove the "edit this page" links.
-          editUrl:
-            'https://github.com/facebook/docusaurus/tree/main/packages/create-docusaurus/templates/shared/',
+          editUrl: 'https://github.com/software-blueprints-hq/software-blueprints/edit/main/',
         },
         blog: false,
         theme: {

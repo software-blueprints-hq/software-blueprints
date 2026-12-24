@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # Cloud-Native API Gateway & Reverse Proxy
 
-<BlueprintVerificationBadge
-  blueprintId="sys-api-gateway"
-  lastVerifiedDate="November 2026"
-  runtimeVersion="Go 1.23 + Redis 7.2 + PostgreSQL 16"
-  dockerStatus="API Gateway + 3x Upstream Services + Redis Cluster Healthy"
-  testSuite="k6 10k RPS Proxy Throughput + JWT Validation + Header Sanitization (100% Passed)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="sys-api-gateway" />
 
 Exposing microservices directly to the public internet is an operational anti-pattern. Direct exposure creates fragmented attack surfaces, duplicates cryptographic authentication across polyglot backend services, lacks global traffic governance, and creates severe observability blind spots.
 

@@ -8,14 +8,7 @@ description: "Production Level 3 reference: Non-blocking Kafka consumer architec
 
 import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
 
-<BlueprintVerificationBadge
-  blueprintId="backend-java-kafka-dlq"
-  lastVerifiedDate="November 2026"
-  runtimeVersion="Java 21 + Spring Boot 3.3 + Kafka 3.7 KRaft (platform-thread consumers)"
-  dockerStatus="Apache Kafka 3.7 KRaft Cluster Healthy"
-  testSuite="Testcontainers Integration Test + Non-Blocking DLQ (100% Passed)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="backend-java-kafka-dlq" />
 
 In event-driven streaming architectures, naive Kafka consumers that retry message processing errors in-place block the entire partition. Because Apache Kafka partitions guarantee strict sequential ordering, a single unprocessable **poison pill message** (such as malformed JSON, unparseable data types, or hard dependency failures) halts all subsequent messages in that partition. This results in **Head-of-Line (HoL) blocking**, causes consumer lag to skyrocket, triggers `max.poll.interval.ms` timeouts, and can destabilize the entire consumer fleet with cascading rebalance storms.
 

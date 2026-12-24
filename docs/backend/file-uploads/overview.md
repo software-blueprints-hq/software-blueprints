@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # File Uploads via Presigned URLs
 
-<BlueprintVerificationBadge
-  blueprintId="backend-file-uploads"
-  lastVerifiedDate="December 2026"
-  runtimeVersion="Python 3.12 + boto3 + FastAPI + PostgreSQL 16 + RustFS 1.0.7 (S3 API)"
-  dockerStatus="API + S3 storage + Postgres; browser-style upload, complete, download verified over HTTP"
-  testSuite="Validation, sanitising, magic bytes, access, orphans + storage-side policy enforcement (23/23)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="backend-file-uploads" />
 
 Avatars, invoices, CSV imports, attachments: almost every product accepts files, and the naive version (stream the upload through your API to disk or S3) causes real trouble:
 

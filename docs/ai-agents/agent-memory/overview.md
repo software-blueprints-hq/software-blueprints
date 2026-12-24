@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # Dual-Tier Agent Memory Engine
 
-<BlueprintVerificationBadge
-  blueprintId="agent-memory"
-  lastVerifiedDate="December 2026"
-  runtimeVersion="Python 3.12 + asyncpg 0.30 + PostgreSQL 16 + pgvector 0.8"
-  dockerStatus="FastAPI Memory API + Compaction Worker + Postgres/pgvector Healthy"
-  testSuite="Isolation + Supersede + PII + Budget + Forgetting Curve + CAS (19/19 checks on Postgres)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="agent-memory" />
 
 Long-running agents fail in production in five ways that have nothing to do with model quality:
 

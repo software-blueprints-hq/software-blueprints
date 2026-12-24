@@ -151,16 +151,32 @@
   gap: 8px;
   font-size: 0.76rem;
   font-weight: 700;
-  color: #34d399;
+  color: var(--status);
+}
+
+.badgeRow a {
+  color: inherit;
+  text-decoration: underline;
 }
 
 .statusDot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 8px #10b981;
+  flex-shrink: 0;
+  background: var(--status);
 }
+
+/* One colour per state; green is reserved for a recorded nightly pass. */
+.passed { --status: #34d399; }
+.failed { --status: #f87171; }
+.ci { --status: #38bdf8; }
+.unrecorded { --status: #94a3b8; }
+
+:global(html[data-theme='light']) .passed { --status: #15803d; }
+:global(html[data-theme='light']) .failed { --status: #b91c1c; }
+:global(html[data-theme='light']) .ci { --status: #0369a1; }
+:global(html[data-theme='light']) .unrecorded { --status: #475569; }
 
 .metaList {
   display: flex;

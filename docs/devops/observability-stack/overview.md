@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # Observability Stack with OpenTelemetry
 
-<BlueprintVerificationBadge
-  blueprintId="devops-observability"
-  lastVerifiedDate="December 2026"
-  runtimeVersion="Python 3.12 + OpenTelemetry SDK 1.46 + Collector 0.120 + Prometheus 3.1 + Tempo 2.6 + Loki 3.3 + Grafana 11.4"
-  dockerStatus="2 instrumented services + full stack; trace, metrics and logs correlated by trace id"
-  testSuite="Config consistency + live cross-signal correlation through each backend's API (21/21)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="devops-observability" />
 
 During an incident the question is never "do we have logs?" It's "what happened to **this** request, and how many others?" Most setups can't answer it:
 

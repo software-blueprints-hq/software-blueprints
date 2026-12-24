@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # Health Checks & Graceful Shutdown
 
-<BlueprintVerificationBadge
-  blueprintId="devops-graceful-shutdown"
-  lastVerifiedDate="December 2026"
-  runtimeVersion="Go 1.23 (standard library only) + distroless + Kubernetes manifests"
-  dockerStatus="App + Postgres dependency; docker stop drains in 5 s, in-flight request returns 200, exit 0"
-  testSuite="9 go tests over real HTTP, race detector clean; manifests valid (kubeconform)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="devops-graceful-shutdown" />
 
 If your service returns a burst of 502s or connection resets on every deploy, the cause is almost always one of these:
 

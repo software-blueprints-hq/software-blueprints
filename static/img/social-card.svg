@@ -28,16 +28,16 @@
   <!-- Cyber Badge -->
   <rect x="120" y="110" width="370" height="38" rx="19" fill="#1e1b4b" fill-opacity="0.6" stroke="#6366f1" stroke-opacity="0.4" stroke-width="1.5" />
   <circle cx="140" cy="129" r="5" fill="#38bdf8" />
-  <text x="156" y="134" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="600" fill="#e0e7ff" letter-spacing="0.5">67 PRODUCTION ARCHITECTURES • 7 PILLARS</text>
+  <text x="156" y="134" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="600" fill="#e0e7ff" letter-spacing="0.5">OPEN-SOURCE ARCHITECTURE BLUEPRINTS</text>
 
   <!-- Main Headline -->
   <text x="120" y="225" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="64" font-weight="800" fill="#ffffff" letter-spacing="-1">Software Blueprints</text>
 
   <!-- Gradient Subtitle -->
-  <text x="120" y="295" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="34" font-weight="600" fill="#94a3b8">The Definitive Open-Source Architecture Vault</text>
+  <text x="120" y="295" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="34" font-weight="600" fill="#94a3b8">Open-Source System Architecture Designs</text>
 
   <text x="120" y="360" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="400" fill="#64748b">
-    Battle-tested PostgreSQL schemas • Distributed Go, Rust, Python pipelines • 
+    PostgreSQL schemas • Distributed Go, Rust, Python pipelines • 
   </text>
   <text x="120" y="390" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="400" fill="#64748b">
     Multi-Agent loops • Accessible React components • One-click CLI scaffolder

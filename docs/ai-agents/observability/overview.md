@@ -9,13 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # LLM Agent Observability
 
-<BlueprintVerificationBadge
-  blueprintId="agent-observability"
-  lastVerifiedDate="December 2026"
-  runtimeVersion="Python 3.12 + OpenTelemetry SDK 1.46 (GenAI semconv) + Collector 0.120 + Tempo, Prometheus, Loki, Grafana"
-  dockerStatus="Agent + mock LLM + full telemetry stack; trace shape, token cost and privacy verified"
-  testSuite="GenAI span hierarchy, tool errors, exact cost math, no prompt content in telemetry (15/15)"
-/>
+<BlueprintVerificationBadge blueprintId="agent-observability" />
 
 Agents fail quietly. There's no stack trace for a polite wrong answer, a tool that returned garbage, a loop that burned 40,000 tokens, or a prompt change that tripled the bill overnight. The questions you need answered in production:
 

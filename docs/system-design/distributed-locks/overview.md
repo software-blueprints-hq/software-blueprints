@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # Distributed Locks & Fencing Tokens
 
-<BlueprintVerificationBadge
-  blueprintId="sys-locks"
-  lastVerifiedDate="November 2026"
-  runtimeVersion="Redis 7.2 + Python 3.12 (asyncio) / Go 1.23"
-  dockerStatus="Redis 7.2 + Sentinel Quorum Healthy"
-  testSuite="GC Pause & Fencing Token Chaos Verification (100% Passed)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="sys-locks" />
 
 In distributed microservices, coordinating exclusive access to shared resources across independent worker nodes is mandatory to prevent duplicate processing, race conditions, and corrupted records. However, naive distributed locks are fundamentally vulnerable to **asynchronous network delays, OS thread scheduling stalls, and Stop-The-World Garbage Collection (GC) pauses**.
 

@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # Distributed Caching & Invalidation Architecture
 
-<BlueprintVerificationBadge
-  blueprintId="sys-caching"
-  lastVerifiedDate="November 2026"
-  runtimeVersion="Redis 7.2 (Cluster) + Python 3.12 / Go 1.23"
-  dockerStatus="Redis 7.2 Cluster + Prometheus Exporter Healthy"
-  testSuite="k6 50,000 RPS Cache Stampede Chaos Test (100% Passed)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="sys-caching" />
 
 In modern distributed systems, in-memory caching is mandatory for achieving sub-10ms response latencies and scaling past 50,000 requests per second. However, naive caching introduces severe production failure modes: **Cache Stampedes (Thundering Herd)** when high-traffic keys expire, **Stale Data Inconsistencies** during concurrent database mutations, **Cache Penetration** from non-existent key lookups, and **Cascading Database Outages** when caches restart cold.
 

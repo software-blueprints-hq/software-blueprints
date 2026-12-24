@@ -36,8 +36,8 @@ flowchart TD
     Doc --> S3
 
     S1 -->|Homogeneous semantic chunks| VecStore
-    S2 -->|Child vectors (256t)| VecStore
-    S2 -->|Parent full text (1024t)| DocStore
+    S2 -->|"Child vectors (256t)"| VecStore
+    S2 -->|"Parent full text (1024t)"| DocStore
     S3 -->|Atomic markdown blocks & tables| VecStore
 ```
 

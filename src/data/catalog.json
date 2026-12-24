@@ -699,10 +699,8 @@
       ],
       "verification": {
         "runtime": "Go 1.23 + Chi v5 + pgx/v5 Pool",
-        "docker": "Distroless Static Binary (< 25MB) Healthy",
-        "testSuite": "Mock-Free Unit Tests + Testcontainers",
-        "ciStatus": "Passed",
-        "lastVerified": "November 2026"
+        "docker": "Distroless Static Binary (< 25MB)",
+        "testSuite": "Mock-Free Unit Tests + Testcontainers"
       }
     },
     {
@@ -914,10 +912,8 @@
       ],
       "verification": {
         "runtime": "Java 21 + Kafka 3.7 KRaft (platform-thread consumers)",
-        "docker": "Apache Kafka 3.7 KRaft Cluster Healthy",
-        "testSuite": "Testcontainers Integration + Non-Blocking DLQ",
-        "ciStatus": "Passed",
-        "lastVerified": "November 2026"
+        "docker": "Apache Kafka 3.7 KRaft Cluster",
+        "testSuite": "Testcontainers Integration + Non-Blocking DLQ"
       }
     },
     {
@@ -1020,10 +1016,8 @@
       ],
       "verification": {
         "runtime": "PostgreSQL 16 (Kernel RLS) + Next.js 15",
-        "docker": "PostgreSQL 16 + PgBouncer Healthy",
-        "testSuite": "Vitest RLS Cross-Tenant Leak Tests",
-        "ciStatus": "Passed",
-        "lastVerified": "November 2026"
+        "docker": "PostgreSQL 16 + PgBouncer",
+        "testSuite": "Vitest RLS Cross-Tenant Leak Tests"
       }
     },
     {
@@ -1121,10 +1115,8 @@
       "language": "TypeScript",
       "verification": {
         "runtime": "FastAPI Async + pgvector 0.7.4 + Next.js 15",
-        "docker": "PostgreSQL 16 pgvector Healthy",
-        "testSuite": "pytest-asyncio + SSE Disconnect Cancellation",
-        "ciStatus": "Passed",
-        "lastVerified": "November 2026"
+        "docker": "PostgreSQL 16 pgvector",
+        "testSuite": "pytest-asyncio + SSE Disconnect Cancellation"
       }
     },
     {
@@ -1164,10 +1156,8 @@
       ],
       "verification": {
         "runtime": "Python 3.12 + LangGraph 0.2.20 + PostgreSQL 16",
-        "docker": "FastAPI Agent + Postgres Checkpointer Healthy",
-        "testSuite": "LangGraph Cycle Breaker + HITL Approval Gate",
-        "ciStatus": "Passed",
-        "lastVerified": "November 2026"
+        "docker": "FastAPI Agent + Postgres Checkpointer",
+        "testSuite": "LangGraph Cycle Breaker + HITL Approval Gate"
       }
     },
     {
@@ -1208,10 +1198,8 @@
       ],
       "verification": {
         "runtime": "Python 3.12 + Pydantic v2 + PostgreSQL 16",
-        "docker": "FastAPI Agent + Mock Tools Healthy",
-        "testSuite": "Timeout Watchdogs + Schema Self-Correction",
-        "ciStatus": "Passed",
-        "lastVerified": "November 2026"
+        "docker": "FastAPI Agent + Mock Tools",
+        "testSuite": "Timeout Watchdogs + Schema Self-Correction"
       }
     },
     {
@@ -1284,10 +1272,10 @@
       ],
       "verification": {
         "runtime": "Python 3.12 + asyncpg + PostgreSQL 16 + pgvector",
-        "docker": "Memory API + Compactor + pgvector Healthy",
+        "docker": "Memory API + Compactor + pgvector",
         "testSuite": "RLS Isolation + Supersede + Forgetting Curve + CAS (19/19)",
-        "ciStatus": "Passed",
         "lastVerified": "December 2026",
+        "ciSuite": true,
         "compose": {
           "profile": "verify",
           "service": "memory-verify"
@@ -1330,8 +1318,8 @@
         "runtime": "Python 3.12 + OTel SDK 1.46 + Collector 0.120",
         "docker": "Agent + mock LLM + telemetry stack",
         "testSuite": "GenAI trace shape, exact cost math, prompt privacy (15/15)",
-        "ciStatus": "Passed",
         "lastVerified": "December 2026",
+        "ciSuite": true,
         "compose": {
           "profile": "verify",
           "service": "llm-obs-verify"
@@ -1832,10 +1820,8 @@
       ],
       "verification": {
         "runtime": "Redis 7.2 + Go 1.23 / Node 22",
-        "docker": "Redis Cluster (3M + 3R) Healthy",
-        "testSuite": "k6 50,000 RPS Load Test (P99 < 1.8ms)",
-        "ciStatus": "Passed",
-        "lastVerified": "November 2026"
+        "docker": "Redis Cluster (3M + 3R)",
+        "testSuite": "k6 50,000 RPS Load Test"
       }
     },
     {
@@ -1873,10 +1859,8 @@
       ],
       "verification": {
         "runtime": "PostgreSQL 16 (ACID) + Python 3.12",
-        "docker": "PostgreSQL 16 Primary Healthy",
-        "testSuite": "ACID Invariants + k6 Double-Spend Rejection",
-        "ciStatus": "Passed",
-        "lastVerified": "November 2026"
+        "docker": "PostgreSQL 16 Primary",
+        "testSuite": "ACID Invariants + k6 Double-Spend Rejection"
       }
     },
     {
@@ -1913,10 +1897,8 @@
       ],
       "verification": {
         "runtime": "PostgreSQL 16 WAL + Kafka 3.7 + Go 1.23",
-        "docker": "Postgres 16 + Debezium 2.6 Healthy",
-        "testSuite": "Zero Event Loss Verification Test",
-        "ciStatus": "Passed",
-        "lastVerified": "November 2026"
+        "docker": "Postgres 16 + Debezium 2.6",
+        "testSuite": "Zero Event Loss Verification Test"
       }
     },
     {
@@ -1955,10 +1937,8 @@
       ],
       "verification": {
         "runtime": "Redis 7.2 (Cluster) + Python 3.12 / Go 1.23",
-        "docker": "Redis 7.2 Cluster + Exporter Healthy",
-        "testSuite": "k6 50,000 RPS Cache Stampede Chaos Test",
-        "ciStatus": "Passed",
-        "lastVerified": "November 2026"
+        "docker": "Redis 7.2 Cluster + Exporter",
+        "testSuite": "k6 50,000 RPS Cache Stampede Chaos Test"
       }
     },
     {
@@ -1995,10 +1975,8 @@
       ],
       "verification": {
         "runtime": "Redis 7.2 + Sentinel + Python 3.12",
-        "docker": "Redis 7.2 + Sentinel Quorum Healthy",
-        "testSuite": "GC Pause & Fencing Token Chaos Test",
-        "ciStatus": "Passed",
-        "lastVerified": "November 2026"
+        "docker": "Redis 7.2 + Sentinel Quorum",
+        "testSuite": "GC Pause & Fencing Token Chaos Test"
       }
     },
     {
@@ -2033,10 +2011,8 @@
       ],
       "verification": {
         "runtime": "Python 3.12 + PostgreSQL 16 (Append-Only Event Store)",
-        "docker": "PostgreSQL 16 Event Store + Projectors Healthy",
-        "testSuite": "Optimistic Concurrency Control + Snapshotting Verification",
-        "ciStatus": "Passed",
-        "lastVerified": "November 2026"
+        "docker": "PostgreSQL 16 Event Store + Projectors",
+        "testSuite": "Optimistic Concurrency Control + Snapshotting Verification"
       }
     },
     {
@@ -2074,10 +2050,8 @@
       ],
       "verification": {
         "runtime": "Python 3.12 (AsyncIO) + PostgreSQL 16 (JSONB)",
-        "docker": "PostgreSQL 16 Saga DB + Mock Services Healthy",
-        "testSuite": "k6 Checkout Chaos + Reverse Compensation Test",
-        "ciStatus": "Passed",
-        "lastVerified": "November 2026"
+        "docker": "PostgreSQL 16 Saga DB + Mock Services",
+        "testSuite": "k6 Checkout Chaos + Reverse Compensation Test"
       }
     },
     {
@@ -2119,8 +2093,8 @@
         "runtime": "Go 1.23 (standard library)",
         "docker": "Gateway + controllable upstream; outage, recovery, bulkhead verified",
         "testSuite": "12 unit tests (race) + end-to-end chaos test",
-        "ciStatus": "Passed",
         "lastVerified": "December 2026",
+        "ciSuite": true,
         "compose": {
           "profile": "verify",
           "service": "breaker-verify"
@@ -2163,10 +2137,8 @@
       ],
       "verification": {
         "runtime": "PostgreSQL 16 (3 Shards) + TypeScript / Node 22",
-        "docker": "3x Postgres Shard Primaries + Directory DB Healthy",
-        "testSuite": "k6 Point Lookups & Scatter-Gather Resharding Test",
-        "ciStatus": "Passed",
-        "lastVerified": "November 2026"
+        "docker": "3x Postgres Shard Primaries + Directory DB",
+        "testSuite": "k6 Point Lookups & Scatter-Gather Resharding Test"
       }
     },
     {
@@ -2206,10 +2178,8 @@
       ],
       "verification": {
         "runtime": "Go 1.23 + Redis 7.2 + PostgreSQL 16",
-        "docker": "API Gateway + 3x Upstream Services Healthy",
-        "testSuite": "k6 10k RPS Proxy Throughput + Edge JWT Validation",
-        "ciStatus": "Passed",
-        "lastVerified": "November 2026"
+        "docker": "API Gateway + 3x Upstream Services",
+        "testSuite": "k6 10k RPS Proxy Throughput + Edge JWT Validation"
       }
     },
     {
@@ -2250,10 +2220,8 @@
       ],
       "verification": {
         "runtime": "Go 1.23 + Redis 7.2 (Pub/Sub) + PostgreSQL 16",
-        "docker": "2x WS Gateways + Redis Backplane Healthy",
-        "testSuite": "k6 10,000 WebSocket Concurrency & Heartbeat Reaping",
-        "ciStatus": "Passed",
-        "lastVerified": "November 2026"
+        "docker": "2x WS Gateways + Redis Backplane",
+        "testSuite": "k6 10,000 WebSocket Concurrency & Heartbeat Reaping"
       }
     },
     {
@@ -2344,11 +2312,11 @@
     {
       "id": "tool-verification",
       "kind": "tool",
-      "title": "Architecture Verification Matrix & CI Status",
+      "title": "Verification Status",
       "area": "tools",
       "pillar": "Platform Suite",
       "url": "/verification",
-      "summary": "Centralized continuous integration dashboard displaying container health, runtime compatibility, and test suite verification across all blueprints.",
+      "summary": "Which blueprints have an automated test run on record, which are awaiting one, and which have none.",
       "tags": [
         "verification",
         "matrix",
@@ -2407,13 +2375,6 @@
         "Outbox CDC",
         "Saga Orchestrator"
       ],
-      "verification": {
-        "runtime": "Go 1.23 + Postgres 16 + Redis 7.2 + Kafka 3.7",
-        "docker": "5-Container Unified Stack Healthy",
-        "testSuite": "Concurrent Double-Spend + Bank Network Partition",
-        "ciStatus": "Verified",
-        "lastVerified": "November 2026"
-      },
       "doc": "docs/case-studies/payment-processing-platform/overview.md"
     },
     {
@@ -2442,13 +2403,6 @@
         "Agent Harness",
         "RAG"
       ],
-      "verification": {
-        "runtime": "Next.js 15 + FastAPI + pgvector + vLLM TP=4",
-        "docker": "FastAPI + pgvector + vLLM Cluster Healthy",
-        "testSuite": "Cross-Tenant Leakage + SSE Cancellation",
-        "ciStatus": "Verified",
-        "lastVerified": "November 2026"
-      },
       "doc": "docs/case-studies/multitenant-ai-agent-platform/overview.md"
     },
     {
@@ -2477,13 +2431,6 @@
         "CQRS",
         "Rate Limiting"
       ],
-      "verification": {
-        "runtime": "Go 1.23 + Kafka 3.7 + Redis 7.2 + Sharded Postgres",
-        "docker": "Event-Driven Cluster Healthy",
-        "testSuite": "Flash-Sale 100k RPS Chaos Verification",
-        "ciStatus": "Verified",
-        "lastVerified": "November 2026"
-      },
       "doc": "docs/case-studies/scalable-ecommerce-engine/overview.md"
     },
     {
@@ -2528,10 +2475,8 @@
       ],
       "verification": {
         "runtime": "Next.js 15 + Yjs 13.6 + Go 1.23 + Redis 7.2 + Postgres 16",
-        "docker": "Gateway + Redis PubSub + Postgres Compactor Healthy",
-        "testSuite": "k6 100 Concurrent Co-authors & CRDT Delta Compaction",
-        "ciStatus": "Verified",
-        "lastVerified": "November 2026"
+        "docker": "Gateway + Redis PubSub + Postgres Compactor",
+        "testSuite": "k6 100 Concurrent Co-authors & CRDT Delta Compaction"
       }
     },
     {
@@ -2575,10 +2520,10 @@
       ],
       "verification": {
         "runtime": "Python 3.12 + asyncpg + PostgreSQL 16",
-        "docker": "Postgres + Worker Pool Healthy",
+        "docker": "Postgres + Worker Pool",
         "testSuite": "Exactly-once claims + Leases + Retries + Dead Letters (15/15)",
-        "ciStatus": "Passed",
         "lastVerified": "December 2026",
+        "ciSuite": true,
         "compose": {
           "profile": "verify",
           "service": "jobs-verify"
@@ -2628,8 +2573,8 @@
         "runtime": "Python 3.12 + asyncpg + PostgreSQL 16",
         "docker": "Postgres + One-shot Migrate Job",
         "testSuite": "Linter + Advisory Lock + lock_timeout + Backfill + Contract Gating (25/25)",
-        "ciStatus": "Passed",
         "lastVerified": "December 2026",
+        "ciSuite": true,
         "compose": {
           "profile": "verify",
           "service": "migrate-verify"
@@ -2679,8 +2624,8 @@
         "runtime": "Go 1.23 + distroless + Kubernetes",
         "docker": "App + Postgres Dependency; drains in 5 s, exit 0",
         "testSuite": "9 Go tests over real HTTP, race-clean; kubeconform valid",
-        "ciStatus": "Passed",
-        "lastVerified": "December 2026"
+        "lastVerified": "December 2026",
+        "ciSuite": true
       }
     },
     {
@@ -2725,8 +2670,8 @@
         "runtime": "Python 3.12 + FastAPI + PostgreSQL 16",
         "docker": "Receiver + Postgres Inbox; live signed delivery",
         "testSuite": "Tampering + Replay + Rotation + Dedupe + Retries + SSRF (27/27)",
-        "ciStatus": "Passed",
         "lastVerified": "December 2026",
+        "ciSuite": true,
         "compose": {
           "profile": "verify",
           "service": "hooks-verify"
@@ -2776,8 +2721,8 @@
         "runtime": "Python 3.12 + asyncpg + PostgreSQL 16",
         "docker": "Postgres + pg_stat_statements; lab on 1M orders",
         "testSuite": "Analyzer rules + 5 measured fixes (61x-501x) + audit (21/21)",
-        "ciStatus": "Passed",
         "lastVerified": "December 2026",
+        "ciSuite": true,
         "compose": {
           "profile": "verify",
           "service": "tuning-verify"
@@ -2826,8 +2771,8 @@
         "runtime": "Python 3.12 + boto3 + PostgreSQL 16 + RustFS 1.0.7",
         "docker": "API + S3 Storage + Postgres; browser flow over HTTP",
         "testSuite": "Validation + Magic Bytes + Storage-side Policy Enforcement (23/23)",
-        "ciStatus": "Passed",
         "lastVerified": "December 2026",
+        "ciSuite": true,
         "compose": {
           "profile": "verify",
           "service": "uploads-verify"
@@ -2881,8 +2826,8 @@
         "runtime": "Python 3.12 + PyJWT + PostgreSQL 16 + mock-oauth2-server",
         "docker": "API + Postgres + OIDC Provider; browser flow over HTTP",
         "testSuite": "ID-token attacks + Rotation + Reuse Detection + Real IdP (37/37)",
-        "ciStatus": "Passed",
         "lastVerified": "December 2026",
+        "ciSuite": true,
         "compose": {
           "profile": "verify",
           "service": "auth-verify"
@@ -2931,8 +2876,8 @@
         "runtime": "Go 1.23 + pgx v5 + PostgreSQL 16",
         "docker": "API (distroless) + Postgres; live HTTP verified",
         "testSuite": "7 Go tests on memory + Postgres, race-clean",
-        "ciStatus": "Passed",
         "lastVerified": "December 2026",
+        "ciSuite": true,
         "compose": {
           "profile": "verify",
           "service": "api-verify"
@@ -2987,8 +2932,8 @@
         "runtime": "GitHub Actions + Python 3.12 + actionlint 1.7.7 + PostgreSQL 16",
         "docker": "Lint + actionlint + DORA metrics stack",
         "testSuite": "10 policy rules + false positives + DORA view math (27/27)",
-        "ciStatus": "Passed",
         "lastVerified": "December 2026",
+        "ciSuite": true,
         "compose": {
           "profile": "verify",
           "service": "pipeline-verify"
@@ -3038,8 +2983,8 @@
         "runtime": "OTel SDK 1.46 + Collector 0.120 + Prometheus 3.1 + Tempo 2.6 + Loki 3.3 + Grafana 11.4",
         "docker": "2 services + full LGTM stack; correlation verified",
         "testSuite": "Config consistency + cross-signal correlation via backend APIs (21/21)",
-        "ciStatus": "Passed",
         "lastVerified": "December 2026",
+        "ciSuite": true,
         "compose": {
           "profile": "verify",
           "service": "obs-verify"

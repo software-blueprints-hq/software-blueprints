@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # OIDC Login & Refresh-Token Rotation
 
-<BlueprintVerificationBadge
-  blueprintId="security-oidc-sessions"
-  lastVerifiedDate="December 2026"
-  runtimeVersion="Python 3.12 + PyJWT 2 + cryptography + FastAPI + PostgreSQL 16"
-  dockerStatus="API + Postgres + OIDC provider (mock-oauth2-server); browser flow, refresh, replay verified over HTTP"
-  testSuite="PKCE, state, ID-token attacks, rotation, reuse detection, 20-way race, real IdP flow (37/37)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="security-oidc-sessions" />
 
 Authentication bugs are rarely in the cryptography. They're in the glue around it:
 

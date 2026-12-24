@@ -4,17 +4,21 @@ Welcome to the **Software Blueprints** repository. This guide outlines our archi
 
 ---
 
-## 🏛️ Repository Architecture: The 7 Pillars
+## 🏛️ Repository Areas
 
-All documentation content lives inside the `docs/` folder, organized strictly across our **7 Architecture Pillars**:
+All documentation content lives inside the `docs/` folder, organized by area:
 
 1. `docs/frontend/` — Accessible React Component Library (WCAG 2.1 AA)
 2. `docs/backend/` — Distributed Services, Microservices & IPC (Go, Python, Java, Rust)
-3. `docs/full-stack/` — End-to-End Web Architectures (Next.js 15, Multi-Tenancy, Auth, Stripe)
+3. `docs/full-stack/` — End-to-End Web Architectures (Next.js 15, Multi-Tenancy, Stripe)
 4. `docs/ai-agents/` — Autonomous Loops, ReAct, Memory, HITL, Evals, Security Guardrails
 5. `docs/rag-systems/` — Hybrid Retrieval, Advanced Chunking, GraphRAG, CRAG, Multi-Modal
 6. `docs/ml-deeplearning/` — High-Throughput Serving (vLLM), QLoRA, DPO, Quantization, Red-Teaming
 7. `docs/system-design/` — Rate Limiting, Payment Ledgers, Outbox/CDC, Caching, Locks, CQRS
+8. `docs/data/` — Migrations, Query Tuning
+9. `docs/devops/` — CI/CD, Graceful Shutdown, Observability
+10. `docs/security/` — OIDC Sessions, Webhook Signatures
+11. `docs/case-studies/` — Reference designs combining several blueprints
 
 ---
 
@@ -30,7 +34,9 @@ To preserve architectural integrity and avoid Docusaurus build breakages, you **
 
 ## 📋 Architectural Blueprint Standards
 
-Every blueprint added to Pillars 2 through 7 **MUST** include:
+Every blueprint outside `docs/frontend/` **MUST** include:
+
+Claims about tests or performance need evidence in this repository. A verification badge takes only a `blueprintId`; its status comes from the catalog and the nightly results.
 
 1. **Front Matter:**
    ```markdown
@@ -48,7 +54,7 @@ Every blueprint added to Pillars 2 through 7 **MUST** include:
 
 ---
 
-## 🎨 Frontend UI Standards (Pillar 1)
+## 🎨 Frontend UI Standards
 
 All UI components in `docs/frontend/` must adhere to:
 

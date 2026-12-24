@@ -4,23 +4,19 @@ title: "Case Study: Resilient Global Payment Processing Platform"
 description: "End-to-end production architecture: Integrating API Gateways, Distributed Rate Limiters, Idempotent Ledgers, Outbox CDC, and Kafka DLQ for Stripe/Adyen-scale financial processing."
 ---
 
-import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
 import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # Case Study: Resilient Global Payment Processing Platform
 
-<BlueprintVerificationBadge
-  blueprintId="case-study-payments"
-  lastVerifiedDate="November 2026"
-  runtimeVersion="Go 1.23 + PostgreSQL 16 (ACID) + Redis 7.2 + Kafka 3.7"
-  dockerStatus="5-Container Unified Stack Healthy"
-  testSuite="Concurrent Double-Spend + Bank Network Partition (100% Passed)"
-  ciStatus="Passing"
-/>
+:::note[Reference design]
+
+This page describes how several blueprints fit together. The combined system has not been built or load-tested in this repository, so treat its throughput and latency figures as design targets.
+
+:::
 
 In financial engineering, processing digital payments across global borders is one of the most demanding systems problems in computer science. When millions of customers attempt checkouts simultaneously, the platform must guarantee **zero double-charges**, **mathematically conserved balance sheets**, **sub-200ms P99 responsiveness**, and **graceful survival when upstream acquiring banks fail**.
 
-This case study synthesizes five core Software Blueprints into a unified, battle-tested payment infrastructure:
+This case study synthesizes five core Software Blueprints into a unified payment platform design:
 1. **Cloud-Native API Gateway** (Edge TLS 1.3, cryptographic JWT validation)
 2. **Two-Tier Distributed Rate Limiter** (Redis sliding-window + local LRU negative cache)
 3. **Idempotent Double-Entry Ledger** (PostgreSQL 16, deterministic lock ordering, immutability)
@@ -68,7 +64,7 @@ flowchart TD
 
     Mobile & Merchant --> Gateway
     Gateway --> RateLimiter
-    RateLimiter -->|Pass (Quota Healthy)| PayService
+    RateLimiter -->|"Pass (Quota Healthy)"| PayService
     RateLimiter -.->|Burst Exceeded| Reject429["Reject HTTP 429 Too Many Requests"]
 
     PayService -->|Single Local ACID TX| IdemTable & LedgerTable & AccountTable & OutboxTable

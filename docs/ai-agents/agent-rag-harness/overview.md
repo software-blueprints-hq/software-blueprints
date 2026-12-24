@@ -8,14 +8,7 @@ description: "Production Level 3 reference: Decoupled multi-tenant streaming AI 
 
 import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
 
-<BlueprintVerificationBadge
-  blueprintId="agent-rag-harness"
-  lastVerifiedDate="November 2026"
-  runtimeVersion="Python 3.12 (FastAPI Async) + Next.js 15 + pgvector 0.7.4"
-  dockerStatus="PostgreSQL 16 pgvector Healthy"
-  testSuite="pytest-asyncio + SSE Disconnect Cancellation (100% Passed)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="agent-rag-harness" />
 
 Building production-grade Retrieval-Augmented Generation (RAG) and autonomous AI agent systems requires overcoming four compounding engineering hurdles:
 1. **Unbounded Agent Latency:** Multi-step tool-use and reasoning loops can easily exceed 10 to 30 seconds Time-to-First-Token (TTFT) if orchestration is tightly coupled or synchronous.

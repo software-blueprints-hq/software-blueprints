@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # ReAct Tool-Calling & Execution Engine
 
-<BlueprintVerificationBadge
-  blueprintId="agent-react-loop"
-  lastVerifiedDate="November 2026"
-  runtimeVersion="Python 3.12 + Pydantic v2 + OpenAI 1.50 + PostgreSQL 16"
-  dockerStatus="FastAPI Agent Server + Mock Tool Microservices + Postgres Audit Healthy"
-  testSuite="Tool Timeout Watchdog + Schema Self-Correction + Step Budget Halting (100% Passed)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="agent-react-loop" />
 
 Deploying autonomous LLM agents to production that interact with real-world APIs introduces four severe operational failure modes:
 1. **The Hallucinatory Infinite Loop**: When a tool returns unexpected output or fails, naive agent loops repeatedly invoke the exact same tool with the same arguments, burning hundreds of thousands of tokens without terminating.

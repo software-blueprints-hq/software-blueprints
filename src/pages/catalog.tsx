@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
+import { verificationStatus } from '../components/verificationStatus';
 import { AREAS, CATALOG, CRITERIA_LABELS, CatalogEntry, TIER_STYLE, statusLabel } from '../components/Catalog/data';
 
 const ALL = 'all';
@@ -71,7 +72,7 @@ function Details({ e }: { e: CatalogEntry }) {
         )}
         {e.verification && (
           <div>
-            <strong>Verified:</strong> {e.verification.runtime} · {e.verification.testSuite} ({e.verification.lastVerified})
+            <strong>Test status:</strong> {verificationStatus(e.id, e.verification).label}
           </div>
         )}
         <div style={{ marginTop: '0.5rem' }}>

@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # Idempotent Payment Ledger Architecture
 
-<BlueprintVerificationBadge
-  blueprintId="sys-payment-ledger"
-  lastVerifiedDate="November 2026"
-  runtimeVersion="PostgreSQL 16 + Python 3.12 (asyncpg / psycopg3)"
-  dockerStatus="PostgreSQL 16 ACID Healthy"
-  testSuite="ACID Invariants + k6 Double-Spend Rejection (100% Passed)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="sys-payment-ledger" />
 
 In financial engineering, network timeouts, client retries, and mobile disconnects are guaranteed. If a customer taps **"Pay $100"** and the connection drops before receiving an HTTP 200 response, the client will automatically retry. Without strict **Cryptographic Idempotency** and **Double-Entry Bookkeeping**, the customer is double-charged or money vanishes into an unreconcilable balance sheet discrepancy.
 

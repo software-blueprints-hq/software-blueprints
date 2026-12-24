@@ -1,25 +1,18 @@
 ---
 sidebar_position: 1
 title: "Distributed Rate Limiter & Token Bucket"
-description: "Production-grade distributed rate limiting architecture handling 50,000+ RPS using atomic Redis Lua scripts, L1 memory caching, and fail-open resilience."
+description: "Production-grade distributed rate limiting architecture designed for 50,000+ RPS using atomic Redis Lua scripts, L1 memory caching, and fail-open resilience."
 ---
 
 # Distributed Rate Limiter & Token Bucket
 
 import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
 
-<BlueprintVerificationBadge
-  blueprintId="sys-rate-limiter"
-  lastVerifiedDate="November 2026"
-  runtimeVersion="Redis 7.2 + Go 1.23 / Node 22"
-  dockerStatus="Redis Cluster (3 Masters, 3 Replicas) Healthy"
-  testSuite="k6 50,000 RPS Load Test (P99 < 1.8ms) Passed"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="sys-rate-limiter" />
 
 At high concurrency, uncontrolled API traffic causes downstream database exhaustion, cascading connection timeouts, and denial-of-service vulnerabilities. Simple fixed-window rate limiters suffer from **boundary burst exploitation**, permitting up to 2x the quota across window transitions.
 
-This blueprint documents an enterprise-grade **Two-Tier Distributed Rate Limiter** capable of sustaining **50,000+ requests per second** at sub-2ms P99 latency. It combines an in-memory L1 LRU filter with an atomic L2 Redis Cluster sliding-window counter.
+This blueprint documents an enterprise-grade **Two-Tier Distributed Rate Limiter** designed for **50,000+ requests per second** at sub-2ms P99 latency (a capacity-model target, not a recorded load test). It combines an in-memory L1 LRU filter with an atomic L2 Redis Cluster sliding-window counter.
 
 ---
 

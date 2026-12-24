@@ -1,9 +1,15 @@
+/* One colour per state; green is reserved for a recorded nightly pass. */
+.passed { --status: #34d399; }
+.failed { --status: #f87171; }
+.ci { --status: #38bdf8; }
+.unrecorded { --status: #94a3b8; }
+
 .badgeContainer {
   display: flex;
   flex-direction: column;
   gap: 12px;
   background: rgba(15, 23, 42, 0.7);
-  border: 1px solid rgba(16, 185, 129, 0.35);
+  border: 1px solid color-mix(in srgb, var(--status) 35%, transparent);
   border-radius: 14px;
   padding: 16px 20px;
   margin: 1.5rem 0 2rem 0;
@@ -23,30 +29,31 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.4);
-  color: #34d399;
+  background: color-mix(in srgb, var(--status) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--status) 40%, transparent);
+  color: var(--status);
   font-size: 0.78rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   padding: 4px 12px;
   border-radius: 9999px;
 }
 
-.pulseDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 10px #10b981;
-  animation: pulse 2s infinite;
+.statusPill a {
+  color: inherit;
+  text-decoration: underline;
 }
 
-@keyframes pulse {
-  0% { transform: scale(0.95); opacity: 0.8; }
-  50% { transform: scale(1.25); opacity: 1; }
-  100% { transform: scale(0.95); opacity: 0.8; }
+.dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--status);
+}
+
+.blueprintId {
+  font-size: 0.8rem;
+  color: #94a3b8;
 }
 
 .metaGrid {
@@ -79,20 +86,22 @@
 }
 
 /* Light Mode Overrides */
-:global(html[data-theme='light']) .badgeContainer {
-  background: #f0fdf4;
-  border-color: #86efac;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
-}
+:global(html[data-theme='light']) .passed { --status: #15803d; }
+:global(html[data-theme='light']) .failed { --status: #b91c1c; }
+:global(html[data-theme='light']) .ci { --status: #0369a1; }
+:global(html[data-theme='light']) .unrecorded { --status: #475569; }
 
-:global(html[data-theme='light']) .statusPill {
-  background: #dcfce7;
-  border-color: #4ade80;
-  color: #15803d;
+:global(html[data-theme='light']) .badgeContainer {
+  background: #f8fafc;
+  box-shadow: none;
 }
 
 :global(html[data-theme='light']) .metaGrid {
-  border-top-color: #dcfce7;
+  border-top-color: #e2e8f0;
+}
+
+:global(html[data-theme='light']) .blueprintId {
+  color: #64748b;
 }
 
 :global(html[data-theme='light']) .metaLabel {

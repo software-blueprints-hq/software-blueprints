@@ -4,19 +4,15 @@ title: "Case Study: Multi-Tenant GenAI Agent & Streaming RAG Platform"
 description: "End-to-end production architecture: Next.js 15, FastAPI Async, PostgreSQL pgvector RRF hybrid search, vLLM GPU inference cluster, and kernel-level tenant isolation."
 ---
 
-import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
 import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # Case Study: Multi-Tenant GenAI Agent & Streaming RAG Platform
 
-<BlueprintVerificationBadge
-  blueprintId="case-study-genai-agent"
-  lastVerifiedDate="November 2026"
-  runtimeVersion="Next.js 15 + FastAPI 0.111 + pgvector 0.7.4 + vLLM 0.5"
-  dockerStatus="FastAPI + pgvector + vLLM Cluster Healthy"
-  testSuite="Cross-Tenant Leakage + SSE Cancellation (100% Passed)"
-  ciStatus="Passing"
-/>
+:::note[Reference design]
+
+This page describes how several blueprints fit together. The combined system has not been built or load-tested in this repository, so treat its throughput and latency figures as design targets.
+
+:::
 
 Deploying enterprise GenAI applications and multi-step autonomous agents to production introduces three severe engineering bottlenecks:
 1. **Unbounded Latency & Time-to-First-Token (TTFT)**: Multi-step tool-use chains and naive synchronous LLM calls frequently stall responses for 10 to 30 seconds.

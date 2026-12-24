@@ -4,19 +4,15 @@ title: "Case Study: Ultra-Scale Event-Driven E-Commerce Platform"
 description: "End-to-end production architecture: Flash-sale inventory reservation, Go 1.23 Clean Architecture, Apache Kafka event sourcing, and sharded PostgreSQL order pipelines."
 ---
 
-import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
 import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # Case Study: Ultra-Scale Event-Driven E-Commerce Platform
 
-<BlueprintVerificationBadge
-  blueprintId="case-study-ecommerce"
-  lastVerifiedDate="November 2026"
-  runtimeVersion="Go 1.23 + Kafka 3.7 KRaft + Redis 7.2 + PostgreSQL 16"
-  dockerStatus="Event-Driven Cluster Healthy"
-  testSuite="Flash-Sale 100k RPS Chaos Verification (100% Passed)"
-  ciStatus="Passing"
-/>
+:::note[Reference design]
+
+This page describes how several blueprints fit together. The combined system has not been built or load-tested in this repository, so treat its throughput and latency figures as design targets.
+
+:::
 
 During flash sales and holiday shopping events (Black Friday, Cyber Monday), e-commerce platforms experience sudden **10x to 50x traffic surges**. Handling 100,000 checkout requests per second against a limited physical inventory (e.g., 5,000 units of a limited-edition sneaker) presents extreme architectural hazards:
 1. **Overselling**: Concurrent database reads followed by writes cause race conditions that sell more inventory units than physically exist in the warehouse.
@@ -67,7 +63,7 @@ flowchart TD
     Buyer --> Gateway
     Gateway --> RedisRing
     RedisRing -->|Reservation Token Granted| OrderService
-    RedisRing -.->|Sold Out (Count <= 0)| OutOfStock["Reject HTTP 409 Sold Out"]
+    RedisRing -.->|"Sold Out (Count <= 0)"| OutOfStock["Reject HTTP 409 Sold Out"]
 
     OrderService --> SagaOrch
     SagaOrch --> Kafka

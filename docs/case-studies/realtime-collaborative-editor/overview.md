@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # Case Study: Real-Time Collaborative Document Engine
 
-<BlueprintVerificationBadge
-  blueprintId="case-study-collaborative-editor"
-  lastVerifiedDate="November 2026"
-  runtimeVersion="Next.js 15 + Yjs 13.6 + Go 1.23 + Redis 7.2 + Postgres 16"
-  dockerStatus="Gateway + Redis PubSub + Postgres Compactor Healthy"
-  testSuite="CRDT Convergence + State Vector Sync + 1k Co-authors (100% Passed)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="case-collaborative-editor" />
 
 Building enterprise collaborative workspaces like Google Docs, Figma, Notion, or Linear introduces four severe distributed systems challenges:
 1. **The Centralized Bottleneck of Operational Transformation (OT)**: Traditional OT engines require a single centralized sequencer to linearize operations. Under intermittent mobile network connectivity or cross-region latency, remote participants experience jarring cursor jumps and blocked typing.
@@ -73,11 +66,11 @@ flowchart TD
     WSNode1 <-->|Publish / Subscribe Updates| RedisPubSub
     WSNode2 <-->|Publish / Subscribe Updates| RedisPubSub
 
-    WSNode1 -.->|Cursor & Selection (10s TTL)| PresenceCache
-    WSNode2 -.->|Cursor & Selection (10s TTL)| PresenceCache
+    WSNode1 -.->|"Cursor & Selection (10s TTL)"| PresenceCache
+    WSNode2 -.->|"Cursor & Selection (10s TTL)"| PresenceCache
 
-    WSNode1 -->|Batch Insert Deltas (COPY / Multi-row)| MutationLog
-    WSNode2 -->|Batch Insert Deltas (COPY / Multi-row)| MutationLog
+    WSNode1 -->|"Batch Insert Deltas (COPY / Multi-row)"| MutationLog
+    WSNode2 -->|"Batch Insert Deltas (COPY / Multi-row)"| MutationLog
 
     CompactorWorker -->|Read Deltas & Snapshot| MutationLog & SnapshotStore
     CompactorWorker -->|Write Compacted Blob & Prune Log| SnapshotStore & MutationLog

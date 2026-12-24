@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # Multi-Agent Supervisor-Worker Architecture
 
-<BlueprintVerificationBadge
-  blueprintId="agent-supervisor"
-  lastVerifiedDate="November 2026"
-  runtimeVersion="Python 3.12 + LangGraph 0.2.20 + LangChain 0.3 + PostgreSQL 16"
-  dockerStatus="FastAPI Agent Server + Postgres Checkpointer + Mock LLM Healthy"
-  testSuite="Graph Cycle Breaker + HITL Pause/Resume + Checkpoint Recovery (100% Passed)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="agent-supervisor" />
 
 Deploying autonomous LLM agents to production environments introduces severe operational vulnerabilities when built as free-form conversation loops:
 1. **Unbounded Infinite Loops & Token Drain**: When workers disagree or produce non-convergent outputs, naive agent loops oscillate endlessly between workers, consuming hundreds of thousands of LLM tokens and exhausting execution budgets in minutes.

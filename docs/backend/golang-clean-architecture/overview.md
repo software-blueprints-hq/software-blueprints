@@ -8,14 +8,7 @@ description: "Production Level 3 reference: Enterprise Go microservice architect
 
 import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
 
-<BlueprintVerificationBadge
-  blueprintId="backend-go-clean-ddd"
-  lastVerifiedDate="November 2026"
-  runtimeVersion="Go 1.23 + Chi v5 + pgx/v5 (Zero Third-Party Core)"
-  dockerStatus="Distroless Static Binary (< 25MB) Healthy"
-  testSuite="Mock-Free Unit Tests + Testcontainers (100% Passed)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="backend-go-clean-ddd" />
 
 In enterprise Go microservices, tightly coupling HTTP routing, database queries, and business rules inside generic "controller" or "service" packages leads to fragile, unmaintainable codebases. As services grow, changing a database column breaks API contracts, business invariants become scattered across presentation handlers, circular import loops (`import cycle not allowed`) halt development, and writing unit tests requires running live database containers.
 

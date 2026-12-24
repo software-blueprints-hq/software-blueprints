@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # Transactional Outbox & Change Data Capture (CDC)
 
-<BlueprintVerificationBadge
-  blueprintId="sys-outbox-cdc"
-  lastVerifiedDate="November 2026"
-  runtimeVersion="PostgreSQL 16 (Logical WAL) + Kafka 3.7 (KRaft) + Go 1.23"
-  dockerStatus="PostgreSQL 16 + Debezium 2.6 Healthy"
-  testSuite="Zero Event Loss Verification (100% Passed)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="sys-outbox-cdc" />
 
 In distributed microservices, the most prevalent architectural vulnerability is the **Dual-Write Anti-Pattern**: attempting to update an internal SQL database and publish an event to Apache Kafka, RabbitMQ, or Amazon SQS within the same application endpoint.
 

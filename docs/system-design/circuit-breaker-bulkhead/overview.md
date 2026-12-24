@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # Circuit Breaker & Bulkhead Isolation
 
-<BlueprintVerificationBadge
-  blueprintId="sys-circuit-breaker"
-  lastVerifiedDate="December 2026"
-  runtimeVersion="Go 1.23, standard library only"
-  dockerStatus="Gateway + controllable upstream; outage, recovery and bulkhead verified end to end"
-  testSuite="12 unit tests (race detector) + end-to-end chaos test against live containers"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="sys-circuit-breaker" />
 
 When a downstream microservice or database experiences latency degradation, socket timeouts, or complete outages, naive upstream clients continue retrying synchronously. This triggers a catastrophic **cascading collapse**: connection pools exhaust, OS thread workers lock up across the entire fleet, and an outage in a non-critical peripheral service (such as recommendation scoring) brings down core revenue-generating checkout flows.
 

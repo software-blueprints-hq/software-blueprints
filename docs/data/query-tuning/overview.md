@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # PostgreSQL Query Tuning Workflow
 
-<BlueprintVerificationBadge
-  blueprintId="data-query-tuning"
-  lastVerifiedDate="December 2026"
-  runtimeVersion="Python 3.12 + asyncpg + PostgreSQL 16 (pg_stat_statements)"
-  dockerStatus="Postgres with pg_stat_statements; 5-case lab on 1,000,000 orders"
-  testSuite="Plan analyzer rules + measured before/after fixes + audit (21 checks)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="data-query-tuning" />
 
 "The database is slow" is the most common performance ticket, and the usual response (add an index on whatever column is in the `WHERE` clause, or raise the instance size) is often wrong. A slow query has a specific cause you can read from its plan:
 

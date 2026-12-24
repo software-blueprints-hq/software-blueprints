@@ -6,33 +6,17 @@ import VerificationMatrix from '../components/VerificationMatrix/VerificationMat
 export default function VerificationPage(): JSX.Element {
   return (
     <Layout
-      title="Production Architecture Verification Matrix"
-      description="Live automated CI verification matrix and container health status for all Level 3 software blueprints and case studies.">
+      title="Verification Status"
+      description="Which blueprints have an automated test run on record, and which do not.">
       <main style={{ minHeight: '100vh', padding: '3.5rem 1rem 6rem 1rem' }}>
         <div className="container" style={{ maxWidth: '1200px' }}>
           {/* Header */}
           <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '6px 16px',
-                borderRadius: '9999px',
-                background: 'rgba(16, 185, 129, 0.1)',
-                border: '1px solid rgba(16, 185, 129, 0.35)',
-                fontSize: '13px',
-                fontWeight: 600,
-                color: '#34d399',
-                marginBottom: '1rem',
-              }}>
-              🛡️ Live Automated Continuous Integration &amp; Container Audits
-            </div>
             <Heading as="h1" style={{ fontSize: '2.8rem', fontWeight: 800, letterSpacing: '-0.03em' }}>
-              Architecture Verification Matrix
+              Verification Status
             </Heading>
             <p style={{ color: '#64748b', fontSize: '1.1rem', maxWidth: '780px', margin: '0 auto', lineHeight: 1.6 }}>
-              A passing build is not enough. Review exact container runtimes, automated CI test coverage, Docker health checks, and 1-click CLI scaffolding commands for every production-validated system.
+              Green means the blueprint’s Docker stack passed its latest nightly run. Blue means its tests run in CI on every push. Grey means a test is described, but no run is on record.
             </p>
           </div>
 

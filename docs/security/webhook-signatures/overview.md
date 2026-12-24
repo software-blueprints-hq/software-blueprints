@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # Secure Webhooks: Signing, Verification & Delivery
 
-<BlueprintVerificationBadge
-  blueprintId="security-webhook-signatures"
-  lastVerifiedDate="December 2026"
-  runtimeVersion="Python 3.12 (standard library core) + FastAPI receiver + PostgreSQL 16"
-  dockerStatus="Receiver + Postgres inbox; live signed delivery accepted, forged request 400"
-  testSuite="Tampering, replay window, rotation, raw body, dedupe, retries, SSRF (27/27 with Postgres)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="security-webhook-signatures" />
 
 Every engineer eventually writes a webhook endpoint (Stripe, GitHub, Slack, your own platform) or builds the feature that sends them. Both sides have well-known traps:
 

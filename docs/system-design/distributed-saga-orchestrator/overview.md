@@ -43,11 +43,11 @@ flowchart TD
     HeartbeatWorker -.->|Poll Heartbeats > 60s| StateDB
     
     %% Forward Flow
-    Engine -->|1. ProcessPayment (Idempotency-Key)| PaymentSvc
+    Engine -->|"1. ProcessPayment (Idempotency-Key)"| PaymentSvc
     PaymentSvc -->|Success / Auth Token| Engine
     Engine -->|Update: PAYMENT_OK| StateDB
 
-    Engine -->|2. ReserveInventory (Idempotency-Key)| InventorySvc
+    Engine -->|"2. ReserveInventory (Idempotency-Key)"| InventorySvc
     InventorySvc -->|Failed: OUT_OF_STOCK| Engine
     Engine -->|Update: INVENTORY_FAILED| StateDB
 

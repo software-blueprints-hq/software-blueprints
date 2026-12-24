@@ -8,16 +8,6 @@ export interface BlueprintEntry {
   tags: string[];
 }
 
-export interface UserBlueprintRequest {
-  id: string;
-  topic: string;
-  pillar: string;
-  details: string;
-  contactEmail?: string;
-  createdAt: string;
-  status: 'pending' | 'in_review' | 'planned' | 'implemented';
-}
-
 export interface ConceptExplanation {
   keywords: string[];
   explanation: string;
@@ -712,12 +702,12 @@ export const ARCHITECTURAL_EXPLANATIONS: ConceptExplanation[] = [
   },
   {
     keywords: ['benchmarks', 'benchmark repository', 'empirical evidence', 'latency proof', 'performance claims', 'k6 results'],
-    explanation: 'The Engineering Evidence & Benchmark Repository provides empirical proof for performance claims with explicit hardware specs (vCPUs, RAM, storage), exact software versions, reproducible CLI test scripts (k6, wrk, pgbench), and measured P50/P90/P95/P99 latency distribution percentiles.',
+    explanation: 'The Engineering Evidence & Benchmark Repository lists latency and throughput figures with hardware specs, software versions and test scripts. Each report is labelled MEASURED (reproduced here, with a raw log) or MODELED (a capacity model or target that has not been reproduced yet).',
     targetBlueprintId: 'tool-benchmarks',
   },
   {
     keywords: ['verification matrix', 'test matrix', 'automated tests', 'ci status', 'container health', 'verification'],
-    explanation: 'The Architecture Verification Matrix (/verification) tracks real-time automated CI test passes, runtime environments (Go 1.23, Java 21, Python 3.12, Node 22, Postgres 16, Redis 7.2), Docker Compose health checks, and 1-click CLI scaffolding commands across all production blueprints.',
+    explanation: 'The Verification Status page (/verification) shows which blueprints have an automated test run on record: suites that run in CI on every push, Docker stacks in the nightly run with their latest result, and blueprints whose tests have no recorded run yet.',
     targetBlueprintId: 'tool-verification',
   },
   {

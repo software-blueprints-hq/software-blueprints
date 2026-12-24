@@ -8,14 +8,7 @@ description: "Enterprise multi-tenancy blueprint using PostgreSQL Row-Level Secu
 
 import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
 
-<BlueprintVerificationBadge
-  blueprintId="fullstack-multi-tenant"
-  lastVerifiedDate="November 2026"
-  runtimeVersion="PostgreSQL 16 (Kernel RLS) + Next.js 15 / Drizzle"
-  dockerStatus="PostgreSQL 16 + PgBouncer Healthy"
-  testSuite="Vitest RLS Cross-Tenant Leak Tests (100% Passed)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="fullstack-multi-tenant" />
 
 In multi-tenant B2B SaaS applications, data isolation between corporate customers is a legal, compliance (SOC 2, ISO 27001, GDPR), and architectural mandate. Relying exclusively on application-level filtering (`WHERE tenant_id = :id`) is an inevitable vulnerability: a single omitted `WHERE` clause in an ORM query or GraphQL resolver exposes private customer records across corporate boundaries.
 
@@ -63,15 +56,15 @@ sequenceDiagram
     Edge->>App: Forward Request + Headers (x-tenant-id: 'uuid-101')
     
     App->>Pool: Check out pooled DB connection
-    App->>Postgres: BEGIN TRANSACTION;
-    App->>Postgres: SELECT set_config('app.current_tenant_id', 'uuid-101', true);
+    App->>Postgres: BEGIN TRANSACTION#59;
+    App->>Postgres: SELECT set_config('app.current_tenant_id', 'uuid-101', true)#59;
     Note over Postgres: Session variable strictly scoped to current transaction (true = local)
 
-    App->>Postgres: SELECT * FROM projects; (No WHERE clause written by dev!)
+    App->>Postgres: SELECT * FROM projects#59; (No WHERE clause written by dev!)
     Postgres->>Postgres: Kernel evaluates: organization_id = current_setting('app.current_tenant_id')
     Postgres-->>App: Return ONLY Acme's projects (3 rows)
     
-    App->>Postgres: COMMIT;
+    App->>Postgres: COMMIT#59;
     Note over Postgres: Transaction finishes: 'app.current_tenant_id' wiped clean
     App->>Pool: Release connection back to pool (Zero state contamination)
     App-->>User: HTTP 200 OK [Acme Projects JSON]

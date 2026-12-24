@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # Background Job Queue on PostgreSQL
 
-<BlueprintVerificationBadge
-  blueprintId="backend-job-queue"
-  lastVerifiedDate="December 2026"
-  runtimeVersion="Python 3.12 + asyncpg 0.30 + PostgreSQL 16"
-  dockerStatus="Postgres + Worker Pool Healthy; SIGTERM drains in under 1 s"
-  testSuite="Exactly-once claims, retries, dead letters, lease expiry, graceful shutdown (15/15 on Postgres)"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="backend-job-queue" />
 
 Almost every backend sends work to the background: welcome emails, PDF exports, thumbnail generation, webhook deliveries, nightly syncs. The request handler should answer in milliseconds, and the slow or unreliable part should run later, be retried when it fails, and never be lost. The usual ways this goes wrong:
 

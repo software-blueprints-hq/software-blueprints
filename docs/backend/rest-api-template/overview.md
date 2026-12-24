@@ -9,14 +9,7 @@ import ReadinessChecklist from '@site/src/components/ReadinessChecklist';
 
 # Production REST API Template
 
-<BlueprintVerificationBadge
-  blueprintId="backend-rest-api"
-  lastVerifiedDate="December 2026"
-  runtimeVersion="Go 1.23 net/http + pgx v5 + PostgreSQL 16"
-  dockerStatus="API (distroless) + Postgres; create, replay, validation, auth and listing verified over HTTP"
-  testSuite="7 Go tests on memory and PostgreSQL stores, race detector clean"
-  ciStatus="Passing"
-/>
+<BlueprintVerificationBadge blueprintId="backend-rest-api" />
 
 Every team writes CRUD endpoints, and almost every API ships the same gaps:
 

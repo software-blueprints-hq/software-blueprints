@@ -1,13 +1,12 @@
 import {
   BLUEPRINT_CATALOG,
   BlueprintEntry,
-  UserBlueprintRequest,
   ARCHITECTURAL_EXPLANATIONS,
   ARCHITECTURAL_COMPARISONS,
   ArchitecturalComparison,
 } from './knowledgeBase';
 
-const STORAGE_KEY = 'software_blueprints_user_requests';
+const BLUEPRINT_COUNT = BLUEPRINT_CATALOG.length;
 
 export interface ChatMessage {
   id: string;
@@ -216,7 +215,7 @@ export class ChatbotEngine {
       return {
         id: `bot-${Date.now()}`,
         sender: 'bot',
-        text: `I'd love to help add that to our roadmap! Fill out the quick request card below and I'll log it directly to our implementation tracker:`,
+        text: `Fill out the card below and I'll open a prefilled GitHub issue for you to review and submit:`,
         isRequestPrompt: true,
         timestamp: timeStr,
       };
@@ -243,7 +242,7 @@ export class ChatbotEngine {
           `• 🧮 **Interactive Sizing Calculators**: Compute capacity requirements for vLLM GPU VRAM, Redis rate limiters, pgvector RAM, Kafka clusters, and database sharding rings (/calculators).\n` +
           `• ⚡ **Production Incident Laboratory**: Walk through 5-stage failure and recovery simulations (Redis failover, Kafka consumer lag, connection exhaustion, network partitions) in /explorer.\n` +
           `• ⚖️ **Architectural Tradeoff Comparisons**: Compare competing patterns like "Kafka vs RabbitMQ", "2PC vs Saga", "RLS vs Separate DBs", or "DPO vs PPO" with side-by-side matrices.\n` +
-          `• 📊 **Empirical Benchmarks & Verification**: Review real measured latency curves (P50/P95/P99) at /benchmarks and automated CI status at /verification.\n` +
+          `• 📊 **Benchmarks & Verification**: Review latency figures, each labelled measured or modelled, at /benchmarks and test status at /verification.\n` +
           `• 💻 **Production Code Scaffolding**: Generate runnable Docker Compose stacks and schemas with \`npx software-blueprints init <blueprint>\`.\n\n` +
           `What system or architectural problem would you like to explore?`,
         recommendations: [
@@ -276,7 +275,7 @@ export class ChatbotEngine {
       return {
         id: `bot-${Date.now()}`,
         sender: 'bot',
-        text: `Hey! 👋 I am your Software Blueprints Architecture Assistant. I can help you design, scale, and debug production systems across our 69 production blueprints, 5 sizing calculators (/calculators), and failure simulation laboratory (/explorer).\n\nWhat system or architecture pattern are you working on today?`,
+        text: `Hey! 👋 I am your Software Blueprints Architecture Assistant. I can help you design, scale, and debug production systems across ${BLUEPRINT_COUNT} catalog entries, 5 sizing calculators (/calculators), and failure simulation laboratory (/explorer).\n\nWhat system or architecture pattern are you working on today?`,
         recommendations: [
           BLUEPRINT_CATALOG.find((b) => b.id === 'sys-rate-limiter')!,
           BLUEPRINT_CATALOG.find((b) => b.id === 'agent-rag-harness')!,
@@ -357,10 +356,10 @@ export class ChatbotEngine {
     return {
       id: `bot-${Date.now()}`,
       sender: 'bot',
-      text: `I couldn't find an exact blueprint matching "${trimmed}" in our current 69-blueprint catalog.\n\n` +
+      text: `I couldn't find an exact blueprint matching "${trimmed}" in our catalog of ${BLUEPRINT_COUNT} entries.\n\n` +
         `• Try searching for technical patterns like **Rate Limiter**, **Kafka DLQ**, **Saga Orchestrator**, **pgvector RAG**, **Sharding**, or **Circuit Breaker**.\n` +
         `• You can also use the **🧭 Wizard** tab above to configure your traffic and consistency constraints for a tailored recommendation.\n` +
-        `• If you'd like our team to build and add a blueprint for "${trimmed}", you can submit it anytime in the **Requests** tab!`,
+        `• To suggest a blueprint for "${trimmed}", use **💡 Request Blueprint** below to open a GitHub issue.`,
       recommendations: [
         BLUEPRINT_CATALOG.find((b) => b.id === 'sys-rate-limiter')!,
         BLUEPRINT_CATALOG.find((b) => b.id === 'agent-rag-harness')!,
@@ -371,73 +370,12 @@ export class ChatbotEngine {
     };
   }
 
-  // -------------------------------------------------------------------------
-  // LocalStorage Request Store (Client-Side, Zero Cost)
-  // -------------------------------------------------------------------------
-
-  static saveRequest(data: { topic: string; pillar: string; details: string; contactEmail?: string }): UserBlueprintRequest {
-    const existing = this.getStoredRequests();
-    const newRecord: UserBlueprintRequest = {
-      id: `req-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      topic: data.topic,
-      pillar: data.pillar || 'Other',
-      details: data.details,
-      contactEmail: data.contactEmail,
-      createdAt: new Date().toISOString(),
-      status: 'pending',
-    };
-
-    const updated = [newRecord, ...existing];
-    try {
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-      }
-    } catch (e) {
-      console.error('Failed to save blueprint request to localStorage', e);
-    }
-
-    return newRecord;
-  }
-
-  static getStoredRequests(): UserBlueprintRequest[] {
-    try {
-      if (typeof window !== 'undefined') {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
-      }
-    } catch (e) {
-      console.error('Failed to read blueprint requests from localStorage', e);
-    }
-    return [];
-  }
-
-  static deleteStoredRequest(id: string): UserBlueprintRequest[] {
-    const current = this.getStoredRequests();
-    const filtered = current.filter((r) => r.id !== id);
-    try {
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
-      }
-    } catch (e) {
-      console.error('Failed to delete request from localStorage', e);
-    }
-    return filtered;
-  }
-
-  static exportRequestsAsMarkdown(): string {
-    const requests = this.getStoredRequests();
-    if (requests.length === 0) return '# No requests currently recorded.';
-
-    let md = '# 📋 Requested Architecture Blueprints\n\n';
-    md += '| ID | Date | Topic | Pillar | Details | Contact | Status |\n';
-    md += '| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n';
-
-    for (const r of requests) {
-      const date = new Date(r.createdAt).toLocaleDateString();
-      const safeDetails = r.details.replace(/\|/g, '\\|').replace(/\n/g, ' ');
-      md += `| \`${r.id}\` | ${date} | **${r.topic}** | ${r.pillar} | ${safeDetails} | ${r.contactEmail || 'N/A'} | \`${r.status}\` |\n`;
-    }
-
-    return md;
+  /** A prefilled GitHub issue. Nothing is sent until the visitor submits it on GitHub. */
+  static requestIssueUrl({ topic, area, details }: { topic: string; area: string; details: string }): string {
+    const params = new URLSearchParams({
+      title: `Blueprint request: ${topic}`,
+      body: `**Area:** ${area}\n\n**Details**\n\n${details}`,
+    });
+    return `https://github.com/software-blueprints-hq/software-blueprints/issues/new?${params}`;
   }
 }

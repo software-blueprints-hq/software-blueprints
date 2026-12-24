@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Link from '@docusaurus/Link';
 import styles from './chatbot.module.css';
 import { ChatbotEngine, ChatMessage } from './chatbotEngine';
-import { UserBlueprintRequest } from './knowledgeBase';
+import { BLUEPRINT_CATALOG } from './knowledgeBase';
 
 interface ChatbotModalProps {
   isOpen: boolean;
@@ -10,13 +10,13 @@ interface ChatbotModalProps {
 }
 
 export default function ChatbotModal({ isOpen, onClose }: ChatbotModalProps) {
-  const [activeTab, setActiveTab] = useState<'chat' | 'wizard' | 'requests'>('chat');
+  const [activeTab, setActiveTab] = useState<'chat' | 'wizard'>('chat');
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
       id: 'init-1',
       sender: 'bot',
-      text: '👋 Welcome to Software Blueprints! I can guide you through our 69 production architecture blueprints, 5 capacity calculators (/calculators), interactive failure simulator (/explorer), readiness audits (/readiness), and empirical benchmarks (/benchmarks). You can also use our 🧭 Architecture Wizard tab to generate tailored system recommendations. What system are you designing today?',
+      text: `👋 Welcome to Software Blueprints! I can guide you through ${BLUEPRINT_CATALOG.length} catalog entries, 5 capacity calculators (/calculators), the failure simulator (/explorer), readiness audits (/readiness), and benchmarks (/benchmarks). You can also use the 🧭 Wizard tab to get a recommendation. What system are you designing today?`,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
@@ -26,8 +26,6 @@ export default function ChatbotModal({ isOpen, onClose }: ChatbotModalProps) {
   const [reqTopic, setReqTopic] = useState('');
   const [reqPillar, setReqPillar] = useState('AI Agents');
   const [reqDetails, setReqDetails] = useState('');
-  const [reqEmail, setReqEmail] = useState('');
-  const [requestsList, setRequestsList] = useState<UserBlueprintRequest[]>([]);
 
   // Guided Architecture Recommendation Wizard State
   const [wizTraffic, setWizTraffic] = useState<'low' | 'medium' | 'high'>('medium');
@@ -136,12 +134,6 @@ export default function ChatbotModal({ isOpen, onClose }: ChatbotModalProps) {
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (activeTab === 'requests') {
-      setRequestsList(ChatbotEngine.getStoredRequests());
-    }
-  }, [activeTab]);
-
-  useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, showRequestForm]);
 
@@ -180,42 +172,21 @@ export default function ChatbotModal({ isOpen, onClose }: ChatbotModalProps) {
     e.preventDefault();
     if (!reqTopic.trim() || !reqDetails.trim()) return;
 
-    const saved = ChatbotEngine.saveRequest({
-      topic: reqTopic,
-      pillar: reqPillar,
-      details: reqDetails,
-      contactEmail: reqEmail.trim() || undefined,
-    });
+    const url = ChatbotEngine.requestIssueUrl({ topic: reqTopic.trim(), area: reqPillar, details: reqDetails.trim() });
+    window.open(url, '_blank', 'noopener,noreferrer');
 
     setShowRequestForm(false);
     setReqTopic('');
     setReqDetails('');
-    setReqEmail('');
 
     const confirmMsg: ChatMessage = {
       id: `bot-confirm-${Date.now()}`,
       sender: 'bot',
-      text: `✅ Request successfully recorded! Ref: \`${saved.id}\`. Our team reviews roadmap requests to build and deploy new production blueprints. You can track all saved requests in the "Saved Requests" tab.`,
+      text: `I opened a prefilled GitHub issue in a new tab. Nothing has been sent yet: review it and press Submit there (you need a GitHub account). If no tab opened, allow pop-ups for this site or use this link:\n${url}`,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
     setMessages((prev) => [...prev, confirmMsg]);
-  };
-
-  const handleDeleteRequest = (id: string) => {
-    const updated = ChatbotEngine.deleteStoredRequest(id);
-    setRequestsList(updated);
-  };
-
-  const handleExportMarkdown = () => {
-    const md = ChatbotEngine.exportRequestsAsMarkdown();
-    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `blueprint-requests-${new Date().toISOString().split('T')[0]}.md`;
-    link.click();
-    URL.revokeObjectURL(url);
   };
 
   return (
@@ -226,7 +197,7 @@ export default function ChatbotModal({ isOpen, onClose }: ChatbotModalProps) {
           <span className={styles.headerIcon}>🏛️</span>
           <div className={styles.headerText}>
             <h3>Blueprint Assistant</h3>
-            <span>Online • 69 Blueprints & Tools</span>
+            <span>Keyword assistant • {BLUEPRINT_CATALOG.length} catalog entries</span>
           </div>
         </div>
         <div className={styles.headerActions}>
@@ -241,12 +212,6 @@ export default function ChatbotModal({ isOpen, onClose }: ChatbotModalProps) {
             className={`${styles.tabBtn} ${activeTab === 'wizard' ? styles.tabBtnActive : ''}`}
             onClick={() => setActiveTab('wizard')}>
             🧭 Wizard
-          </button>
-          <button
-            type="button"
-            className={`${styles.tabBtn} ${activeTab === 'requests' ? styles.tabBtnActive : ''}`}
-            onClick={() => setActiveTab('requests')}>
-            Requests
           </button>
           <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close chat">
             ✕
@@ -326,7 +291,7 @@ export default function ChatbotModal({ isOpen, onClose }: ChatbotModalProps) {
             {/* In-chat Blueprint Request Form */}
             {showRequestForm && (
               <div className={styles.requestFormCard}>
-                <h4>💡 Submit New Architecture Request</h4>
+                <h4>💡 Request a Blueprint on GitHub</h4>
                 <form onSubmit={handleSubmitRequest} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <input
                     type="text"
@@ -346,6 +311,9 @@ export default function ChatbotModal({ isOpen, onClose }: ChatbotModalProps) {
                     <option value="System Design">System Design & Distributed Patterns</option>
                     <option value="Backend">Backend & Distributed Services</option>
                     <option value="Full-Stack">Full-Stack Web Architectures</option>
+                    <option value="Data">Data & Databases</option>
+                    <option value="DevOps">DevOps & Delivery</option>
+                    <option value="Security">Security & Identity</option>
                     <option value="Frontend">Frontend & UI Design Systems</option>
                   </select>
                   <textarea
@@ -356,13 +324,6 @@ export default function ChatbotModal({ isOpen, onClose }: ChatbotModalProps) {
                     onChange={(e) => setReqDetails(e.target.value)}
                     className={styles.formTextarea}
                   />
-                  <input
-                    type="email"
-                    placeholder="Your Email (Optional: for notification when built)"
-                    value={reqEmail}
-                    onChange={(e) => setReqEmail(e.target.value)}
-                    className={styles.formInput}
-                  />
                   <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '4px' }}>
                     <button
                       type="button"
@@ -371,7 +332,7 @@ export default function ChatbotModal({ isOpen, onClose }: ChatbotModalProps) {
                       Cancel
                     </button>
                     <button type="submit" className={styles.submitRequestBtn}>
-                      Save Blueprint Request
+                      Open GitHub Issue
                     </button>
                   </div>
                 </form>
@@ -636,50 +597,6 @@ export default function ChatbotModal({ isOpen, onClose }: ChatbotModalProps) {
         </div>
       )}
 
-      {/* Tab: Saved Requests (Admin & User Tracker) */}
-      {activeTab === 'requests' && (
-        <div className={styles.adminView}>
-          <div className={styles.adminHeader}>
-            <h4>Recorded Requests ({requestsList.length})</h4>
-            {requestsList.length > 0 && (
-              <button
-                type="button"
-                onClick={handleExportMarkdown}
-                className={styles.exportBtn}>
-                📥 Export Markdown
-              </button>
-            )}
-          </div>
-
-          {requestsList.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748b', fontSize: '13px' }}>
-              <p style={{ margin: '0 0 10px 0', fontSize: '24px' }}>📋</p>
-              No blueprint requests recorded yet. Submit one through the chat!
-            </div>
-          ) : (
-            requestsList.map((req) => (
-              <div key={req.id} className={styles.requestItem}>
-                <div className={styles.requestItemTop}>
-                  <span className={styles.reqTopic}>{req.topic}</span>
-                  <span className={styles.reqBadge}>{req.pillar}</span>
-                </div>
-                <p className={styles.reqDetails}>{req.details}</p>
-                <div className={styles.reqMeta}>
-                  <span>
-                    {new Date(req.createdAt).toLocaleDateString()} • {req.contactEmail || 'No email'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteRequest(req.id)}
-                    className={styles.deleteReqBtn}>
-                    Delete
-                  </button>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      )}
     </div>
   );
 }
