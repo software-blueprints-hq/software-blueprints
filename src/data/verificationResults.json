@@ -2,97 +2,97 @@
   "agent-memory": {
     "status": "passed",
     "checks": 19,
-    "lastRun": "2026-12-26T10:12:18.616Z",
-    "lastPassed": "2026-12-26T10:12:18.616Z",
-    "durationSeconds": 18,
-    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/51932924041"
+    "lastRun": "2026-12-27T10:27:26.812Z",
+    "lastPassed": "2026-12-27T10:27:26.812Z",
+    "durationSeconds": 19,
+    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/52094777192"
   },
   "agent-observability": {
     "status": "passed",
     "checks": 15,
-    "lastRun": "2026-12-26T10:12:55.812Z",
-    "lastPassed": "2026-12-26T10:12:55.812Z",
-    "durationSeconds": 39,
-    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/51932924041"
+    "lastRun": "2026-12-27T10:27:51.587Z",
+    "lastPassed": "2026-12-27T10:27:51.587Z",
+    "durationSeconds": 42,
+    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/52094777192"
   },
   "backend-file-uploads": {
     "status": "passed",
     "checks": 23,
-    "lastRun": "2026-12-26T10:12:32.611Z",
-    "lastPassed": "2026-12-26T10:12:32.611Z",
-    "durationSeconds": 27,
-    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/51932924041"
+    "lastRun": "2026-12-27T10:27:25.206Z",
+    "lastPassed": "2026-12-27T10:27:25.206Z",
+    "durationSeconds": 26,
+    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/52094777192"
   },
   "backend-job-queue": {
     "status": "passed",
     "checks": 15,
-    "lastRun": "2026-12-26T10:12:22.940Z",
-    "lastPassed": "2026-12-26T10:12:22.940Z",
-    "durationSeconds": 19,
-    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/51932924041"
+    "lastRun": "2026-12-27T10:27:19.998Z",
+    "lastPassed": "2026-12-27T10:27:19.998Z",
+    "durationSeconds": 16,
+    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/52094777192"
   },
   "backend-rest-api": {
     "status": "passed",
     "checks": 17,
-    "lastRun": "2026-12-26T10:12:48.567Z",
-    "lastPassed": "2026-12-26T10:12:48.567Z",
-    "durationSeconds": 47,
-    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/51932924041"
+    "lastRun": "2026-12-27T10:27:42.424Z",
+    "lastPassed": "2026-12-27T10:27:42.424Z",
+    "durationSeconds": 43,
+    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/52094777192"
   },
   "data-query-tuning": {
-    "status": "passed",
-    "checks": 21,
-    "lastRun": "2026-12-26T10:12:46.820Z",
+    "status": "failed",
+    "checks": null,
+    "lastRun": "2026-12-27T10:27:35.471Z",
     "lastPassed": "2026-12-26T10:12:46.820Z",
-    "durationSeconds": 44,
-    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/51932924041"
+    "durationSeconds": 37,
+    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/52094777192"
   },
   "data-zero-downtime-migrations": {
     "status": "passed",
     "checks": 25,
-    "lastRun": "2026-12-26T10:12:24.643Z",
-    "lastPassed": "2026-12-26T10:12:24.643Z",
-    "durationSeconds": 23,
-    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/51932924041"
+    "lastRun": "2026-12-27T10:27:20.347Z",
+    "lastPassed": "2026-12-27T10:27:20.347Z",
+    "durationSeconds": 22,
+    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/52094777192"
   },
   "devops-cicd-pipeline": {
     "status": "passed",
     "checks": 27,
-    "lastRun": "2026-12-26T10:12:15.608Z",
-    "lastPassed": "2026-12-26T10:12:15.608Z",
+    "lastRun": "2026-12-27T10:27:13.855Z",
+    "lastPassed": "2026-12-27T10:27:13.855Z",
     "durationSeconds": 15,
-    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/51932924041"
+    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/52094777192"
   },
   "devops-observability": {
     "status": "passed",
     "checks": 21,
-    "lastRun": "2026-12-26T10:12:58.546Z",
-    "lastPassed": "2026-12-26T10:12:58.546Z",
-    "durationSeconds": 42,
-    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/51932924041"
+    "lastRun": "2026-12-27T10:27:49.556Z",
+    "lastPassed": "2026-12-27T10:27:49.556Z",
+    "durationSeconds": 40,
+    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/52094777192"
   },
   "security-oidc-sessions": {
     "status": "passed",
     "checks": 37,
-    "lastRun": "2026-12-26T10:12:25.406Z",
-    "lastPassed": "2026-12-26T10:12:25.406Z",
-    "durationSeconds": 22,
-    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/51932924041"
+    "lastRun": "2026-12-27T10:27:17.946Z",
+    "lastPassed": "2026-12-27T10:27:17.946Z",
+    "durationSeconds": 19,
+    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/52094777192"
   },
   "security-webhook-signatures": {
     "status": "passed",
     "checks": 27,
-    "lastRun": "2026-12-26T10:12:16.851Z",
-    "lastPassed": "2026-12-26T10:12:16.851Z",
-    "durationSeconds": 13,
-    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/51932924041"
+    "lastRun": "2026-12-27T10:27:20.154Z",
+    "lastPassed": "2026-12-27T10:27:20.154Z",
+    "durationSeconds": 17,
+    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/52094777192"
   },
   "sys-circuit-breaker": {
     "status": "passed",
     "checks": 13,
-    "lastRun": "2026-12-26T10:13:08.397Z",
-    "lastPassed": "2026-12-26T10:13:08.397Z",
-    "durationSeconds": 67,
-    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/51932924041"
+    "lastRun": "2026-12-27T10:28:18.474Z",
+    "lastPassed": "2026-12-27T10:28:18.474Z",
+    "durationSeconds": 74,
+    "runUrl": "https://github.com/software-blueprints-hq/software-blueprints/actions/runs/52094777192"
   }
 }
