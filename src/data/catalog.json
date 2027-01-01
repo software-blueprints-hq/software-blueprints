@@ -2903,6 +2903,81 @@
       }
     },
     {
+      "id": "agents-md",
+      "kind": "template",
+      "title": "AGENTS.md for AI Coding Tools",
+      "shortTitle": "AGENTS.md",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/agents-md",
+      "summary": "A short instruction file that AI coding tools read before they change your project: commands, folder layout, rules and what to ask about first.",
+      "tags": [
+        "agents-md",
+        "claude-md",
+        "ai-coding",
+        "copilot",
+        "cursor",
+        "codex",
+        "claude-code",
+        "documentation",
+        "new-project"
+      ],
+      "stack": [
+        "Markdown"
+      ],
+      "doc": "docs/templates/agents-md.mdx",
+      "language": "Markdown",
+      "aliases": [
+        "agents.md",
+        "claude-md",
+        "copilot-instructions"
+      ],
+      "verification": {
+        "runtime": "Node.js",
+        "docker": "None needed",
+        "testSuite": "Checks its length, and that its npm commands exist in the TypeScript Project Setup template. How well a tool follows it is not tested.",
+        "ciSuite": true
+      }
+    },
+    {
+      "id": "bash-script",
+      "kind": "template",
+      "title": "Bash Script Starter",
+      "shortTitle": "Bash Script Starter",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/bash-script",
+      "summary": "A starting point for a dependable shell script: options, help text, clear errors, a dry run and clean-up when something fails.",
+      "tags": [
+        "bash",
+        "shell",
+        "script",
+        "getopts",
+        "arguments",
+        "trap",
+        "set-euo-pipefail",
+        "shellcheck",
+        "automation",
+        "backup"
+      ],
+      "stack": [
+        "Bash 3.2+",
+        "ShellCheck"
+      ],
+      "doc": "docs/templates/bash-script.mdx",
+      "language": "Shell",
+      "aliases": [
+        "bash",
+        "shell-script"
+      ],
+      "verification": {
+        "runtime": "Bash 3.2 and 5.3",
+        "docker": "None to run",
+        "testSuite": "ShellCheck, then real runs on old and new Bash with bad options, names with spaces and a failure halfway",
+        "ciSuite": true
+      }
+    },
+    {
       "id": "compose-postgres-redis",
       "kind": "template",
       "title": "Local Postgres and Redis",
@@ -2941,6 +3016,45 @@
       }
     },
     {
+      "id": "git-hooks",
+      "kind": "template",
+      "title": "Git Hooks with pre-commit",
+      "shortTitle": "Git Hooks",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/git-hooks",
+      "summary": "Checks that run before every commit: they block secrets, large files and merge conflict markers, and fix whitespace. Works for any language.",
+      "tags": [
+        "git",
+        "git-hooks",
+        "pre-commit",
+        "gitleaks",
+        "secrets",
+        "lint",
+        "ruff",
+        "whitespace",
+        "new-project"
+      ],
+      "stack": [
+        "Git",
+        "pre-commit",
+        "Gitleaks"
+      ],
+      "doc": "docs/templates/git-hooks.mdx",
+      "language": "YAML",
+      "aliases": [
+        "pre-commit",
+        "husky",
+        "gitleaks"
+      ],
+      "verification": {
+        "runtime": "pre-commit 4.7, Git",
+        "docker": "None to run",
+        "testSuite": "Makes real commits with a secret, a conflict marker and a large file, and checks that Git refuses them",
+        "ciSuite": true
+      }
+    },
+    {
       "id": "git-recipes",
       "kind": "reference",
       "title": "Git Recipes",
@@ -2975,6 +3089,45 @@
         "runtime": "Git",
         "docker": "None to run",
         "testSuite": "Runs every command on this page in a real repository with a remote, and checks the result",
+        "ciSuite": true
+      }
+    },
+    {
+      "id": "go-dockerfile",
+      "kind": "template",
+      "title": "Go Dockerfile",
+      "shortTitle": "Go Dockerfile",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/go-dockerfile",
+      "summary": "A multi-stage Dockerfile for a Go web service. The final image has only your program: no shell, no admin rights, a health check and a clean stop.",
+      "tags": [
+        "dockerfile",
+        "docker",
+        "container",
+        "multi-stage",
+        "non-root",
+        "healthcheck",
+        "go",
+        "golang",
+        "distroless",
+        "multi-platform"
+      ],
+      "stack": [
+        "Go 1.27",
+        "Docker",
+        "Distroless"
+      ],
+      "doc": "docs/templates/go-dockerfile.mdx",
+      "language": "Go",
+      "aliases": [
+        "docker-go",
+        "golang-dockerfile"
+      ],
+      "verification": {
+        "runtime": "Docker BuildKit, Go 1.27",
+        "docker": "One container",
+        "testSuite": "Builds the server on this page, starts it, and checks its health, user, contents and clean stop",
         "ciSuite": true
       }
     },
@@ -3252,6 +3405,49 @@
         "runtime": "Git, Docker BuildKit",
         "docker": "None to run",
         "testSuite": "Real git and docker build commands check what is ignored, included and converted",
+        "ciSuite": true
+      }
+    },
+    {
+      "id": "typescript-config",
+      "kind": "template",
+      "title": "TypeScript Project Setup",
+      "shortTitle": "TypeScript Project Setup",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/typescript-config",
+      "summary": "Type checking, linting, formatting and tests for a Node.js project in TypeScript: tsconfig, ESLint with type-aware rules, Prettier and Vitest, plus the npm scripts to run them.",
+      "tags": [
+        "typescript",
+        "tsconfig",
+        "eslint",
+        "prettier",
+        "vitest",
+        "lint",
+        "format",
+        "testing",
+        "node",
+        "new-project"
+      ],
+      "stack": [
+        "TypeScript 6",
+        "ESLint 10",
+        "Prettier 3",
+        "Vitest 5",
+        "Node.js"
+      ],
+      "doc": "docs/templates/typescript-config.mdx",
+      "language": "TypeScript",
+      "aliases": [
+        "tsconfig",
+        "eslint",
+        "prettier",
+        "vitest"
+      ],
+      "verification": {
+        "runtime": "Node.js 26",
+        "docker": "None to run",
+        "testSuite": "Runs the setup commands on a sample project, then checks that each tool passes good code and catches a mistake",
         "ciSuite": true
       }
     }

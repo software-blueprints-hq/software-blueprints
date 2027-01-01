@@ -1,0 +1,19 @@
+{
+  "title": "Git Hooks with pre-commit",
+  "shortTitle": "Git Hooks",
+  "summary": "Checks that run before every commit: they block secrets, large files and merge conflict markers, and fix whitespace. Works for any language.",
+  "language": "YAML",
+  "tags": ["git", "git-hooks", "pre-commit", "gitleaks", "secrets", "lint", "ruff", "whitespace", "new-project"],
+  "stack": ["Git", "pre-commit", "Gitleaks"],
+  "aliases": ["pre-commit", "husky", "gitleaks"],
+  "license": "MIT",
+  "reviewed": "2027-01-01",
+  "files": [
+    { "source": "pre-commit-config.yaml", "target": ".pre-commit-config.yaml", "lang": "yaml", "about": "The list of checks. Commit it, so everyone runs the same ones." }
+  ],
+  "verification": {
+    "runtime": "pre-commit 4.7, Git",
+    "docker": "None to run",
+    "testSuite": "Makes real commits with a secret, a conflict marker and a large file, and checks that Git refuses them"
+  }
+}

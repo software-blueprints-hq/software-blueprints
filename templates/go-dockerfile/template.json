@@ -1,0 +1,20 @@
+{
+  "title": "Go Dockerfile",
+  "shortTitle": "Go Dockerfile",
+  "summary": "A multi-stage Dockerfile for a Go web service. The final image has only your program: no shell, no admin rights, a health check and a clean stop.",
+  "language": "Go",
+  "tags": ["dockerfile", "docker", "container", "multi-stage", "non-root", "healthcheck", "go", "golang", "distroless", "multi-platform"],
+  "stack": ["Go 1.27", "Docker", "Distroless"],
+  "aliases": ["docker-go", "golang-dockerfile"],
+  "license": "MIT",
+  "reviewed": "2027-01-01",
+  "files": [
+    { "source": "Dockerfile", "target": "Dockerfile", "lang": "docker", "about": "Builds the program in one stage and copies only the result into the final image." },
+    { "source": "dockerignore", "target": ".dockerignore", "lang": "gitignore", "about": "Keeps secrets, Git history and local builds out of the image." }
+  ],
+  "verification": {
+    "runtime": "Docker BuildKit, Go 1.27",
+    "docker": "One container",
+    "testSuite": "Builds the server on this page, starts it, and checks its health, user, contents and clean stop"
+  }
+}

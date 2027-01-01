@@ -1,0 +1,179 @@
+---
+# Generated from templates/go-dockerfile/ by scripts/build-catalog.js. Edit the template, not this page.
+title: "Go Dockerfile"
+description: "A multi-stage Dockerfile for a Go web service. The final image has only your program: no shell, no admin rights, a health check and a clean stop."
+custom_edit_url: https://github.com/software-blueprints-hq/software-blueprints/tree/main/templates/go-dockerfile
+---
+
+import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
+
+# Go Dockerfile
+
+A multi-stage Dockerfile for a Go web service. The final image has only your program: no shell, no admin rights, a health check and a clean stop.
+
+<BlueprintVerificationBadge blueprintId="go-dockerfile" />
+
+## Add it to your project
+
+From your project folder, with this repository [cloned next to it](/docs/getting-started#2-copy-it-into-your-project):
+
+```bash
+node ../software-blueprints/bin/cli.js add go-dockerfile --dry-run
+node ../software-blueprints/bin/cli.js add go-dockerfile
+```
+
+The first command only shows what would change. The second writes the files, and asks before replacing any you already have.
+
+## When to use it
+
+Use it for a web service written in Go. The final image holds little more than your program, and has no shell for an attacker to use.
+
+Don't use it as it is if your program needs cgo, for example for the `mattn/go-sqlite3` driver. It needs system libraries that this image doesn't have.
+
+## What your project needs
+
+- A `go.mod` at the top of the repository.
+- A server on port 8080 that answers `GET /health` with status 200, can check itself, and finishes open requests when it is stopped:
+
+```go
+package main
+
+import (
+	"context"
+	"errors"
+	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+)
+
+func main() {
+	// "app -health" is what the Dockerfile's HEALTHCHECK runs
+	if len(os.Args) > 1 && os.Args[1] == "-health" {
+		client := http.Client{Timeout: 2 * time.Second}
+		res, err := client.Get("http://127.0.0.1:8080/health")
+		if err != nil || res.StatusCode != http.StatusOK {
+			os.Exit(1)
+		}
+		return
+	}
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte("ok"))
+	})
+	server := &http.Server{Addr: ":8080", Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	go func() {
+		if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+			log.Fatal(err)
+		}
+	}()
+
+	<-ctx.Done()
+	timeout, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancel()
+	if err := server.Shutdown(timeout); err != nil {
+		log.Fatal(err)
+	}
+}
+```
+
+## What to change
+
+- **Where `main` is:** the last `.` in the `go build` line is the top folder. For a `cmd` layout, write `./cmd/server`.
+- **Files read while running**, such as templates or migrations: put them in the program with `go:embed`. Otherwise copy them in the final stage.
+- **Kubernetes:** it ignores `HEALTHCHECK`, so set its own probes. See [Health Checks & Graceful Shutdown](/docs/devops/graceful-shutdown/overview).
+
+## Build and run it
+
+```bash
+docker build -t my-app .
+docker run --rm -p 8080:8080 my-app
+```
+
+Build for Intel and ARM servers at once, and push the result:
+
+```bash
+docker buildx build --platform linux/amd64,linux/arm64 -t registry.example.com/my-app --push .
+```
+
+## Look inside without a shell
+
+`docker exec my-app sh` fails, because there is no shell. Use `docker logs`, or `docker debug` if you have Docker Desktop. In Kubernetes, use `kubectl debug`.
+
+The long `sha256` value fixes the exact base image. Dependabot updates it, and the Go version, if you add `package-ecosystem: docker` to `dependabot.yml`.
+
+## Files
+
+### `Dockerfile`
+
+Builds the program in one stage and copies only the result into the final image.
+
+```docker title="Dockerfile"
+# One place to change the Go version
+FROM --platform=$BUILDPLATFORM golang:1.27.5-trixie AS build
+WORKDIR /src
+
+# Downloaded again only when the dependencies change
+COPY go.mod go.sum* ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+
+COPY . .
+# Set by Docker, so one Dockerfile builds for both Intel and ARM servers
+ARG TARGETOS TARGETARCH
+# CGO_ENABLED=0 makes a program that needs no system libraries
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+  CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /out/app .
+
+# Final image: the program, TLS certificates and time zones. No shell and no admin rights.
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
+COPY --from=build /out/app /app
+EXPOSE 8080
+
+# There is no curl in this image, so the program checks itself. See the page for the code.
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --start-interval=1s CMD ["/app", "-health"]
+
+ENTRYPOINT ["/app"]
+```
+
+### `.dockerignore`
+
+Keeps secrets, Git history and local builds out of the image.
+
+```gitignore title=".dockerignore"
+# Unlike .gitignore, a plain name here matches only at the top of the build folder.
+# **/ makes it match at any depth.
+
+# Built inside the image, so never copied from your machine
+bin
+dist
+**/*.exe
+**/*.test
+**/coverage.out
+
+# Secrets must not end up in an image layer
+**/.env
+**/.env.*
+!**/.env.example
+
+# Not needed to build the app
+.git
+.github
+.idea
+.vscode
+**/.DS_Store
+**/*.log
+Dockerfile*
+.dockerignore
+compose*.y*ml
+docker-compose*.y*ml
+```
+
+## Source and testing
+
+The [test](https://github.com/software-blueprints-hq/software-blueprints/blob/main/templates/go-dockerfile/test/test.js) runs on every push, in a folder the command above has installed into. Last reviewed on 2027-01-01. Licence: MIT.

@@ -1,0 +1,150 @@
+---
+# Generated from templates/bash-script/ by scripts/build-catalog.js. Edit the template, not this page.
+title: "Bash Script Starter"
+description: "A starting point for a dependable shell script: options, help text, clear errors, a dry run and clean-up when something fails."
+custom_edit_url: https://github.com/software-blueprints-hq/software-blueprints/tree/main/templates/bash-script
+---
+
+import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
+
+# Bash Script Starter
+
+A starting point for a dependable shell script: options, help text, clear errors, a dry run and clean-up when something fails.
+
+<BlueprintVerificationBadge blueprintId="bash-script" />
+
+## Add it to your project
+
+From your project folder, with this repository [cloned next to it](/docs/getting-started#2-copy-it-into-your-project):
+
+```bash
+node ../software-blueprints/bin/cli.js add bash-script --dry-run
+node ../software-blueprints/bin/cli.js add bash-script
+```
+
+The first command only shows what would change. The second writes the files, and asks before replacing any you already have.
+
+## When to use it
+
+Use it as the start of a script that other people or a scheduled job will run. It handles options, errors and clean-up. The middle part packs a folder into an archive, as an example to replace.
+
+If a script grows past about 100 lines, or works with JSON or lists of records, write it in Python or JavaScript instead.
+
+## Run it
+
+```bash
+bash scripts/example.sh --help
+bash scripts/example.sh --dry-run src
+bash scripts/example.sh --output /tmp src
+```
+
+To run it without typing `bash`, make it executable and commit that. The second command also works on Windows:
+
+```bash
+chmod +x scripts/example.sh
+git add --chmod=+x scripts/example.sh
+```
+
+## Make it yours
+
+1. Rename the file and change the text in `usage`.
+2. Add an option by copying one of the blocks in `case`. Copy `--output` if it takes a value, `--dry-run` if it doesn't.
+3. Replace everything from `target=` down.
+
+## What to keep
+
+- **`set -euo pipefail`** stops at the first failure. It doesn't see every one: a command inside `if` or before `||` may fail without stopping the script.
+- **Quotes around every variable**, as in `"$folder"`. Without them, a space in a name splits it in two.
+- **Checks before changes.** The script finds every problem it can before it writes anything.
+- **`trap ... EXIT`** cleans up after success, an error or Ctrl+C.
+
+Run [ShellCheck](https://www.shellcheck.net) on every script. It finds missing quotes and many other mistakes:
+
+```bash
+docker run --rm -v "$PWD:/mnt" koalaman/shellcheck:v0.12.0 scripts/example.sh
+```
+
+It works with Bash 3.2, the version that comes with macOS.
+
+## Files
+
+### `scripts/example.sh`
+
+A complete script that packs a folder. Keep the frame and replace the middle.
+
+```bash title="scripts/example.sh"
+#!/usr/bin/env bash
+# Packs a folder into a dated .tar.gz file.
+set -euo pipefail # stop on a failed command, an unset variable or a failure inside a pipe
+
+usage() {
+  cat <<HELP
+Usage: $(basename "$0") [options] FOLDER
+
+Packs FOLDER into a dated .tar.gz file.
+
+  -o, --output DIR   where to put the file (default: current folder)
+  -n, --dry-run      show what would happen, and change nothing
+  -h, --help         show this help
+HELP
+}
+
+log() { printf '%s\n' "$*" >&2; } # messages go to stderr, so stdout holds only the result
+die() {
+  log "Error: $*"
+  exit 1
+}
+
+output=.
+dry_run=false
+folder=
+
+while (($# > 0)); do
+  case $1 in
+    -o | --output)
+      (($# > 1)) || die "$1 needs a value"
+      output=$2
+      shift 2
+      ;;
+    -n | --dry-run)
+      dry_run=true
+      shift
+      ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    -*) die "unknown option: $1 (try --help)" ;;
+    *)
+      [[ -z $folder ]] || die "only one folder is allowed"
+      folder=${1%/}
+      shift
+      ;;
+  esac
+done
+
+[[ -n $folder ]] || die "no folder given (try --help)"
+[[ -d $folder ]] || die "not a folder: $folder"
+[[ -d $output ]] || die "not a folder: $output"
+command -v tar >/dev/null || die "tar is not installed"
+
+target=$output/$(basename "$folder")-$(date +%Y-%m-%d).tar.gz
+[[ ! -e $target ]] || die "already exists: $target"
+
+if $dry_run; then
+  log "Would create $target"
+  exit 0
+fi
+
+# Write to a temporary file first, so a failure never leaves half a result. It is removed on every exit.
+temp=$(mktemp "$output/.tmp.XXXXXX")
+trap 'rm -f "$temp"' EXIT
+
+tar -czf "$temp" -C "$(dirname "$folder")" "$(basename "$folder")"
+mv "$temp" "$target"
+printf '%s\n' "$target"
+```
+
+## Source and testing
+
+The [test](https://github.com/software-blueprints-hq/software-blueprints/blob/main/templates/bash-script/test/test.js) runs on every push, in a folder the command above has installed into. Last reviewed on 2027-01-01. Licence: MIT.

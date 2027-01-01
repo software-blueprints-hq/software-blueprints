@@ -1,0 +1,19 @@
+{
+  "title": "AGENTS.md for AI Coding Tools",
+  "shortTitle": "AGENTS.md",
+  "summary": "A short instruction file that AI coding tools read before they change your project: commands, folder layout, rules and what to ask about first.",
+  "language": "Markdown",
+  "tags": ["agents-md", "claude-md", "ai-coding", "copilot", "cursor", "codex", "claude-code", "documentation", "new-project"],
+  "stack": ["Markdown"],
+  "aliases": ["agents.md", "claude-md", "copilot-instructions"],
+  "license": "MIT",
+  "reviewed": "2027-01-01",
+  "files": [
+    { "source": "AGENTS.md", "target": "AGENTS.md", "lang": "markdown", "about": "A filled-in example. Replace its contents with facts about your project." }
+  ],
+  "verification": {
+    "runtime": "Node.js",
+    "docker": "None needed",
+    "testSuite": "Checks its length, and that its npm commands exist in the TypeScript Project Setup template. How well a tool follows it is not tested."
+  }
+}

@@ -1,0 +1,151 @@
+---
+# Generated from templates/typescript-config/ by scripts/build-catalog.js. Edit the template, not this page.
+title: "TypeScript Project Setup"
+description: "Type checking, linting, formatting and tests for a Node.js project in TypeScript: tsconfig, ESLint with type-aware rules, Prettier and Vitest, plus the npm scripts to run them."
+custom_edit_url: https://github.com/software-blueprints-hq/software-blueprints/tree/main/templates/typescript-config
+---
+
+import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
+
+# TypeScript Project Setup
+
+Type checking, linting, formatting and tests for a Node.js project in TypeScript: tsconfig, ESLint with type-aware rules, Prettier and Vitest, plus the npm scripts to run them.
+
+<BlueprintVerificationBadge blueprintId="typescript-config" />
+
+## Add it to your project
+
+From your project folder, with this repository [cloned next to it](/docs/getting-started#2-copy-it-into-your-project):
+
+```bash
+node ../software-blueprints/bin/cli.js add typescript-config --dry-run
+node ../software-blueprints/bin/cli.js add typescript-config
+```
+
+The first command only shows what would change. The second writes the files, and asks before replacing any you already have.
+
+## When to use it
+
+Use it for a Node.js service or command-line tool written in TypeScript. For a React or Next.js app, keep the `tsconfig.json` its starter created, because the browser build needs other settings.
+
+## Set up the project
+
+Put your code in `src`, with tests next to it as `name.test.ts`. Then run:
+
+```bash
+npm pkg set type=module
+npm install --save-dev typescript@~6.0.3 @types/node@26 eslint@10 @eslint/js@10 typescript-eslint@8 prettier@3 eslint-config-prettier@10 vitest@5
+npm pkg set scripts.build="tsc -p tsconfig.build.json"
+npm pkg set scripts.lint="tsc && eslint . && prettier --check ."
+npm pkg set scripts.format="eslint --fix . && prettier --write ."
+npm pkg set scripts.test="vitest run"
+```
+
+Prettier skips what `.gitignore` lists, so `dist/` must be in there. [Node.js Repository Files](/docs/templates/node-repo-files) has one that fits.
+
+## Use it every day
+
+```text
+npm run lint      find type errors, likely bugs and formatting differences
+npm run format    fix what can be fixed automatically
+npm test          run the tests once; use "npx vitest" to rerun them as you edit
+npm run build     write JavaScript to dist/
+```
+
+During development you don't need a build. Node.js runs the file directly: `node --watch src/server.ts`.
+
+The scripts have the names that [GitHub CI for Node.js](/docs/templates/node-ci-workflow) and [Node.js Dockerfile](/docs/templates/node-dockerfile) expect.
+
+## Good to know
+
+- **Why TypeScript 6 and not 7:** `typescript-eslint` 8.79 accepts TypeScript below 6.1. Move to 7 when it lists support.
+- **Imports end in `.ts`:** write `import { add } from './add.ts'`. The build changes it to `.js`.
+- **No `enum`:** Node.js can't run it without a build, so the compiler rejects it. Use `type Status = 'open' | 'closed'`.
+- **In an older project**, `noUncheckedIndexedAccess` can report many errors at once. Turn it off first and enable it later.
+
+## Files
+
+### `tsconfig.json`
+
+Strict type checking for your code and tests.
+
+```json title="tsconfig.json"
+{
+  // Type-checks everything, including tests. tsconfig.build.json writes the JavaScript.
+  "compilerOptions": {
+    "target": "es2024",
+    "lib": ["es2024"],
+    "module": "nodenext",
+    "types": ["node"],
+    "noEmit": true,
+
+    "strict": true,
+    // list[0] may be undefined, and the compiler makes you handle it
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+
+    // Import "./file.ts", and only use syntax Node.js can run without a build
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["src"]
+}
+```
+
+### `tsconfig.build.json`
+
+Writes JavaScript to `dist/`, without the tests.
+
+```json title="tsconfig.build.json"
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "src",
+    "outDir": "dist",
+    "sourceMap": true
+  },
+  "exclude": ["src/**/*.test.ts"]
+}
+```
+
+### `eslint.config.mjs`
+
+Finds likely bugs. Formatting is left to Prettier.
+
+```js title="eslint.config.mjs"
+import js from '@eslint/js';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import prettier from 'eslint-config-prettier';
+import tseslint from 'typescript-eslint';
+
+export default defineConfig(
+  globalIgnores(['dist/', 'coverage/']),
+  js.configs.recommended,
+  {
+    files: ['**/*.ts'],
+    // These rules read the types, so they find mistakes such as a missing await.
+    extends: [tseslint.configs.recommendedTypeChecked],
+    languageOptions: { parserOptions: { projectService: true } },
+  },
+  // Last, because it turns off the rules that disagree with Prettier.
+  prettier,
+);
+```
+
+### `.prettierrc.json`
+
+Prettier's defaults, with single quotes.
+
+```json title=".prettierrc.json"
+{
+  "singleQuote": true
+}
+```
+
+## Source and testing
+
+The [test](https://github.com/software-blueprints-hq/software-blueprints/blob/main/templates/typescript-config/test/test.js) runs on every push, in a folder the command above has installed into. Last reviewed on 2027-01-01. Licence: MIT.

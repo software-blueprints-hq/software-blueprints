@@ -1003,13 +1003,38 @@
     ],
     "command": "npx software-blueprints add devops-observability"
   },
+  "agents-md": {
+    "files": [
+      "AGENTS.md"
+    ],
+    "command": "npx software-blueprints add agents-md"
+  },
+  "bash-script": {
+    "files": [
+      "scripts/example.sh"
+    ],
+    "command": "npx software-blueprints add bash-script"
+  },
   "compose-postgres-redis": {
     "files": [
       "compose.yaml"
     ],
     "command": "npx software-blueprints add compose-postgres-redis"
   },
+  "git-hooks": {
+    "files": [
+      ".pre-commit-config.yaml"
+    ],
+    "command": "npx software-blueprints add git-hooks"
+  },
   "git-recipes": {},
+  "go-dockerfile": {
+    "files": [
+      ".dockerignore",
+      "Dockerfile"
+    ],
+    "command": "npx software-blueprints add go-dockerfile"
+  },
   "node-ci-workflow": {
     "files": [
       ".github/dependabot.yml",
@@ -1058,5 +1083,14 @@
       ".gitignore"
     ],
     "command": "npx software-blueprints add python-repo-files"
+  },
+  "typescript-config": {
+    "files": [
+      ".prettierrc.json",
+      "eslint.config.mjs",
+      "tsconfig.build.json",
+      "tsconfig.json"
+    ],
+    "command": "npx software-blueprints add typescript-config"
   }
 }

@@ -1,0 +1,22 @@
+{
+  "title": "TypeScript Project Setup",
+  "shortTitle": "TypeScript Project Setup",
+  "summary": "Type checking, linting, formatting and tests for a Node.js project in TypeScript: tsconfig, ESLint with type-aware rules, Prettier and Vitest, plus the npm scripts to run them.",
+  "language": "TypeScript",
+  "tags": ["typescript", "tsconfig", "eslint", "prettier", "vitest", "lint", "format", "testing", "node", "new-project"],
+  "stack": ["TypeScript 6", "ESLint 10", "Prettier 3", "Vitest 5", "Node.js"],
+  "aliases": ["tsconfig", "eslint", "prettier", "vitest"],
+  "license": "MIT",
+  "reviewed": "2027-01-01",
+  "files": [
+    { "source": "tsconfig.json", "target": "tsconfig.json", "lang": "json", "about": "Strict type checking for your code and tests." },
+    { "source": "tsconfig.build.json", "target": "tsconfig.build.json", "lang": "json", "about": "Writes JavaScript to `dist/`, without the tests." },
+    { "source": "eslint.config.mjs", "target": "eslint.config.mjs", "lang": "js", "about": "Finds likely bugs. Formatting is left to Prettier." },
+    { "source": "prettierrc.json", "target": ".prettierrc.json", "lang": "json", "about": "Prettier's defaults, with single quotes." }
+  ],
+  "verification": {
+    "runtime": "Node.js 26",
+    "docker": "None to run",
+    "testSuite": "Runs the setup commands on a sample project, then checks that each tool passes good code and catches a mistake"
+  }
+}

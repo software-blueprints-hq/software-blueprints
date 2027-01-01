@@ -1,0 +1,23 @@
+{
+  // Type-checks everything, including tests. tsconfig.build.json writes the JavaScript.
+  "compilerOptions": {
+    "target": "es2024",
+    "lib": ["es2024"],
+    "module": "nodenext",
+    "types": ["node"],
+    "noEmit": true,
+
+    "strict": true,
+    // list[0] may be undefined, and the compiler makes you handle it
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+
+    // Import "./file.ts", and only use syntax Node.js can run without a build
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["src"]
+}

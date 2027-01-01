@@ -1,0 +1,119 @@
+---
+# Generated from templates/git-hooks/ by scripts/build-catalog.js. Edit the template, not this page.
+title: "Git Hooks with pre-commit"
+description: "Checks that run before every commit: they block secrets, large files and merge conflict markers, and fix whitespace. Works for any language."
+custom_edit_url: https://github.com/software-blueprints-hq/software-blueprints/tree/main/templates/git-hooks
+---
+
+import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
+
+# Git Hooks with pre-commit
+
+Checks that run before every commit: they block secrets, large files and merge conflict markers, and fix whitespace. Works for any language.
+
+<BlueprintVerificationBadge blueprintId="git-hooks" />
+
+## Add it to your project
+
+From your project folder, with this repository [cloned next to it](/docs/getting-started#2-copy-it-into-your-project):
+
+```bash
+node ../software-blueprints/bin/cli.js add git-hooks --dry-run
+node ../software-blueprints/bin/cli.js add git-hooks
+```
+
+The first command only shows what would change. The second writes the files, and asks before replacing any you already have.
+
+## When to use it
+
+Use it in any repository, in any language. It catches small mistakes before they reach a pull request, and secrets before they reach the history.
+
+## Turn it on
+
+[pre-commit](https://pre-commit.com) is a Python tool, but it works for every language. Each person runs this once per clone:
+
+```bash
+uv tool install pre-commit
+pre-commit install
+```
+
+Git now runs the checks on every commit. The first commit takes a minute or more, because the tools are downloaded.
+
+Check the files you already have once, and commit the fixes:
+
+```bash
+pre-commit run --all-files
+```
+
+## When a check stops your commit
+
+Some checks fix the file and then stop, so you can look at the change. Add the file and commit again.
+
+If Gitleaks finds a real secret, remove it and replace it with a new one. If it is a false alarm, such as an example key in a test, add `gitleaks:allow` in a comment on that line.
+
+## Add checks for your language
+
+For Python, add Ruff under `repos`:
+
+```yaml
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: 580f4ecf88124e8226fb96231fe92f115d14b339 # frozen: v0.17.8
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+```
+
+For anything else, run a command your project already has:
+
+```yaml
+  - repo: local
+    hooks:
+      - id: lint
+        name: lint
+        entry: npm run lint
+        language: system
+        pass_filenames: false
+```
+
+Keep hooks fast. If a commit takes more than a few seconds, people start to skip them, so leave the full test suite to CI.
+
+## Hooks can be skipped
+
+`git commit --no-verify` skips every hook, and someone may never have installed them. Run `pre-commit run --all-files` in CI too if the checks must always pass.
+
+## Files
+
+### `.pre-commit-config.yaml`
+
+The list of checks. Commit it, so everyone runs the same ones.
+
+```yaml title=".pre-commit-config.yaml"
+# Runs before each commit, on the files in that commit.
+# Each tool is pinned to a commit, because a version tag can be moved.
+# Update them with: pre-commit autoupdate --freeze
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
+    hooks:
+      - id: check-merge-conflict
+        args: [--assume-in-merge]
+      - id: check-case-conflict
+      - id: check-added-large-files
+        args: [--maxkb=1000]
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+
+  # Stops passwords and keys before they are in the history
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e # frozen: v8.30.1
+    hooks:
+      - id: gitleaks
+```
+
+## Source and testing
+
+The [test](https://github.com/software-blueprints-hq/software-blueprints/blob/main/templates/git-hooks/test/test.js) runs on every push, in a folder the command above has installed into. Last reviewed on 2027-01-01. Licence: MIT.

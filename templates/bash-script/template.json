@@ -1,0 +1,19 @@
+{
+  "title": "Bash Script Starter",
+  "shortTitle": "Bash Script Starter",
+  "summary": "A starting point for a dependable shell script: options, help text, clear errors, a dry run and clean-up when something fails.",
+  "language": "Shell",
+  "tags": ["bash", "shell", "script", "getopts", "arguments", "trap", "set-euo-pipefail", "shellcheck", "automation", "backup"],
+  "stack": ["Bash 3.2+", "ShellCheck"],
+  "aliases": ["bash", "shell-script"],
+  "license": "MIT",
+  "reviewed": "2027-01-01",
+  "files": [
+    { "source": "example.sh", "target": "scripts/example.sh", "lang": "bash", "about": "A complete script that packs a folder. Keep the frame and replace the middle." }
+  ],
+  "verification": {
+    "runtime": "Bash 3.2 and 5.3",
+    "docker": "None to run",
+    "testSuite": "ShellCheck, then real runs on old and new Bash with bad options, names with spaces and a failure halfway"
+  }
+}
