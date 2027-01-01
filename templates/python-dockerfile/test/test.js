@@ -1,7 +1,7 @@
 // Runs inside a project the CLI has just installed this template into.
 const assert = require('assert');
 const { spawnSync } = require('child_process');
-const { assertSameFile, docker, dockerReady, fail, run, sleep, write } = require('../../../scripts/template-helpers');
+const { assertSameFile, docker, dockerReady, fail, run, write, waitHealthy } = require('../../../scripts/template-helpers');
 
 assertSameFile('.dockerignore', 'python-repo-files/files/dockerignore');
 if (!dockerReady('image')) process.exit(0);
@@ -38,12 +38,7 @@ const name = `sb-python-dockerfile-${process.pid}`;
     console.log('build ok');
 
     docker('run', '-d', '--name', name, '-p', '127.0.0.1::8000', name);
-    let health = '';
-    for (let i = 0; i < 40 && health !== 'healthy'; i++) {
-      await sleep(500);
-      health = docker('inspect', '-f', '{{.State.Health.Status}}', name);
-    }
-    assert.strictEqual(health, 'healthy', docker('logs', name));
+    await waitHealthy(name);
     const response = await fetch(`http://${docker('port', name, '8000').split('\n')[0]}/health`);
     assert.deepStrictEqual(await response.json(), { status: 'ok' });
     console.log('health check ok');

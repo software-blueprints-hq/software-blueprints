@@ -3,7 +3,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { docker, dockerReady, fail, run, sleep, write } = require('../../../scripts/template-helpers');
+const { docker, dockerReady, fail, run, write, waitHealthy } = require('../../../scripts/template-helpers');
 
 if (!dockerReady('image')) process.exit(0);
 
@@ -25,12 +25,7 @@ const build = (...args) => run('docker', ['build', '-q', ...args, '.'], { env: {
     console.log('dockerignore ok');
 
     docker('run', '-d', '--name', name, '-p', '127.0.0.1::8080', name);
-    let health = '';
-    for (let i = 0; i < 60 && health !== 'healthy'; i++) {
-      await sleep(500);
-      health = docker('inspect', '-f', '{{.State.Health.Status}}', name);
-    }
-    assert.strictEqual(health, 'healthy', docker('logs', name));
+    await waitHealthy(name);
     const response = await fetch(`http://${docker('port', name, '8080').split('\n')[0]}/health`);
     assert.strictEqual(await response.text(), 'ok');
     assert.notStrictEqual(spawnSync('docker', ['run', '--rm', name, '-health']).status, 0, 'the check must fail when no server runs');

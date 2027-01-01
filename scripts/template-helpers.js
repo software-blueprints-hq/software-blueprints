@@ -22,6 +22,23 @@ function dockerReady(what) {
   return false;
 }
 
+/**
+ * Waits until Docker reports the container as healthy. After its start period a container is checked only
+ * every 30 seconds, so a slow computer may need the second of those checks.
+ */
+async function waitHealthy(name) {
+  const deadline = Date.now() + 100_000;
+  let health = '';
+  while (health !== 'healthy' && health !== 'unhealthy' && Date.now() < deadline) {
+    await sleep(500);
+    health = docker('inspect', '-f', '{{.State.Health.Status}}', name);
+  }
+  if (health !== 'healthy') {
+    const checks = docker('inspect', '-f', '{{json .State.Health.Log}}', name);
+    throw new Error(`${name} is ${health}\nlogs: ${docker('logs', name)}\nchecks: ${checks}`);
+  }
+}
+
 /** Print a failed command's own output, not just its exit code. */
 function fail(err) {
   console.error(err.stderr ? `${err.stdout || ''}${err.stderr}\n${err.stack}` : err);
@@ -112,4 +129,4 @@ function assertAllTested(recipes, tests) {
   assert.deepStrictEqual(Object.keys(tests).sort(), Object.keys(recipes).sort(), 'recipes and tests must match one to one');
 }
 
-module.exports = { run, docker, sleep, write, dockerReady, fail, assertSameFile, checkWorkflow, checkRepoFiles, readRecipes, assertAllTested };
+module.exports = { run, docker, sleep, write, dockerReady, waitHealthy, fail, assertSameFile, checkWorkflow, checkRepoFiles, readRecipes, assertAllTested };

@@ -2,7 +2,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const { execSync, spawnSync } = require('child_process');
-const { assertSameFile, docker, dockerReady, fail, run, sleep } = require('../../../scripts/template-helpers');
+const { assertSameFile, docker, dockerReady, fail, run, waitHealthy } = require('../../../scripts/template-helpers');
 
 assertSameFile('.dockerignore', 'node-repo-files/files/dockerignore');
 if (!dockerReady('image')) process.exit(0);
@@ -34,12 +34,7 @@ const name = `sb-node-dockerfile-${process.pid}`;
     console.log('build ok');
 
     docker('run', '-d', '--name', name, '-p', '127.0.0.1::3000', name);
-    let health = '';
-    for (let i = 0; i < 40 && health !== 'healthy'; i++) {
-      await sleep(500);
-      health = docker('inspect', '-f', '{{.State.Health.Status}}', name);
-    }
-    assert.strictEqual(health, 'healthy', docker('logs', name));
+    await waitHealthy(name);
     const response = await fetch(`http://${docker('port', name, '3000').split('\n')[0]}/health`);
     assert.strictEqual(await response.text(), '1s');
     console.log('health check ok');

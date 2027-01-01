@@ -11,7 +11,8 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const { TEMPLATES_DIR, templateIds, loadTemplate } = require('../bin/templates');
 
-const PARALLEL = 3; // several tests build and run containers
+// Several tests build and run containers, so run fewer at once on a computer with little memory
+const PARALLEL = os.totalmem() > 12e9 ? 3 : 2;
 const CLI = path.resolve(__dirname, '..', 'bin', 'cli.js');
 
 const check = (ok, message) => { if (!ok) throw new Error(message); };
