@@ -58,7 +58,7 @@ Activation-aware Weight Quantization (AWQ) outperforms simple uniform quantizati
 
 Save this script under `quantization/quantize_awq.py`.
 
-```python
+```python title="quantization/quantize_awq.py"
 """
 AWQ 4-Bit Quantization Pipeline
 Framework: AutoAWQ + PyTorch

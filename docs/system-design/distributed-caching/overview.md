@@ -156,7 +156,7 @@ Always configure an explicit `maxmemory` and `maxmemory-policy` in `redis.conf`:
 
 Save this production multi-tier cache manager under `src/cache/tier_cache.py`:
 
-```python
+```python title="src/cache/tier_cache.py"
 """
 Production Multi-Tier Cache with Single-Flight Coalescing & XFetch
 Runtime: Python 3.12 + redis.asyncio
@@ -188,13 +188,15 @@ class SingleFlightGroup:
 
     async def do(self, key: str, fn: Callable[[], Any]) -> Any:
         async with self._lock:
-            if key in self._in_flight:
-                future = self._in_flight[key]
-                # Await in-flight leader execution outside the lock
-                return await future
+            future = self._in_flight.get(key)
+            is_leader = future is None
+            if is_leader:
+                future = asyncio.get_running_loop().create_future()
+                self._in_flight[key] = future
 
-            future = asyncio.get_event_loop().create_future()
-            self._in_flight[key] = future
+        if not is_leader:
+            # Wait outside the lock, so a slow key does not block every other key
+            return await asyncio.shield(future)
 
         try:
             result = await fn()

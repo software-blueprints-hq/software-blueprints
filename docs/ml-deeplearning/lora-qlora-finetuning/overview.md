@@ -55,7 +55,7 @@ flowchart TD
 
 Save this complete training script under `training/train_qlora.py`.
 
-```python
+```python title="training/train_qlora.py"
 """
 Enterprise QLoRA Fine-Tuning Pipeline
 Framework: PyTorch + Hugging Face Transformers + PEFT + TRL + BitsAndBytes
@@ -190,7 +190,7 @@ During training, keeping the base model in 4-bit saves memory. For production se
 
 Save this merge script under `training/merge_adapter.py`.
 
-```python
+```python title="training/merge_adapter.py"
 """
 LoRA Adapter Merge & Export Script
 File: training/merge_adapter.py

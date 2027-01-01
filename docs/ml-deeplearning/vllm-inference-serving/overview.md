@@ -110,7 +110,7 @@ services:
 
 Save this benchmarking script under `scripts/benchmark_serving.py` to validate TTFT, ITL, and aggregate tokens per second across concurrent client streams.
 
-```python
+```python title="scripts/benchmark_serving.py"
 """
 vLLM Production Inference Benchmarking Tool
 Framework: Pure Python 3.11 + Asyncio + HTTPX

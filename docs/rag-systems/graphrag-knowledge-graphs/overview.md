@@ -54,7 +54,7 @@ flowchart TD
 
 ## 2. Graph Schema & Node Specifications
 
-```cypher
+```cypher title="schema.cypher"
 // Neo4j Node and Relationship Constraints
 CREATE CONSTRAINT entity_name_unique IF NOT EXISTS 
 FOR (e:Entity) REQUIRE e.name IS UNIQUE;
@@ -80,7 +80,7 @@ FOR (e:Entity) ON (e.embedding);
 
 Save this pipeline under `src/graphrag/graph_engine.py`.
 
-```python
+```python title="src/graphrag/graph_engine.py"
 """
 GraphRAG Extraction and Query Engine
 Framework: Neo4j Driver + Pydantic v2 + OpenAI Async

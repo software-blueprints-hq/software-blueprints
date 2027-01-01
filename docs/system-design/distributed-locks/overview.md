@@ -127,7 +127,11 @@ CREATE TABLE IF NOT EXISTS orders (
     last_fencing_token BIGINT NOT NULL DEFAULT 0,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+```
 
+Every write then checks the token:
+
+```sql
 -- Atomic Mutation with Fencing Token Check:
 -- If Worker A (token 33) arrives AFTER Worker B (token 34),
 -- this UPDATE updates 0 rows and fails safely!
@@ -145,7 +149,7 @@ WHERE id = :order_id
 
 Save this production distributed lock manager under `src/locks/distributed_lock.py`:
 
-```python
+```python title="src/locks/distributed_lock.py"
 """
 Production Distributed Lock with Watchdog Auto-Renewal & Fencing Tokens
 Runtime: Python 3.12 + redis.asyncio
@@ -401,42 +405,54 @@ volumes:
 ## 11. Testing & Chaos Verification
 
 ### Chaos Test: Process Pause Simulation (`SIGSTOP`)
-Save this test script under `tests/chaos-lock-test.py`:
+Save this as `chaos-test.py`. It needs Redis on `localhost:6379`:
 
 ```python
 """
-Chaos Verification: Stop-The-World Process Pause Test
-Verifies that Monotonic Fencing Tokens prevent data corruption when a worker pauses.
+Chaos test: a worker pauses past its lease, then tries to write.
+The second worker must get a higher token, and storage must reject the late write.
 """
 
 import asyncio
 import os
-import signal
-import sys
-import redis.asyncio as r
+import uuid
+
+import redis.asyncio as redis
 from src.locks.distributed_lock import DistributedLock
 
 
 async def main():
-    client = r.Redis.from_url("redis://localhost:6379")
-    lock = DistributedLock(client, "test_resource", ttl_seconds=2)
+    client = redis.Redis.from_url(os.environ.get("REDIS_URL", "redis://localhost:6379"))
+    resource = f"chaos-{uuid.uuid4()}"
+    stored = {"token": 0, "writer": None}
 
-    token = await lock.acquire()
-    print(f"✔ Worker 1 acquired lock with Fencing Token: {token}")
+    def write(writer: str, token: int) -> bool:
+        """Same rule as the SQL above: accept only a token newer than the stored one."""
+        if token <= stored["token"]:
+            return False
+        stored.update(token=token, writer=writer)
+        return True
 
-    # Simulate Stop-The-World GC Pause by sending SIGSTOP to self!
-    print("⏸ Simulating 4-second Stop-The-World GC Pause (SIGSTOP)...")
-    await asyncio.sleep(3.0)  # Lease expires in Redis!
+    first = DistributedLock(client, resource, ttl_seconds=1)
+    first_token = await first.acquire()
+    first._watchdog_task.cancel()  # a paused process cannot renew its lease
 
-    # Simulate downstream database check
-    highest_token_seen = 35  # Suppose Worker 2 acquired token 35 while we paused
-    if token < highest_token_seen:
-        print(f"🛡️ Storage Rejected Stale Write! (Token {token} < {highest_token_seen}). PASS!")
-    else:
-        print("❌ Test Failed: Stale write was accepted!")
-        sys.exit(1)
+    second = DistributedLock(client, resource, ttl_seconds=5)
+    second_token = await second.acquire()  # succeeds once the first lease has expired
+    assert second_token > first_token, (first_token, second_token)
+    assert write("second", second_token)
 
-    await lock.release()
+    assert not write("first", first_token), "the late write was accepted"
+    await first.release()
+    assert await client.get(second.key), "the first worker released the second worker's lock"
+    assert stored["writer"] == "second"
+
+    await second.release()
+    assert not await client.exists(second.key)
+    await client.delete(second.fencing_key)
+    await client.aclose()
+    print("PASS: the late write was rejected")
+
 
 if __name__ == "__main__":
     asyncio.run(main())

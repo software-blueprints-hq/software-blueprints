@@ -45,7 +45,7 @@ flowchart TD
 
 Save this interface specification under `proto/order/v1/order_service.proto`:
 
-```protobuf
+```protobuf title="proto/order/v1/order_service.proto"
 syntax = "proto3";
 
 package order.v1;
@@ -99,12 +99,24 @@ message OrderStatusUpdate {
 }
 ```
 
+Generate the Go code from it. The module name must match the start of `go_package`:
+
+```shell
+go mod init github.com/enterprise
+go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.6
+go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.5.1
+protoc --go_out=. --go_opt=module=github.com/enterprise \
+  --go-grpc_out=. --go-grpc_opt=module=github.com/enterprise \
+  proto/order/v1/order_service.proto
+go get google.golang.org/grpc@v1.72.0
+go mod tidy
+```
+
 ---
 
 ## 3. Production Go gRPC Server with Interceptors
 
-```go
-// cmd/server/main.go
+```go title="cmd/server/main.go"
 package main
 
 import (
@@ -200,8 +212,7 @@ func main() {
 
 In distributed call trees, never execute a gRPC request without an explicit deadline. If Service A has a 5-second timeout, all downstream calls to Service B and C must inherit the remaining budget:
 
-```go
-// pkg/client/order_client.go
+```go title="pkg/client/order_client.go"
 package client
 
 import (
@@ -209,8 +220,6 @@ import (
 	"time"
 
 	orderv1 "github.com/enterprise/proto/order/v1"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 )
 
 func CallCreateOrder(ctx context.Context, client orderv1.OrderServiceClient) (*orderv1.CreateOrderResponse, error) {

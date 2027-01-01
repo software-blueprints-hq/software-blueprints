@@ -649,10 +649,10 @@
       ],
       "doc": "docs/backend/grpc-microservices/overview.md",
       "scaffold": {
-        "defaultFilename": "index.ts",
+        "defaultFilename": "main.go",
         "dependencies": []
       },
-      "language": "TypeScript"
+      "language": "Go"
     },
     {
       "id": "backend-go-clean-ddd",
@@ -1327,10 +1327,10 @@
       ],
       "doc": "docs/ai-agents/security-guardrails/overview.md",
       "scaffold": {
-        "defaultFilename": "index.ts",
+        "defaultFilename": "agent_guardrails.py",
         "dependencies": []
       },
-      "language": "TypeScript"
+      "language": "Python"
     },
     {
       "id": "rag-hybrid",
@@ -1360,10 +1360,10 @@
       ],
       "doc": "docs/rag-systems/hybrid-search-reranking/overview.md",
       "scaffold": {
-        "defaultFilename": "index.ts",
+        "defaultFilename": "retrieval_service.py",
         "dependencies": []
       },
-      "language": "TypeScript",
+      "language": "Python",
       "aliases": [
         "hybrid-search"
       ]
@@ -1393,10 +1393,10 @@
       ],
       "doc": "docs/rag-systems/advanced-chunking/overview.md",
       "scaffold": {
-        "defaultFilename": "index.ts",
+        "defaultFilename": "chunkers.py",
         "dependencies": []
       },
-      "language": "TypeScript"
+      "language": "Python"
     },
     {
       "id": "rag-graphrag",
@@ -1423,10 +1423,10 @@
       ],
       "doc": "docs/rag-systems/graphrag-knowledge-graphs/overview.md",
       "scaffold": {
-        "defaultFilename": "index.ts",
+        "defaultFilename": "graph_engine.py",
         "dependencies": []
       },
-      "language": "TypeScript"
+      "language": "Python"
     },
     {
       "id": "rag-corrective",
@@ -1454,10 +1454,10 @@
       ],
       "doc": "docs/rag-systems/corrective-rag/overview.md",
       "scaffold": {
-        "defaultFilename": "index.ts",
+        "defaultFilename": "corrective_rag.py",
         "dependencies": []
       },
-      "language": "TypeScript"
+      "language": "Python"
     },
     {
       "id": "rag-multimodal",
@@ -1485,10 +1485,10 @@
       ],
       "doc": "docs/rag-systems/multimodal-rag/overview.md",
       "scaffold": {
-        "defaultFilename": "index.ts",
+        "defaultFilename": "pdf_ingestion.py",
         "dependencies": []
       },
-      "language": "TypeScript"
+      "language": "Python"
     },
     {
       "id": "ml-vllm",
@@ -1517,10 +1517,10 @@
       ],
       "doc": "docs/ml-deeplearning/vllm-inference-serving/overview.md",
       "scaffold": {
-        "defaultFilename": "index.ts",
+        "defaultFilename": "benchmark_serving.py",
         "dependencies": []
       },
-      "language": "TypeScript",
+      "language": "Python",
       "aliases": [
         "vllm"
       ]
@@ -1552,10 +1552,10 @@
       ],
       "doc": "docs/ml-deeplearning/lora-qlora-finetuning/overview.md",
       "scaffold": {
-        "defaultFilename": "index.ts",
+        "defaultFilename": "train_qlora.py",
         "dependencies": []
       },
-      "language": "TypeScript"
+      "language": "Python"
     },
     {
       "id": "ml-dpo",
@@ -1617,10 +1617,10 @@
       ],
       "doc": "docs/ml-deeplearning/model-quantization/overview.md",
       "scaffold": {
-        "defaultFilename": "index.ts",
+        "defaultFilename": "quantize_awq.py",
         "dependencies": []
       },
-      "language": "TypeScript"
+      "language": "Python"
     },
     {
       "id": "ml-embeddings",
@@ -1646,10 +1646,10 @@
       ],
       "doc": "docs/ml-deeplearning/embedding-finetuning/overview.md",
       "scaffold": {
-        "defaultFilename": "index.ts",
+        "defaultFilename": "train_embedding_mrl.py",
         "dependencies": []
       },
-      "language": "TypeScript"
+      "language": "Python"
     },
     {
       "id": "sys-rate-limiter",
@@ -1719,10 +1719,10 @@
       ],
       "doc": "docs/system-design/idempotent-payment-ledger/overview.md",
       "scaffold": {
-        "defaultFilename": "index.ts",
+        "defaultFilename": "payment_service.py",
         "dependencies": []
       },
-      "language": "TypeScript",
+      "language": "Python",
       "aliases": [
         "ledger"
       ],
@@ -1805,10 +1805,10 @@
       ],
       "doc": "docs/system-design/distributed-caching/overview.md",
       "scaffold": {
-        "defaultFilename": "index.ts",
+        "defaultFilename": "tier_cache.py",
         "dependencies": []
       },
-      "language": "TypeScript",
+      "language": "Python",
       "aliases": [
         "caching"
       ],
@@ -1844,10 +1844,10 @@
       ],
       "doc": "docs/system-design/distributed-locks/overview.md",
       "scaffold": {
-        "defaultFilename": "index.ts",
+        "defaultFilename": "distributed_lock.py",
         "dependencies": []
       },
-      "language": "TypeScript",
+      "language": "Python",
       "aliases": [
         "locks"
       ],

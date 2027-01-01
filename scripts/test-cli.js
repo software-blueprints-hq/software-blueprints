@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const yaml = require('js-yaml');
+const { extractCodeBlocks, findPrimaryBlock, FILE_LANGUAGES } = require('../bin/cli.js');
 const CATALOG_ENTRIES = require('../src/data/catalog.json').entries;
 
 const SUPPORTED_COMMANDS = ['add', 'init', 'list', 'ls', 'info'];
@@ -125,6 +126,14 @@ function validateCatalog(docsDir) {
     }
     if (['blueprint', 'case-study', 'design'].includes(e.kind) && !(e.stack && e.stack.length)) {
       problems.push(`${where}: blueprints need a "stack"`);
+    }
+    // The main file must hold the language its name promises, e.g. not Python saved as index.ts.
+    if (e.scaffold && e.doc && ['blueprint', 'case-study', 'component'].includes(e.kind)) {
+      const ext = path.extname(e.scaffold.defaultFilename);
+      const main = findPrimaryBlock(extractCodeBlocks(fs.readFileSync(path.join(root, e.doc), 'utf8')), e.scaffold.defaultFilename);
+      if (!(FILE_LANGUAGES[ext] || []).includes(main.lang)) {
+        problems.push(`${where}: ${e.scaffold.defaultFilename} would hold "${main.lang || 'plain text'}"`);
+      }
     }
   }
   // Completeness: every blueprint and component doc in docs/ must be in the catalog

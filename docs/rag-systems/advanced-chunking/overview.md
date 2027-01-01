@@ -58,7 +58,7 @@ flowchart TD
 
 Save these production chunking utilities under `src/ingestion/chunkers.py`.
 
-```python
+````python title="src/ingestion/chunkers.py"
 """
 Advanced Document Chunking Engines
 Framework: Pure Python 3.11 + Pydantic v2 + NumPy
@@ -254,14 +254,13 @@ class StructureAwareChunker:
                     final_chunks.append(accumulator)
 
         return final_chunks
-```
+````
 
 ---
 
 ## 4. Ingestion Pipeline Integration
 
-```python
-# scripts/ingest_documents.py
+```python title="scripts/ingest_documents.py"
 import asyncio
 from src.ingestion.chunkers import HierarchicalChunker, StructureAwareChunker
 

@@ -109,14 +109,15 @@ function safeRelativePath(title) {
 
 function extractCodeBlocks(markdownContent) {
   // Fence info string: ```lang title="file.ext" (the title is optional and names the scaffolded file)
-  const codeBlockRegex = /```([a-zA-Z0-9_\-]+)?([^\n]*)\n([\s\S]*?)```/g;
+  // A fence closes with as many backticks as it opened with, so ```` can hold code that contains ```.
+  const codeBlockRegex = /(`{3,})([a-zA-Z0-9_\-]+)?([^\n]*)\n([\s\S]*?)\1/g;
   const blocks = [];
   let match;
   while ((match = codeBlockRegex.exec(markdownContent)) !== null) {
-    const lang = (match[1] || '').trim().toLowerCase();
-    const titleMatch = (match[2] || '').match(/title="([^"]+)"/);
+    const lang = (match[2] || '').trim().toLowerCase();
+    const titleMatch = (match[3] || '').match(/title="([^"]+)"/);
     const title = titleMatch ? safeRelativePath(titleMatch[1]) : null;
-    const code = match[3].trim();
+    const code = match[4].trim();
     if (lang !== 'mermaid' && (code.length > 50 || title)) { // short untitled blocks are snippets; titled ones are files
       blocks.push({ lang, code, title });
     }
@@ -124,15 +125,18 @@ function extractCodeBlocks(markdownContent) {
   return blocks;
 }
 
+const FILE_LANGUAGES = {
+  '.tsx': ['tsx', 'jsx', 'typescript', 'ts'],
+  '.ts': ['typescript', 'ts'],
+  '.go': ['go', 'golang'],
+  '.py': ['python', 'py'],
+  '.java': ['java'],
+  '.rs': ['rust'],
+};
+
 /** The code block that is the main file: the first matching the file's extension, else the first non-config block. */
 function findPrimaryBlock(codeBlocks, filename) {
-  const langs = {
-    '.tsx': ['tsx', 'typescript', 'ts'],
-    '.ts': ['tsx', 'typescript', 'ts'],
-    '.go': ['go', 'golang'],
-    '.py': ['python', 'py'],
-    '.java': ['java'],
-  }[path.extname(filename)] || [];
+  const langs = FILE_LANGUAGES[path.extname(filename)] || [];
   return codeBlocks.find((b) => langs.includes(b.lang))
     || codeBlocks.find((b) => !['sql', 'yaml', 'yml'].includes(b.lang))
     || codeBlocks[0];
@@ -285,11 +289,11 @@ function addBlueprint(blueprintId, { root = process.cwd(), quiet = false } = {})
       const k6Block = codeBlocks.find(
         (b) => (b.lang === 'javascript' || b.lang === 'js') && b.code.includes('k6')
       );
-      // Prefer a Python verification suite; fall back to a shell script that is not the CLI usage snippet.
+      // Prefer a Python verification suite; fall back to a shell script. Without a #! line, a block is commands to read, not a test.
       const chaosBlock =
         codeBlocks.find((b) => !b.title && b.lang === 'python' && b !== primaryBlock && /chaos/i.test(b.code)) ||
         codeBlocks.find(
-          (b) => !b.title && (b.lang === 'bash' || b.lang === 'sh') && !b.code.includes('software-blueprints')
+          (b) => !b.title && (b.lang === 'bash' || b.lang === 'sh') && b.code.startsWith('#!')
         );
 
       let chaosFile = null;
@@ -429,4 +433,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { addBlueprint, projectFiles, extractCodeBlocks, BLUEPRINT_MAP, ALIASES, CATALOG };
+module.exports = { addBlueprint, projectFiles, extractCodeBlocks, findPrimaryBlock, FILE_LANGUAGES, BLUEPRINT_MAP, ALIASES, CATALOG };

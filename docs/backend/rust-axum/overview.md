@@ -49,7 +49,7 @@ flowchart TD
 
 Save this `Cargo.toml` with aggressive link-time optimization (LTO) to strip binary bloat and maximize inlining:
 
-```toml
+```toml title="Cargo.toml"
 [package]
 name = "enterprise-rust-service"
 version = "0.1.0"
@@ -60,7 +60,7 @@ axum = { version = "0.7", features = ["macros"] }
 tokio = { version = "1.38", features = ["full"] }
 tower = { version = "0.4", features = ["timeout", "limit"] }
 tower-http = { version = "0.5", features = ["trace", "cors", "compression-gzip"] }
-sqlx = { version = "0.7", features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "chrono", "json"] }
+sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "chrono", "json"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 uuid = { version = "1.8", features = ["v4", "serde"] }
@@ -84,20 +84,19 @@ strip = true            # Strips symbols from release binary
 
 Save this entry point under `src/main.rs`:
 
-```rust
+```rust title="src/main.rs"
+mod orders;
+
 use axum::{
-    extract::{Path, State},
     http::StatusCode,
-    response::{IntoResponse, Response},
     routing::{get, post},
-    Json, Router,
+    Router,
 };
-use serde::{Deserialize, Serialize};
+use orders::{create_order, get_order_by_id};
 use sqlx::postgres::PgPoolOptions;
 use sqlx::PgPool;
 use std::{net::SocketAddr, sync::Arc, time::Duration};
 use tower_http::trace::TraceLayer;
-use uuid::Uuid;
 
 // Configure jemalloc as global memory allocator
 #[global_allocator]
@@ -160,8 +159,18 @@ async fn shutdown_signal() {
 
 ## 4. Typed Handler with Error Safety
 
-```rust
-// src/handlers/orders.rs
+The queries are checked against a real database while compiling. Create this table and set `DATABASE_URL` before you run `cargo build`:
+
+```sql
+CREATE TABLE IF NOT EXISTS orders (
+    id UUID PRIMARY KEY,
+    customer_id UUID NOT NULL,
+    total_amount_cents BIGINT NOT NULL CHECK (total_amount_cents >= 0),
+    status TEXT NOT NULL
+);
+```
+
+```rust title="src/orders.rs"
 use axum::{
     extract::{Path, State},
     http::StatusCode,

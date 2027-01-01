@@ -72,7 +72,7 @@ flowchart TD
 
 Save this production security suite under `src/security/agent_guardrails.py`.
 
-```python
+```python title="src/security/agent_guardrails.py"
 """
 Agent Security & Guardrails Middleware
 Framework: Pure Python 3.11 + Pydantic v2 + Regex
@@ -245,8 +245,7 @@ class SecureAgentPipeline:
 
 ## 4. Usage Example & Defense Verification
 
-```python
-# tests/test_security_pipeline.py
+```python title="tests/test_security_pipeline.py"
 import pytest
 from src.security.agent_guardrails import (
     SecureAgentPipeline,

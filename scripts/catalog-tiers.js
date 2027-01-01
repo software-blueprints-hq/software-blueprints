@@ -21,9 +21,9 @@ const DOCS = path.resolve(__dirname, '..', 'docs');
 
 function fences(text) {
   const out = [];
-  const re = /```([a-zA-Z0-9_-]+)?[^\n]*\n([\s\S]*?)```/g;
+  const re = /(`{3,})([a-zA-Z0-9_-]+)?[^\n]*\n([\s\S]*?)\1/g;
   let m;
-  while ((m = re.exec(text)) !== null) out.push({ lang: (m[1] || '').toLowerCase(), code: m[2] });
+  while ((m = re.exec(text)) !== null) out.push({ lang: (m[2] || '').toLowerCase(), code: m[3] });
   return out;
 }
 

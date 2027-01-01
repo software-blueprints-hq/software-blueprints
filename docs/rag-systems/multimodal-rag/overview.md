@@ -71,7 +71,7 @@ flowchart TD
 
 Save this multi-modal document processor under `src/multimodal/pdf_ingestion.py`.
 
-```python
+```python title="src/multimodal/pdf_ingestion.py"
 """
 Multi-Modal PDF Page Ingestion Pipeline
 Framework: Pure Python 3.11 + Pydantic v2 + Async

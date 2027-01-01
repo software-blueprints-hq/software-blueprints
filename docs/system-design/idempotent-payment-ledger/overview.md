@@ -193,7 +193,7 @@ FOR EACH ROW EXECUTE FUNCTION prevent_ledger_mutation();
 
 Save this production financial engine under `src/ledger/payment_service.py`:
 
-```python
+```python title="src/ledger/payment_service.py"
 """
 Production Double-Entry Idempotent Payment Service
 Runtime: Python 3.12 + psycopg3 (Connection Pooling & Dictionary Rows)

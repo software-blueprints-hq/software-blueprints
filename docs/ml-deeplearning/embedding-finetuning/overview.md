@@ -64,7 +64,7 @@ Standard embeddings require storing the entire dense vector (e.g., 768 or 1536 f
 
 Save this complete training script under `training/train_embedding_mrl.py`.
 
-```python
+```python title="training/train_embedding_mrl.py"
 """
 Matryoshka Embedding Fine-Tuning Pipeline with Hard Negatives
 Framework: SentenceTransformers v3 + PyTorch
@@ -173,7 +173,7 @@ if __name__ == "__main__":
 
 To prevent embedding models from learning trivial shortcuts, mine hard negatives using BM25:
 
-```python
+```python title="scripts/mine_hard_negatives.py"
 """
 BM25 Hard Negative Miner
 File: scripts/mine_hard_negatives.py

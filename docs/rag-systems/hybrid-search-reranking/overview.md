@@ -153,7 +153,7 @@ $$;
 
 Bi-encoder dense models compute representations independently, which is fast for initial candidate retrieval. However, a **Cross-Encoder model** accepts `(query, document_chunk)` pairs simultaneously into full cross-attention layers, computing genuine semantic relevance with high accuracy.
 
-```python
+```python title="backend/retrieval_service.py"
 """
 Hybrid Retrieval and Cross-Encoder Reranking Service
 File: backend/retrieval_service.py

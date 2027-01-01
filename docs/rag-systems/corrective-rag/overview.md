@@ -67,7 +67,7 @@ flowchart TD
 
 Save this state machine under `src/rag/corrective_rag.py`.
 
-```python
+```python title="src/rag/corrective_rag.py"
 """
 Corrective RAG (CRAG) Production State Machine
 Framework: Pure Python 3.11 + Pydantic v2 + Async
