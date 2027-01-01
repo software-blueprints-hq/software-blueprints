@@ -1,0 +1,141 @@
+---
+# Generated from templates/java-dockerfile/ by scripts/build-catalog.js. Edit the template, not this page.
+title: "Java Dockerfile for Spring Boot"
+description: "A multi-stage Dockerfile for a Spring Boot service built with Maven: layers that rebuild quickly, sensible memory use, no admin rights, a health check and a clean stop."
+custom_edit_url: https://github.com/software-blueprints-hq/software-blueprints/tree/main/templates/java-dockerfile
+---
+
+import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
+
+# Java Dockerfile for Spring Boot
+
+A multi-stage Dockerfile for a Spring Boot service built with Maven: layers that rebuild quickly, sensible memory use, no admin rights, a health check and a clean stop.
+
+<BlueprintVerificationBadge blueprintId="java-dockerfile" />
+
+## Add it to your project
+
+From your project folder, with this repository [cloned next to it](/docs/getting-started#2-copy-it-into-your-project):
+
+```bash
+node ../software-blueprints/bin/cli.js add java-dockerfile --dry-run
+node ../software-blueprints/bin/cli.js add java-dockerfile
+```
+
+The first command only shows what would change. The second writes the files, and asks before replacing any you already have.
+
+## When to use it
+
+Use it for a Spring Boot web service that is built with Maven.
+
+Don't use it as it is for Gradle, for Java without Spring Boot, or for a project with several Maven modules. Their build steps are different.
+
+## What your project needs
+
+- A `pom.xml` at the top of the repository, with the `spring-boot-maven-plugin` that Spring's own starter adds.
+- Spring Boot 3.3 or newer. Older versions can't split the jar this way.
+- The health page, which comes from Actuator:
+
+```xml
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-actuator</artifactId>
+</dependency>
+```
+
+## What to change
+
+- **Java version:** change both `25`s, and keep `java.version` in your `pom.xml` at that version or lower.
+- **Port:** if you set `server.port`, change `8080` in `EXPOSE` and in the health check.
+- **Memory:** 75% for the heap leaves the rest for threads and libraries. Lower it if the container is stopped for using too much memory.
+- **Kubernetes:** it ignores `HEALTHCHECK`, so set its own probes. See [Health Checks & Graceful Shutdown](/docs/devops/graceful-shutdown/overview).
+
+## Build and run it
+
+```bash
+docker build -t my-app .
+docker run --rm -p 8080:8080 --memory 512m my-app
+```
+
+Always set a memory limit. Java sizes its heap from it, and without one it uses the memory of the whole server.
+
+The image build skips the tests, because they belong in CI, where a database can run next to them.
+
+## When it stops
+
+From Spring Boot 3.4, `docker stop` finishes open requests first. On 3.3, set `server.shutdown=graceful`. Spring waits up to 30 seconds, but Docker kills the container after 10. If you have slow requests, use `docker stop -t 35`.
+
+Exit code 143 is normal: it means that Java stopped because it was asked to.
+
+## Files
+
+### `Dockerfile`
+
+Builds the jar in one stage and copies its layers into a smaller image.
+
+```docker title="Dockerfile"
+# Build stage: Maven and the full JDK
+FROM maven:3.10.3-eclipse-temurin-25-noble AS build
+WORKDIR /src
+COPY . .
+# The cache mount keeps downloaded libraries between builds
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -DskipTests package
+# Split the jar, so an image with new code shares its library layers with the last one
+RUN mv target/*.jar app.jar \
+  && java -Djarmode=tools -jar app.jar extract --layers --destination /layers
+
+# Final image: only the Java runtime and your app
+FROM eclipse-temurin:25-jre-noble
+WORKDIR /app
+COPY --from=build /layers/dependencies/ ./
+COPY --from=build /layers/spring-boot-loader/ ./
+COPY --from=build /layers/snapshot-dependencies/ ./
+COPY --from=build /layers/application/ ./
+
+# The image's own ubuntu user, which can't change the files above.
+# As a number, because Kubernetes can't tell from a name that it isn't root.
+USER 1000:1000
+EXPOSE 8080
+
+# There is no curl in this image, so bash asks for the health page itself
+HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --start-interval=1s \
+  CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200'"]
+
+# By default, Java uses only a quarter of the container's memory for the heap.
+# When memory runs out, stop, so that the container is restarted.
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-XX:+ExitOnOutOfMemoryError", "-jar", "app.jar"]
+```
+
+### `.dockerignore`
+
+Keeps secrets, Git history and local builds out of the image.
+
+```gitignore title=".dockerignore"
+# Unlike .gitignore, a plain name here matches only at the top of the build folder.
+# **/ makes it match at any depth.
+
+# Built inside the image, so never copied from your machine
+**/target
+
+# Secrets must not end up in an image layer
+**/.env
+**/.env.*
+!**/.env.example
+
+# Not needed to build the app
+.git
+.github
+.idea
+.vscode
+**/*.iml
+**/.DS_Store
+**/*.log
+Dockerfile*
+.dockerignore
+compose*.y*ml
+docker-compose*.y*ml
+```
+
+## Source and testing
+
+The [test](https://github.com/software-blueprints-hq/software-blueprints/blob/main/templates/java-dockerfile/test/test.js) runs on every push, in a folder the command above has installed into. Last reviewed on 2027-01-01. Licence: MIT.

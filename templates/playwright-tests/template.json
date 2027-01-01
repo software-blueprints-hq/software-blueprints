@@ -1,0 +1,21 @@
+{
+  "title": "Browser Tests with Playwright",
+  "shortTitle": "Browser Tests",
+  "summary": "End-to-end tests in a real browser: a config that starts your app, a first test that works for most sites, and a workflow that keeps a recording of every failure.",
+  "language": "TypeScript",
+  "tags": ["playwright", "e2e", "end-to-end", "browser", "testing", "smoke-test", "github-actions", "typescript", "node"],
+  "stack": ["Playwright 1.66", "Node.js", "GitHub Actions"],
+  "aliases": ["playwright", "e2e", "browser-tests"],
+  "license": "MIT",
+  "reviewed": "2027-01-01",
+  "files": [
+    { "source": "playwright.config.ts", "target": "playwright.config.ts", "lang": "ts", "about": "Starts your app, chooses the browser and records failures." },
+    { "source": "e2e/home.e2e.ts", "target": "e2e/home.e2e.ts", "lang": "ts", "about": "Opens the home page and fails on a broken page or a script error." },
+    { "source": "github/workflows/browser-tests.yml", "target": ".github/workflows/browser-tests.yml", "lang": "yaml", "about": "Runs the tests on every pull request, and keeps the report when they fail." }
+  ],
+  "verification": {
+    "runtime": "actionlint, Node.js 26, Chromium",
+    "docker": "None to run",
+    "testSuite": "Runs the workflow's commands on a small app, then checks that a broken page, a script error and a forgotten test.only fail"
+  }
+}

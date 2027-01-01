@@ -1,0 +1,28 @@
+# Build output, only at the top of the repository
+/bin/
+/dist/
+*.exe
+
+# Test output: compiled tests, coverage and profiles
+*.test
+coverage.out
+*.prof
+
+# A workspace is usually one person's local setup. Remove these lines if your team shares it.
+go.work
+go.work.sum
+
+# Environment files hold secrets. Commit .env.example with empty values instead.
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Editor and system files. Shared VS Code settings are kept.
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json

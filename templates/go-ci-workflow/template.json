@@ -1,0 +1,21 @@
+{
+  "title": "GitHub CI for Go",
+  "shortTitle": "GitHub CI for Go",
+  "summary": "A small GitHub Actions workflow that checks modules, lints, checks formatting and tests a Go project on every pull request, plus weekly dependency updates.",
+  "language": "YAML",
+  "tags": ["github-actions", "ci", "workflow", "lint", "test", "race-detector", "cache", "dependabot", "go", "golang", "golangci-lint"],
+  "stack": ["GitHub Actions", "Dependabot", "Go", "golangci-lint 2"],
+  "aliases": ["github-actions-go", "go-ci", "golangci-lint"],
+  "license": "MIT",
+  "reviewed": "2027-01-01",
+  "files": [
+    { "source": "github/workflows/ci.yml", "target": ".github/workflows/ci.yml", "lang": "yaml", "about": "Runs on every pull request and every push to `main`." },
+    { "source": "golangci.yml", "target": ".golangci.yml", "lang": "yaml", "about": "Chooses the linters, and adds the formatting check." },
+    { "source": "github/dependabot.yml", "target": ".github/dependabot.yml", "lang": "yaml", "about": "Opens weekly pull requests that update Go modules and the pinned actions." }
+  ],
+  "verification": {
+    "runtime": "actionlint, golangci-lint 2.16, Go 1.27",
+    "docker": "None to run",
+    "testSuite": "actionlint checks the workflow, and its commands run on projects that should pass and fail"
+  }
+}

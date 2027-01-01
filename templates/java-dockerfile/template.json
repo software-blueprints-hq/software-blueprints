@@ -1,0 +1,20 @@
+{
+  "title": "Java Dockerfile for Spring Boot",
+  "shortTitle": "Java Dockerfile",
+  "summary": "A multi-stage Dockerfile for a Spring Boot service built with Maven: layers that rebuild quickly, sensible memory use, no admin rights, a health check and a clean stop.",
+  "language": "Java",
+  "tags": ["dockerfile", "docker", "container", "multi-stage", "non-root", "healthcheck", "java", "spring-boot", "maven", "jvm"],
+  "stack": ["Java 25", "Spring Boot", "Maven", "Docker"],
+  "aliases": ["docker-java", "spring-boot-dockerfile"],
+  "license": "MIT",
+  "reviewed": "2027-01-01",
+  "files": [
+    { "source": "Dockerfile", "target": "Dockerfile", "lang": "docker", "about": "Builds the jar in one stage and copies its layers into a smaller image." },
+    { "source": "dockerignore", "target": ".dockerignore", "lang": "gitignore", "about": "Keeps secrets, Git history and local builds out of the image." }
+  ],
+  "verification": {
+    "runtime": "Docker BuildKit, Java 25, Spring Boot 4.2",
+    "docker": "One container",
+    "testSuite": "Builds a small Spring Boot app, starts it, and checks its health, memory, user, layers and clean stop"
+  }
+}

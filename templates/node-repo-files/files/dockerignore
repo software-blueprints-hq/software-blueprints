@@ -6,6 +6,8 @@
 dist
 build
 coverage
+playwright-report
+test-results
 
 # Secrets must not end up in an image layer
 **/.env

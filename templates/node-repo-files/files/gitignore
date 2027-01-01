@@ -5,6 +5,8 @@ node_modules/
 /dist/
 /build/
 /coverage/
+/playwright-report/
+/test-results/
 *.tsbuildinfo
 
 # Environment files hold secrets. Commit .env.example with empty values instead.

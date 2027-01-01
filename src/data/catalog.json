@@ -3093,6 +3093,84 @@
       }
     },
     {
+      "id": "github-issue-forms",
+      "kind": "template",
+      "title": "GitHub Issue Forms and Code Owners",
+      "shortTitle": "GitHub Issue Forms",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/github-issue-forms",
+      "summary": "Bug report and feature request forms that ask for what you need, a private way to report security problems, and a CODEOWNERS file that picks reviewers.",
+      "tags": [
+        "github",
+        "issue-template",
+        "issue-forms",
+        "bug-report",
+        "feature-request",
+        "codeowners",
+        "code-review",
+        "new-project"
+      ],
+      "stack": [
+        "GitHub"
+      ],
+      "doc": "docs/templates/github-issue-forms.mdx",
+      "language": "YAML",
+      "aliases": [
+        "issue-template",
+        "codeowners",
+        "bug-report"
+      ],
+      "verification": {
+        "runtime": "Node.js",
+        "docker": "None to run",
+        "testSuite": "Checks the forms and CODEOWNERS against GitHub's documented rules. They are not opened on GitHub",
+        "ciSuite": true
+      }
+    },
+    {
+      "id": "go-ci-workflow",
+      "kind": "template",
+      "title": "GitHub CI for Go",
+      "shortTitle": "GitHub CI for Go",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/go-ci-workflow",
+      "summary": "A small GitHub Actions workflow that checks modules, lints, checks formatting and tests a Go project on every pull request, plus weekly dependency updates.",
+      "tags": [
+        "github-actions",
+        "ci",
+        "workflow",
+        "lint",
+        "test",
+        "race-detector",
+        "cache",
+        "dependabot",
+        "go",
+        "golang",
+        "golangci-lint"
+      ],
+      "stack": [
+        "GitHub Actions",
+        "Dependabot",
+        "Go",
+        "golangci-lint 2"
+      ],
+      "doc": "docs/templates/go-ci-workflow.mdx",
+      "language": "YAML",
+      "aliases": [
+        "github-actions-go",
+        "go-ci",
+        "golangci-lint"
+      ],
+      "verification": {
+        "runtime": "actionlint, golangci-lint 2.16, Go 1.27",
+        "docker": "None to run",
+        "testSuite": "actionlint checks the workflow, and its commands run on projects that should pass and fail",
+        "ciSuite": true
+      }
+    },
+    {
       "id": "go-dockerfile",
       "kind": "template",
       "title": "Go Dockerfile",
@@ -3128,6 +3206,85 @@
         "runtime": "Docker BuildKit, Go 1.27",
         "docker": "One container",
         "testSuite": "Builds the server on this page, starts it, and checks its health, user, contents and clean stop",
+        "ciSuite": true
+      }
+    },
+    {
+      "id": "go-repo-files",
+      "kind": "template",
+      "title": "Go Repository Files",
+      "shortTitle": "Go Repository Files",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/go-repo-files",
+      "summary": "The files a Go repository needs on day one: .gitignore, .dockerignore, .gitattributes, .editorconfig and a pull request template.",
+      "tags": [
+        "gitignore",
+        "dockerignore",
+        "gitattributes",
+        "editorconfig",
+        "pull-request-template",
+        "git",
+        "go",
+        "golang",
+        "new-project"
+      ],
+      "stack": [
+        "Git",
+        "Docker",
+        "EditorConfig",
+        "GitHub"
+      ],
+      "doc": "docs/templates/go-repo-files.mdx",
+      "language": "Go",
+      "aliases": [
+        "go-gitignore",
+        "golang-gitignore"
+      ],
+      "verification": {
+        "runtime": "Git, Docker BuildKit",
+        "docker": "None to run",
+        "testSuite": "Real git and docker build commands check what is ignored, included and converted",
+        "ciSuite": true
+      }
+    },
+    {
+      "id": "java-dockerfile",
+      "kind": "template",
+      "title": "Java Dockerfile for Spring Boot",
+      "shortTitle": "Java Dockerfile",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/java-dockerfile",
+      "summary": "A multi-stage Dockerfile for a Spring Boot service built with Maven: layers that rebuild quickly, sensible memory use, no admin rights, a health check and a clean stop.",
+      "tags": [
+        "dockerfile",
+        "docker",
+        "container",
+        "multi-stage",
+        "non-root",
+        "healthcheck",
+        "java",
+        "spring-boot",
+        "maven",
+        "jvm"
+      ],
+      "stack": [
+        "Java 25",
+        "Spring Boot",
+        "Maven",
+        "Docker"
+      ],
+      "doc": "docs/templates/java-dockerfile.mdx",
+      "language": "Java",
+      "aliases": [
+        "docker-java",
+        "spring-boot-dockerfile"
+      ],
+      "verification": {
+        "runtime": "Docker BuildKit, Java 25, Spring Boot 4.2",
+        "docker": "One container",
+        "testSuite": "Builds a small Spring Boot app, starts it, and checks its health, memory, user, layers and clean stop",
         "ciSuite": true
       }
     },
@@ -3248,6 +3405,45 @@
         "runtime": "Git, Docker BuildKit",
         "docker": "None to run",
         "testSuite": "Real git and docker build commands check what is ignored, included and converted",
+        "ciSuite": true
+      }
+    },
+    {
+      "id": "playwright-tests",
+      "kind": "template",
+      "title": "Browser Tests with Playwright",
+      "shortTitle": "Browser Tests",
+      "area": "templates",
+      "pillar": "Everyday Templates",
+      "url": "/docs/templates/playwright-tests",
+      "summary": "End-to-end tests in a real browser: a config that starts your app, a first test that works for most sites, and a workflow that keeps a recording of every failure.",
+      "tags": [
+        "playwright",
+        "e2e",
+        "end-to-end",
+        "browser",
+        "testing",
+        "smoke-test",
+        "github-actions",
+        "typescript",
+        "node"
+      ],
+      "stack": [
+        "Playwright 1.66",
+        "Node.js",
+        "GitHub Actions"
+      ],
+      "doc": "docs/templates/playwright-tests.mdx",
+      "language": "TypeScript",
+      "aliases": [
+        "playwright",
+        "e2e",
+        "browser-tests"
+      ],
+      "verification": {
+        "runtime": "actionlint, Node.js 26, Chromium",
+        "docker": "None to run",
+        "testSuite": "Runs the workflow's commands on a small app, then checks that a broken page, a script error and a forgotten test.only fail",
         "ciSuite": true
       }
     },

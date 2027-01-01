@@ -1,0 +1,173 @@
+---
+# Generated from templates/github-issue-forms/ by scripts/build-catalog.js. Edit the template, not this page.
+title: "GitHub Issue Forms and Code Owners"
+description: "Bug report and feature request forms that ask for what you need, a private way to report security problems, and a CODEOWNERS file that picks reviewers."
+custom_edit_url: https://github.com/software-blueprints-hq/software-blueprints/tree/main/templates/github-issue-forms
+---
+
+import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
+
+# GitHub Issue Forms and Code Owners
+
+Bug report and feature request forms that ask for what you need, a private way to report security problems, and a CODEOWNERS file that picks reviewers.
+
+<BlueprintVerificationBadge blueprintId="github-issue-forms" />
+
+## Add it to your project
+
+From your project folder, with this repository [cloned next to it](/docs/getting-started#2-copy-it-into-your-project):
+
+```bash
+node ../software-blueprints/bin/cli.js add github-issue-forms --dry-run
+node ../software-blueprints/bin/cli.js add github-issue-forms
+```
+
+The first command only shows what would change. The second writes the files, and asks before replacing any you already have.
+
+## When to use it
+
+Use it when bug reports arrive without the version or the steps, or when nobody knows who should review a change.
+
+## What to change
+
+- **`config.yml`:** replace `OWNER/REPO`. Then open your repository's security settings and turn on **Private vulnerability reporting**. Without it, the link doesn't work.
+- **`CODEOWNERS`:** replace every `@your-org` name with a real team, or with a person such as `@octocat`. A personal account has no teams, so use people there.
+- **Questions:** ask only for what you need to start work. Every extra required field means fewer reports.
+
+The `bug` and `enhancement` labels exist in every new repository. If you renamed them, change the forms too. GitHub leaves out a label that doesn't exist.
+
+## Check that it works
+
+The files take effect once they are on the default branch.
+
+- **Forms:** open **Issues → New issue**. If a form is missing, open its file on GitHub, which shows what is wrong with it.
+- **Owners:** open `CODEOWNERS` on GitHub. It marks lines with unknown owners.
+
+## Require a review from the owners
+
+`CODEOWNERS` only asks for a review. To block a merge without one, open **Settings → Rules → Rulesets**, add a rule for `main`, and turn on **Require review from Code Owners**.
+
+## Goes well with
+
+The pull request template is part of the repository files for [Node.js](/docs/templates/node-repo-files), [Python](/docs/templates/python-repo-files) and [Go](/docs/templates/go-repo-files).
+
+## Files
+
+### `.github/ISSUE_TEMPLATE/bug_report.yml`
+
+Asks for the steps, the version and the logs.
+
+```yaml title=".github/ISSUE_TEMPLATE/bug_report.yml"
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include the full error message, if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The shortest list of steps that shows the problem.
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See the error
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: 1.4.2, or a commit
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: Windows 11, Chrome 140
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Remove passwords, keys and personal data first.
+      # Shown as code, so no backticks are needed
+      render: text
+```
+
+### `.github/ISSUE_TEMPLATE/feature_request.yml`
+
+Asks for the problem before the solution.
+
+```yaml title=".github/ISSUE_TEMPLATE/feature_request.yml"
+name: Feature request
+description: Suggest something new or a change
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe what you are trying to do and what gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today instead?
+```
+
+### `.github/ISSUE_TEMPLATE/config.yml`
+
+Turns off blank issues and sends security reports to a private page.
+
+```yaml title=".github/ISSUE_TEMPLATE/config.yml"
+# Everyone picks a form, so reports arrive complete
+blank_issues_enabled: false
+contact_links:
+  # Change OWNER/REPO, and turn on private vulnerability reporting in the repository settings
+  - name: Report a security problem
+    url: https://github.com/OWNER/REPO/security/advisories/new
+    about: Please report it privately, not in a public issue.
+```
+
+### `.github/CODEOWNERS`
+
+Chooses who is asked to review which files.
+
+```text title=".github/CODEOWNERS"
+# GitHub asks these people to review pull requests that change their files.
+# The last matching line wins, so put general rules first.
+# Change every @your-org name: GitHub skips a line whose owner doesn't exist or can't write to the repository.
+
+# Everything that no later line covers
+* @your-org/developers
+
+# A folder at the top of the repository, and all it contains
+/docs/ @your-org/docs
+
+# Changes here can affect secrets, releases and who must review
+/.github/ @your-org/platform
+```
+
+## Source and testing
+
+The [test](https://github.com/software-blueprints-hq/software-blueprints/blob/main/templates/github-issue-forms/test/test.js) runs on every push, in a folder the command above has installed into. Last reviewed on 2027-01-01. Licence: MIT.

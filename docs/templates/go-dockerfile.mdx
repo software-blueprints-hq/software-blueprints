@@ -155,6 +155,11 @@ dist
 **/*.exe
 **/*.test
 **/coverage.out
+**/*.prof
+
+# A local workspace points at folders that are not in the image.
+# Remove this line if your team shares one.
+**/go.work*
 
 # Secrets must not end up in an image layer
 **/.env

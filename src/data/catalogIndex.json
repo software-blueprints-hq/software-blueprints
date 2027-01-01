@@ -1028,12 +1028,46 @@
     "command": "npx software-blueprints add git-hooks"
   },
   "git-recipes": {},
+  "github-issue-forms": {
+    "files": [
+      ".github/CODEOWNERS",
+      ".github/ISSUE_TEMPLATE/bug_report.yml",
+      ".github/ISSUE_TEMPLATE/config.yml",
+      ".github/ISSUE_TEMPLATE/feature_request.yml"
+    ],
+    "command": "npx software-blueprints add github-issue-forms"
+  },
+  "go-ci-workflow": {
+    "files": [
+      ".github/dependabot.yml",
+      ".github/workflows/ci.yml",
+      ".golangci.yml"
+    ],
+    "command": "npx software-blueprints add go-ci-workflow"
+  },
   "go-dockerfile": {
     "files": [
       ".dockerignore",
       "Dockerfile"
     ],
     "command": "npx software-blueprints add go-dockerfile"
+  },
+  "go-repo-files": {
+    "files": [
+      ".dockerignore",
+      ".editorconfig",
+      ".gitattributes",
+      ".github/pull_request_template.md",
+      ".gitignore"
+    ],
+    "command": "npx software-blueprints add go-repo-files"
+  },
+  "java-dockerfile": {
+    "files": [
+      ".dockerignore",
+      "Dockerfile"
+    ],
+    "command": "npx software-blueprints add java-dockerfile"
   },
   "node-ci-workflow": {
     "files": [
@@ -1058,6 +1092,14 @@
       ".gitignore"
     ],
     "command": "npx software-blueprints add node-repo-files"
+  },
+  "playwright-tests": {
+    "files": [
+      ".github/workflows/browser-tests.yml",
+      "e2e/home.e2e.ts",
+      "playwright.config.ts"
+    ],
+    "command": "npx software-blueprints add playwright-tests"
   },
   "postgres-recipes": {},
   "python-ci-workflow": {

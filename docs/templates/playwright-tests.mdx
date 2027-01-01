@@ -1,0 +1,198 @@
+---
+# Generated from templates/playwright-tests/ by scripts/build-catalog.js. Edit the template, not this page.
+title: "Browser Tests with Playwright"
+description: "End-to-end tests in a real browser: a config that starts your app, a first test that works for most sites, and a workflow that keeps a recording of every failure."
+custom_edit_url: https://github.com/software-blueprints-hq/software-blueprints/tree/main/templates/playwright-tests
+---
+
+import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
+
+# Browser Tests with Playwright
+
+End-to-end tests in a real browser: a config that starts your app, a first test that works for most sites, and a workflow that keeps a recording of every failure.
+
+<BlueprintVerificationBadge blueprintId="playwright-tests" />
+
+## Add it to your project
+
+From your project folder, with this repository [cloned next to it](/docs/getting-started#2-copy-it-into-your-project):
+
+```bash
+node ../software-blueprints/bin/cli.js add playwright-tests --dry-run
+node ../software-blueprints/bin/cli.js add playwright-tests
+```
+
+The first command only shows what would change. The second writes the files, and asks before replacing any you already have.
+
+## When to use it
+
+Use it to check a web app the way a visitor uses it: in a real browser, with the real pages. It works with any framework.
+
+Keep these tests for the few paths that must never break, such as signing in or paying. Test the details with faster unit tests.
+
+## Set it up
+
+```bash
+npm install --save-dev @playwright/test@1.66
+npx playwright install chromium
+npm pkg set scripts.e2e="playwright test"
+```
+
+Add the two folders it writes to your `.gitignore`. [Node.js Repository Files](/docs/templates/node-repo-files) already lists them.
+
+```text
+/playwright-report/
+/test-results/
+```
+
+## What to change
+
+- **Start command and address:** the config runs `npm start` and expects the app on port 3000. Change both to fit your app.
+- **First test:** it expects a title and a main heading (`h1`) on the home page. Change it if yours has none.
+- **More browsers:** add `devices['Desktop Firefox']` or `devices['iPhone 15']` to `projects`, and install `firefox` or `webkit` here and in the workflow.
+
+## Write a test
+
+Find things the way a person does, by their label or visible text. Those tests keep working when the HTML changes.
+
+```ts
+import { expect, test } from '@playwright/test';
+
+test('a visitor can sign in', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill('ada@example.com');
+  await page.getByLabel('Password').fill('correct horse');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+
+  await expect(page.getByText('Welcome, Ada')).toBeVisible();
+});
+```
+
+Save it as `e2e/sign-in.e2e.ts`. Don't add fixed waits. `await expect(...)` already retries for up to 5 seconds.
+
+## Use it every day
+
+```text
+npm run e2e                     run everything
+npm run e2e -- --ui             watch the tests run, and step through them
+npm run e2e -- -g "sign in"     run the tests with this name
+npx playwright codegen localhost:3000    click through the app and get the code
+npx playwright show-report      open the last report, with a recording of each failure
+```
+
+## With TypeScript Project Setup
+
+ESLint reports files that `tsconfig.json` doesn't include. In [TypeScript Project Setup](/docs/templates/typescript-config), change that line to:
+
+```json
+"include": ["src", "e2e", "playwright.config.ts"]
+```
+
+## Files
+
+### `playwright.config.ts`
+
+Starts your app, chooses the browser and records failures.
+
+```ts title="playwright.config.ts"
+import { defineConfig, devices } from '@playwright/test';
+
+const url = 'http://localhost:3000';
+const ci = Boolean(process.env.CI);
+
+export default defineConfig({
+  testDir: 'e2e',
+  // A name of their own, so Vitest and Jest don't pick these files up
+  testMatch: '**/*.e2e.ts',
+  fullyParallel: true,
+  // In CI, fail if someone left a test.only behind
+  forbidOnly: ci,
+  // A test that passes only on the second try is reported as flaky
+  retries: ci ? 1 : 0,
+  reporter: [['list'], ['html', { open: 'never' }]],
+  use: {
+    baseURL: url,
+    // A recording of every step of a failed test
+    trace: 'retain-on-failure',
+  },
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // Starts your app, and waits until it answers. Locally, an app that already runs is used.
+  webServer: {
+    command: 'npm start',
+    url,
+    reuseExistingServer: !ci,
+  },
+});
+```
+
+### `e2e/home.e2e.ts`
+
+Opens the home page and fails on a broken page or a script error.
+
+```ts title="e2e/home.e2e.ts"
+import { expect, test } from '@playwright/test';
+
+test('the home page opens without errors', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  const response = await page.goto('/');
+
+  expect(response?.status()).toBe(200);
+  await expect(page).toHaveTitle(/\S/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+```
+
+### `.github/workflows/browser-tests.yml`
+
+Runs the tests on every pull request, and keeps the report when they fail.
+
+```yaml title=".github/workflows/browser-tests.yml"
+name: Browser tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The job can read the code and nothing else.
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the run it replaces.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # Actions are pinned to a commit, because a version tag can be moved. Dependabot updates them.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      # The browser, and the system libraries it needs
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run build --if-present
+      - run: npx playwright test
+      # Download it from the run's page to see what the browser showed
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ failure() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+```
+
+## Source and testing
+
+The [test](https://github.com/software-blueprints-hq/software-blueprints/blob/main/templates/playwright-tests/test/test.js) runs on every push, in a folder the command above has installed into. Last reviewed on 2027-01-01. Licence: MIT.

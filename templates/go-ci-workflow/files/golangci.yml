@@ -1,0 +1,18 @@
+version: "2"
+
+# The default linters stay on: errcheck, govet, ineffassign, staticcheck and unused.
+linters:
+  enable:
+    # Responses that are never closed leak connections
+    - bodyclose
+    # Comparing errors with == misses wrapped ones
+    - errorlint
+
+formatters:
+  enable:
+    - gofmt
+
+# Show every problem. By default, repeated ones are hidden.
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

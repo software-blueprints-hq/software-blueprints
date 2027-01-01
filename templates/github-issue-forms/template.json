@@ -1,0 +1,22 @@
+{
+  "title": "GitHub Issue Forms and Code Owners",
+  "shortTitle": "GitHub Issue Forms",
+  "summary": "Bug report and feature request forms that ask for what you need, a private way to report security problems, and a CODEOWNERS file that picks reviewers.",
+  "language": "YAML",
+  "tags": ["github", "issue-template", "issue-forms", "bug-report", "feature-request", "codeowners", "code-review", "new-project"],
+  "stack": ["GitHub"],
+  "aliases": ["issue-template", "codeowners", "bug-report"],
+  "license": "MIT",
+  "reviewed": "2027-01-01",
+  "files": [
+    { "source": "github/ISSUE_TEMPLATE/bug_report.yml", "target": ".github/ISSUE_TEMPLATE/bug_report.yml", "lang": "yaml", "about": "Asks for the steps, the version and the logs." },
+    { "source": "github/ISSUE_TEMPLATE/feature_request.yml", "target": ".github/ISSUE_TEMPLATE/feature_request.yml", "lang": "yaml", "about": "Asks for the problem before the solution." },
+    { "source": "github/ISSUE_TEMPLATE/config.yml", "target": ".github/ISSUE_TEMPLATE/config.yml", "lang": "yaml", "about": "Turns off blank issues and sends security reports to a private page." },
+    { "source": "github/CODEOWNERS", "target": ".github/CODEOWNERS", "lang": "text", "about": "Chooses who is asked to review which files." }
+  ],
+  "verification": {
+    "runtime": "Node.js",
+    "docker": "None to run",
+    "testSuite": "Checks the forms and CODEOWNERS against GitHub's documented rules. They are not opened on GitHub"
+  }
+}

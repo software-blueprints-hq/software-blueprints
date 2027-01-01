@@ -1,0 +1,23 @@
+{
+  "title": "Go Repository Files",
+  "shortTitle": "Go Repository Files",
+  "summary": "The files a Go repository needs on day one: .gitignore, .dockerignore, .gitattributes, .editorconfig and a pull request template.",
+  "language": "Go",
+  "tags": ["gitignore", "dockerignore", "gitattributes", "editorconfig", "pull-request-template", "git", "go", "golang", "new-project"],
+  "stack": ["Git", "Docker", "EditorConfig", "GitHub"],
+  "aliases": ["go-gitignore", "golang-gitignore"],
+  "license": "MIT",
+  "reviewed": "2027-01-01",
+  "files": [
+    { "source": "gitignore", "target": ".gitignore", "lang": "gitignore", "about": "Keeps build output, test output and secrets out of Git." },
+    { "source": "dockerignore", "target": ".dockerignore", "lang": "gitignore", "about": "Keeps the same things, plus Git history, out of Docker images." },
+    { "source": "gitattributes", "target": ".gitattributes", "lang": "text", "about": "Stores and checks out text with LF line endings on every system." },
+    { "source": "editorconfig", "target": ".editorconfig", "lang": "ini", "about": "Tabs for Go, two spaces for the rest, and the same line endings." },
+    { "source": "github/pull_request_template.md", "target": ".github/pull_request_template.md", "lang": "markdown", "about": "GitHub fills in new pull requests with this text." }
+  ],
+  "verification": {
+    "runtime": "Git, Docker BuildKit",
+    "docker": "None to run",
+    "testSuite": "Real git and docker build commands check what is ignored, included and converted"
+  }
+}

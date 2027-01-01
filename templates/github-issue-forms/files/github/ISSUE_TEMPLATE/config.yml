@@ -1,0 +1,7 @@
+# Everyone picks a form, so reports arrive complete
+blank_issues_enabled: false
+contact_links:
+  # Change OWNER/REPO, and turn on private vulnerability reporting in the repository settings
+  - name: Report a security problem
+    url: https://github.com/OWNER/REPO/security/advisories/new
+    about: Please report it privately, not in a public issue.

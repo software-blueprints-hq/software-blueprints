@@ -1,0 +1,6 @@
+# Store and check out text files with LF, whatever each person's Git settings are.
+* text=auto eol=lf
+
+# Windows command files need CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf

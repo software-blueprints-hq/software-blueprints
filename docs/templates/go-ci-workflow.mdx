@@ -1,0 +1,162 @@
+---
+# Generated from templates/go-ci-workflow/ by scripts/build-catalog.js. Edit the template, not this page.
+title: "GitHub CI for Go"
+description: "A small GitHub Actions workflow that checks modules, lints, checks formatting and tests a Go project on every pull request, plus weekly dependency updates."
+custom_edit_url: https://github.com/software-blueprints-hq/software-blueprints/tree/main/templates/go-ci-workflow
+---
+
+import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
+
+# GitHub CI for Go
+
+A small GitHub Actions workflow that checks modules, lints, checks formatting and tests a Go project on every pull request, plus weekly dependency updates.
+
+<BlueprintVerificationBadge blueprintId="go-ci-workflow" />
+
+## Add it to your project
+
+From your project folder, with this repository [cloned next to it](/docs/getting-started#2-copy-it-into-your-project):
+
+```bash
+node ../software-blueprints/bin/cli.js add go-ci-workflow --dry-run
+node ../software-blueprints/bin/cli.js add go-ci-workflow
+```
+
+The first command only shows what would change. The second writes the files, and asks before replacing any you already have.
+
+## When to use it
+
+Use it for a Go project on GitHub with a `go.mod` at the top of the repository.
+
+## What your project needs
+
+Commit `go.mod` and, if you have dependencies, `go.sum`. Before the first run, tidy and format the code:
+
+```bash
+go mod tidy
+gofmt -w .
+```
+
+To run the same checks on your computer, [install golangci-lint](https://golangci-lint.run/docs/welcome/install/) and use:
+
+```bash
+golangci-lint run
+go test -race ./...
+```
+
+`golangci-lint fmt` fixes the formatting. The race detector needs a C compiler, which GitHub's Linux runners already have.
+
+## What to change
+
+- **Branch:** change `main` if your default branch has another name.
+- **Go version:** it comes from the `go` line in `go.mod`, so there is nothing to change here.
+- **golangci-lint version:** Dependabot updates the action but not the `version` below it. Raise that one by hand.
+- **Older projects:** if the linter reports hundreds of problems, set `only-new-issues: true` under `version`, add `pull-requests: read` to the permissions, and fix the old ones over time.
+- **Dockerfile:** if you have one, add a third block to `dependabot.yml` with `package-ecosystem: docker` to keep its base image current.
+
+## Require it before merging
+
+The workflow only reports a result. To block a merge when it fails, open **Settings → Rules → Rulesets** on GitHub, add a rule for `main`, and require the `test` status check.
+
+## Files
+
+### `.github/workflows/ci.yml`
+
+Runs on every pull request and every push to `main`.
+
+```yaml title=".github/workflows/ci.yml"
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The job can read the code and nothing else.
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the run it replaces.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Actions are pinned to a commit, because a version tag can be moved. Dependabot updates them.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Installs the Go version named in go.mod, and caches downloads and builds
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # Fails if go.mod or go.sum is out of date
+      - run: go mod tidy -diff
+      - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
+        with:
+          version: v2.16.0
+      # -race also finds code that uses the same data at the same time
+      - run: go test -race ./...
+```
+
+### `.golangci.yml`
+
+Chooses the linters, and adds the formatting check.
+
+```yaml title=".golangci.yml"
+version: "2"
+
+# The default linters stay on: errcheck, govet, ineffassign, staticcheck and unused.
+linters:
+  enable:
+    # Responses that are never closed leak connections
+    - bodyclose
+    # Comparing errors with == misses wrapped ones
+    - errorlint
+
+formatters:
+  enable:
+    - gofmt
+
+# Show every problem. By default, repeated ones are hidden.
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+```
+
+### `.github/dependabot.yml`
+
+Opens weekly pull requests that update Go modules and the pinned actions.
+
+```yaml title=".github/dependabot.yml"
+version: 2
+updates:
+  # Keeps the pinned actions in the workflows current
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # One pull request for small package updates; major versions come separately
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week, so a broken or malicious release can be found first
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+```
+
+## Source and testing
+
+The [test](https://github.com/software-blueprints-hq/software-blueprints/blob/main/templates/go-ci-workflow/test/test.js) runs on every push, in a folder the command above has installed into. Last reviewed on 2027-01-01. Licence: MIT.

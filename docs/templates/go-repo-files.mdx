@@ -1,0 +1,203 @@
+---
+# Generated from templates/go-repo-files/ by scripts/build-catalog.js. Edit the template, not this page.
+title: "Go Repository Files"
+description: "The files a Go repository needs on day one: .gitignore, .dockerignore, .gitattributes, .editorconfig and a pull request template."
+custom_edit_url: https://github.com/software-blueprints-hq/software-blueprints/tree/main/templates/go-repo-files
+---
+
+import BlueprintVerificationBadge from '@site/src/components/BlueprintVerificationBadge';
+
+# Go Repository Files
+
+The files a Go repository needs on day one: .gitignore, .dockerignore, .gitattributes, .editorconfig and a pull request template.
+
+<BlueprintVerificationBadge blueprintId="go-repo-files" />
+
+## Add it to your project
+
+From your project folder, with this repository [cloned next to it](/docs/getting-started#2-copy-it-into-your-project):
+
+```bash
+node ../software-blueprints/bin/cli.js add go-repo-files --dry-run
+node ../software-blueprints/bin/cli.js add go-repo-files
+```
+
+The first command only shows what would change. The second writes the files, and asks before replacing any you already have.
+
+## When to use it
+
+Use it when you start a Go repository, or when an older one is missing some of these files.
+
+If you already have a `.gitignore`, install with `--skip-existing` and copy over the lines you want by hand.
+
+## What to change
+
+- **Build folders:** `/bin/` and `/dist/` match only at the top of the repository, so a source folder such as `internal/bin/` stays in Git.
+- **Workspaces:** `go.work` is ignored, because it usually points at folders on one person's computer. If your team shares one, remove those lines from both ignore files.
+- **Pull request checks:** replace the test command with your own.
+
+Commit `go.sum`. It lets Go check that everyone downloads the same dependencies.
+
+## If the repository already has commits
+
+Ignore rules don't affect files that Git already tracks. Untrack them once:
+
+```bash
+git rm -r --cached bin .env
+```
+
+A secret that was ever committed stays in the history, so replace it with a new one as well.
+
+To convert files that were committed with Windows line endings:
+
+```bash
+git add --renormalize .
+```
+
+## Goes well with
+
+[GitHub CI for Go](/docs/templates/go-ci-workflow) and [Go Dockerfile](/docs/templates/go-dockerfile), which installs the same `.dockerignore`.
+
+## Files
+
+### `.gitignore`
+
+Keeps build output, test output and secrets out of Git.
+
+```gitignore title=".gitignore"
+# Build output, only at the top of the repository
+/bin/
+/dist/
+*.exe
+
+# Test output: compiled tests, coverage and profiles
+*.test
+coverage.out
+*.prof
+
+# A workspace is usually one person's local setup. Remove these lines if your team shares it.
+go.work
+go.work.sum
+
+# Environment files hold secrets. Commit .env.example with empty values instead.
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Editor and system files. Shared VS Code settings are kept.
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+```
+
+### `.dockerignore`
+
+Keeps the same things, plus Git history, out of Docker images.
+
+```gitignore title=".dockerignore"
+# Unlike .gitignore, a plain name here matches only at the top of the build folder.
+# **/ makes it match at any depth.
+
+# Built inside the image, so never copied from your machine
+bin
+dist
+**/*.exe
+**/*.test
+**/coverage.out
+**/*.prof
+
+# A local workspace points at folders that are not in the image.
+# Remove this line if your team shares one.
+**/go.work*
+
+# Secrets must not end up in an image layer
+**/.env
+**/.env.*
+!**/.env.example
+
+# Not needed to build the app
+.git
+.github
+.idea
+.vscode
+**/.DS_Store
+**/*.log
+Dockerfile*
+.dockerignore
+compose*.y*ml
+docker-compose*.y*ml
+```
+
+### `.gitattributes`
+
+Stores and checks out text with LF line endings on every system.
+
+```text title=".gitattributes"
+# Store and check out text files with LF, whatever each person's Git settings are.
+* text=auto eol=lf
+
+# Windows command files need CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+```
+
+### `.editorconfig`
+
+Tabs for Go, two spaces for the rest, and the same line endings.
+
+```ini title=".editorconfig"
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# gofmt uses tabs, and Make requires them.
+[{*.go,go.mod,go.work,Makefile}]
+indent_style = tab
+indent_size = 4
+
+# Two spaces at the end of a line are a line break in Markdown.
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{bat,cmd}]
+end_of_line = crlf
+```
+
+### `.github/pull_request_template.md`
+
+GitHub fills in new pull requests with this text.
+
+````markdown title=".github/pull_request_template.md"
+## What changed
+
+<!-- One or two sentences. Link the issue: Closes #123 -->
+
+## Why
+
+## How to check it
+
+```bash
+go test ./...
+```
+
+## Before merging
+
+- [ ] Tests cover the change
+- [ ] Docs are updated, or no update is needed
+- [ ] No secrets or personal data in the diff
+````
+
+## Source and testing
+
+The [test](https://github.com/software-blueprints-hq/software-blueprints/blob/main/templates/go-repo-files/test/test.js) runs on every push, in a folder the command above has installed into. Last reviewed on 2027-01-01. Licence: MIT.

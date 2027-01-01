@@ -1,0 +1,12 @@
+# GitHub asks these people to review pull requests that change their files.
+# The last matching line wins, so put general rules first.
+# Change every @your-org name: GitHub skips a line whose owner doesn't exist or can't write to the repository.
+
+# Everything that no later line covers
+* @your-org/developers
+
+# A folder at the top of the repository, and all it contains
+/docs/ @your-org/docs
+
+# Changes here can affect secrets, releases and who must review
+/.github/ @your-org/platform
